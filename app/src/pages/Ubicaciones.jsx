@@ -13,7 +13,7 @@ export default function Ubicaciones() {
   const token = localStorage.getItem('token')
 
   useEffect(() => {
-    const fetch = async () => {
+    const fetchUbicaciones = async () => {
       try {
         const res = await fetch(`${API_URL}/ubicaciones`, { headers: { Authorization: `Bearer ${token}` } })
         const data = await res.json()
@@ -24,7 +24,7 @@ export default function Ubicaciones() {
         setLoading(false)
       }
     }
-    fetch()
+    fetchUbicaciones()
   }, [])
 
   const handleGuardar = async (e) => {
