@@ -30,10 +30,14 @@ export const clientesContratosService = {
   async getContratosPorCliente(cliente_id) {
     try {
       const result = await pool.query(
-        `SELECT cc.*, m.placa, m.tipo FROM clientes_contratos cc
+        `SELECT cc.*,
+                m.placa, m.tipo,
+                u.nombre as ubicacion_nombre
+         FROM clientes_contratos cc
          LEFT JOIN maquinas m ON cc.maquina_id = m.id
-         WHERE cc.cliente_id = $1 AND cc.fecha_fin IS NULL
-         ORDER BY m.placa`,
+         LEFT JOIN ubicaciones u ON cc.ubicacion_id = u.id
+         WHERE cc.cliente_id = $1
+         ORDER BY cc.fecha_inicio DESC`,
         [cliente_id]
       )
       return result.rows
