@@ -8,10 +8,11 @@ export default function Asignaciones() {
   const [maquinas, setMaquinas] = useState([])
   const [operarios, setOperarios] = useState([])
   const [ubicaciones, setUbicaciones] = useState([])
-  const [contratos, setContratos] = useState([])
+  const [clientes, setClientes] = useState([])
+  const [contratosPorEmpresa, setContratosPorEmpresa] = useState([])
   const [loading, setLoading] = useState(true)
   const [showForm, setShowForm] = useState(false)
-  const [form, setForm] = useState({ maquina_id: '', operario_id: '', ayudante_id: '', ubicacion_id: '', contrato_id: '', fecha_inicio: new Date().toISOString().split('T')[0], fecha_fin: '' })
+  const [form, setForm] = useState({ maquina_id: '', operario_id: '', ayudante_id: '', empresa_id: '', contrato_id: '', ubicacion_id: '', fecha_inicio: '', fecha_fin: '' })
   const [guardando, setGuardando] = useState(false)
   const token = localStorage.getItem('token')
 
@@ -26,7 +27,7 @@ export default function Asignaciones() {
         fetchMaquinas(),
         fetchOperarios(),
         fetchUbicaciones(),
-        fetchContratos()
+        fetchClientes()
       ])
     } finally {
       setLoading(false)
@@ -70,11 +71,21 @@ export default function Asignaciones() {
     }
   }
 
-  const fetchContratos = async () => {
+  const fetchClientes = async () => {
     try {
       const res = await fetch(`${API_URL}/clientes`, { headers: { Authorization: `Bearer ${token}` } })
       const data = await res.json()
-      setContratos(Array.isArray(data) ? data : [])
+      setClientes(Array.isArray(data) ? data : [])
+    } catch (err) {
+      console.error(err)
+    }
+  }
+
+  const fetchContratosPorEmpresa = async (empresaId) => {
+    try {
+      const res = await fetch(`${API_URL}/clientes-contratos/cliente/${empresaId}`, { headers: { Authorization: `Bearer ${token}` } })
+      const data = await res.json()
+      setContratosPorEmpresa(Array.isArray(data) ? data : [])
     } catch (err) {
       console.error(err)
     }
@@ -94,8 +105,8 @@ export default function Asignaciones() {
 
   const handleGuardar = async (e) => {
     e.preventDefault()
-    if (!form.maquina_id || !form.operario_id || !form.ubicacion_id || !form.fecha_inicio) {
-      alert('Completa todos los campos: máquina, operario, ubicación, fecha inicio')
+    if (!form.maquina_id || !form.operario_id || !form.empresa_id || !form.contrato_id) {
+      alert('Completa todos los campos: máquina, operario, empresa, contrato')
       return
     }
 
@@ -114,7 +125,7 @@ export default function Asignaciones() {
           operario_id: parseInt(form.operario_id),
           ayudante_id: form.ayudante_id ? parseInt(form.ayudante_id) : null,
           ubicacion_id: parseInt(form.ubicacion_id),
-          contrato_id: form.contrato_id ? parseInt(form.contrato_id) : null,
+          contrato_id: parseInt(form.contrato_id),
           fecha_inicio: form.fecha_inicio,
           fecha_fin: form.fecha_fin || null
         })
@@ -123,7 +134,7 @@ export default function Asignaciones() {
       const data = await res.json()
 
       if (res.ok) {
-        setForm({ maquina_id: '', operario_id: '', ayudante_id: '', ubicacion_id: '', contrato_id: '', fecha_inicio: new Date().toISOString().split('T')[0], fecha_fin: '' })
+        setForm({ maquina_id: '', operario_id: '', ayudante_id: '', empresa_id: '', contrato_id: '', ubicacion_id: '', fecha_inicio: '', fecha_fin: '' })
         setShowForm(false)
         fetchAsignaciones()
         alert('Asignación creada correctamente')
