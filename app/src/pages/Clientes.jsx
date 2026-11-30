@@ -226,13 +226,16 @@ export default function Clientes() {
   }
 
   const selectCliente = (id) => {
-    setSelectedCliente(id)
-    setAccionEmpresa(null)
-    setShowFormContrato(false)
-    setFormContrato({ ubicacion_id: '', fecha_inicio: new Date().toISOString().split('T')[0], fecha_fin: '' })
-    setTiposAgregados([])
-    fetchContratos(id)
-    fetchHoras(id)
+    if (selectedCliente !== id) {
+      setSelectedCliente(id)
+      setAccionEmpresa(null)
+      setShowFormContrato(false)
+      setFormContrato({ ubicacion_id: '', fecha_inicio: new Date().toISOString().split('T')[0], fecha_fin: '' })
+      setTiposAgregados([])
+      setMostrarFormMaquinas(false)
+      fetchContratos(id)
+      fetchHoras(id)
+    }
   }
 
   return (
@@ -349,8 +352,8 @@ export default function Clientes() {
               </>
             )}
 
-            {/* AGREGAR MÁQUINAS AL CONTRATO */}
-            {contratos.length > 0 && (
+            {/* AGREGAR MÁQUINAS AL CONTRATO - Se muestra si hay contratos O si se acaba de crear */}
+            {(contratos.length > 0 || mostrarFormMaquinas) && (
               <>
                 <div className="flex justify-between items-center mb-3">
                   <h2 className="text-lg font-bold" style={{ color: '#d4a03a' }}>Tipos de Máquinas</h2>
@@ -407,13 +410,21 @@ export default function Clientes() {
 
                 {/* LISTA DE TIPOS AGREGADOS */}
                 {tiposAgregados.length > 0 && (
-                  <div className="mb-3 p-3 rounded space-y-2" style={{ background: '#0e0f1140' }}>
+                  <div className="mb-3 p-3 rounded space-y-3" style={{ background: '#0e0f1140' }}>
                     <p style={{ color: '#d4a03a', fontWeight: 'bold', fontSize: '0.85rem' }}>Tipos agregados: {tiposAgregados.length}</p>
                     {tiposAgregados.map((tipo, idx) => (
                       <div key={idx} className="text-sm" style={{ color: '#a3aab3' }}>
                         • {tipo.tipo_maquina} - {tipo.tipo_pago === 'hora' ? `$${tipo.monto_hora_dia}/hora día, $${tipo.monto_hora_noche}/hora noche` : `$${tipo.monto_dia}/día`}
                       </div>
                     ))}
+                    <div className="flex gap-2 pt-2">
+                      <button onClick={() => { setMostrarFormMaquinas(false); setTiposAgregados([]) }} className="flex-1 px-3 py-2 rounded font-bold text-sm text-white" style={{ background: '#4cb07a' }}>
+                        ➕ Crear Otro Contrato
+                      </button>
+                      <button onClick={() => { setMostrarFormMaquinas(false); setAccionEmpresa(null) }} className="flex-1 px-3 py-2 rounded font-bold text-sm text-white border border-gray-600" style={{ background: 'transparent', color: '#a3aab3' }}>
+                        ✓ Listo
+                      </button>
+                    </div>
                   </div>
                 )}
               </>
