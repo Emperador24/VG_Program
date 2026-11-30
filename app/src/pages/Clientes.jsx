@@ -268,9 +268,18 @@ export default function Clientes() {
       const res = await fetch(`${API_URL}/clientes-contratos/cliente/${cliente_id}`, { headers: { Authorization: `Bearer ${token}` } })
       const data = await res.json()
       console.log('Contratos response:', data)
-      setContratos(data)
+
+      if (data.error) {
+        console.error('Error en respuesta:', data.error)
+        setContratos([])
+        alert('Error al cargar contratos: ' + data.error)
+      } else {
+        setContratos(Array.isArray(data) ? data : [])
+      }
     } catch (err) {
       console.error('Error fetching contratos:', err)
+      setContratos([])
+      alert('Error de conexión: ' + err.message)
     }
   }
 
