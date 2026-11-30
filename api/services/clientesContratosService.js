@@ -31,7 +31,7 @@ export const clientesContratosService = {
     try {
       const result = await pool.query(
         `SELECT cc.*,
-                m.placa, m.tipo,
+                m.tipo,
                 u.nombre as ubicacion_nombre
          FROM clientes_contratos cc
          LEFT JOIN maquinas m ON cc.maquina_id = m.id
