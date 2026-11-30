@@ -123,11 +123,14 @@ export default function Clientes() {
         const contratoCreado = await res.json()
         console.log('Contrato creado:', contratoCreado)
         setContratoActualId(contratoCreado.id)
-        await fetchContratos(selectedCliente)
         setFormContrato({ ubicacion_id: '', fecha_inicio: new Date().toISOString().split('T')[0], fecha_fin: '' })
         setTiposAgregados([])
         setAccionEmpresa(null)
         setMostrarFormMaquinas(true)
+        // Forzar recarga de contratos
+        setTimeout(() => {
+          fetchContratos(selectedCliente)
+        }, 500)
       } else {
         const data = await res.json()
         alert('Error al crear contrato: ' + (data.error || 'Error desconocido'))
@@ -500,10 +503,10 @@ export default function Clientes() {
               </>
             )}
 
-            {/* LISTADO DE CONTRATOS CREADOS */}
-            {contratos.length > 0 && (
-              <div className="mb-4 p-4 rounded" style={{ background: '#0e0f1140', border: '1px solid #2e3238' }}>
-                <h3 style={{ color: '#d4a03a', fontWeight: 'bold', marginBottom: '0.75rem' }}>📋 Contratos Creados: {contratos.length}</h3>
+            {/* LISTADO DE CONTRATOS CREADOS - SIEMPRE VISIBLE */}
+            <div className="mb-4 p-4 rounded" style={{ background: '#0e0f1140', border: '1px solid #2e3238' }}>
+              <h3 style={{ color: '#d4a03a', fontWeight: 'bold', marginBottom: '0.75rem' }}>📋 Contratos Creados: {contratos.length}</h3>
+              {contratos.length > 0 ? (
                 <div className="space-y-3">
                   {contratos.map(contrato => (
                     <div key={contrato.id} className="p-3 rounded" style={{ background: '#08090a', border: '1px solid #2e3238' }}>
@@ -525,8 +528,10 @@ export default function Clientes() {
                     </div>
                   ))}
                 </div>
-              </div>
-            )}
+              ) : (
+                <p style={{ color: '#a3aab3', fontSize: '0.85rem' }}>Sin contratos creados aún</p>
+              )}
+            </div>
           </div>
 
           {/* REGISTRAR HORAS */}
