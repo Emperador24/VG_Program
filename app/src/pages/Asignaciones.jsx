@@ -8,9 +8,10 @@ export default function Asignaciones() {
   const [maquinas, setMaquinas] = useState([])
   const [operarios, setOperarios] = useState([])
   const [ubicaciones, setUbicaciones] = useState([])
+  const [contratos, setContratos] = useState([])
   const [loading, setLoading] = useState(true)
   const [showForm, setShowForm] = useState(false)
-  const [form, setForm] = useState({ maquina_id: '', operario_id: '', ayudante_id: '', ubicacion_id: '', fecha_inicio: new Date().toISOString().split('T')[0], fecha_fin: '' })
+  const [form, setForm] = useState({ maquina_id: '', operario_id: '', ayudante_id: '', ubicacion_id: '', contrato_id: '', fecha_inicio: new Date().toISOString().split('T')[0], fecha_fin: '' })
   const [guardando, setGuardando] = useState(false)
   const token = localStorage.getItem('token')
 
@@ -24,7 +25,8 @@ export default function Asignaciones() {
         fetchAsignaciones(),
         fetchMaquinas(),
         fetchOperarios(),
-        fetchUbicaciones()
+        fetchUbicaciones(),
+        fetchContratos()
       ])
     } finally {
       setLoading(false)
@@ -68,6 +70,16 @@ export default function Asignaciones() {
     }
   }
 
+  const fetchContratos = async () => {
+    try {
+      const res = await fetch(`${API_URL}/clientes`, { headers: { Authorization: `Bearer ${token}` } })
+      const data = await res.json()
+      setContratos(Array.isArray(data) ? data : [])
+    } catch (err) {
+      console.error(err)
+    }
+  }
+
   // Verificar si máquina ya está asignada
   const formatearFecha = (fecha) => {
     if (!fecha) return '-'
@@ -102,6 +114,7 @@ export default function Asignaciones() {
           operario_id: parseInt(form.operario_id),
           ayudante_id: form.ayudante_id ? parseInt(form.ayudante_id) : null,
           ubicacion_id: parseInt(form.ubicacion_id),
+          contrato_id: form.contrato_id ? parseInt(form.contrato_id) : null,
           fecha_inicio: form.fecha_inicio,
           fecha_fin: form.fecha_fin || null
         })
@@ -110,7 +123,7 @@ export default function Asignaciones() {
       const data = await res.json()
 
       if (res.ok) {
-        setForm({ maquina_id: '', operario_id: '', ayudante_id: '', ubicacion_id: '', fecha_inicio: new Date().toISOString().split('T')[0], fecha_fin: '' })
+        setForm({ maquina_id: '', operario_id: '', ayudante_id: '', ubicacion_id: '', contrato_id: '', fecha_inicio: new Date().toISOString().split('T')[0], fecha_fin: '' })
         setShowForm(false)
         fetchAsignaciones()
         alert('Asignación creada correctamente')
@@ -186,7 +199,7 @@ export default function Asignaciones() {
 
       {showForm && (
         <form onSubmit={handleGuardar} className="p-4 rounded space-y-3" style={{ background: '#181a1e', border: '1px solid #2e3238' }}>
-          <div className="grid grid-cols-2 md:grid-cols-6 gap-3">
+          <div className="grid grid-cols-2 md:grid-cols-7 gap-3">
             <select value={form.maquina_id} onChange={(e) => setForm({ ...form, maquina_id: e.target.value })} className="p-2 rounded text-sm" style={{ background: '#08090a', color: '#f4f1ea', border: '1px solid #2e3238' }}>
               <option value="">Máquina *</option>
               {maquinasDisponibles.map(m => (
@@ -203,6 +216,12 @@ export default function Asignaciones() {
               <option value="">Ayudante</option>
               {ayudantesDisponibles.map(a => (
                 <option key={a.id} value={a.id}>{a.nombre}</option>
+              ))}
+            </select>
+            <select value={form.contrato_id} onChange={(e) => setForm({ ...form, contrato_id: e.target.value })} className="p-2 rounded text-sm" style={{ background: '#08090a', color: '#f4f1ea', border: '1px solid #2e3238' }}>
+              <option value="">Contrato</option>
+              {contratos.map(c => (
+                <option key={c.id} value={c.id}>{c.nombre || c.id}</option>
               ))}
             </select>
             <select value={form.ubicacion_id} onChange={(e) => setForm({ ...form, ubicacion_id: e.target.value })} className="p-2 rounded text-sm" style={{ background: '#08090a', color: '#f4f1ea', border: '1px solid #2e3238' }}>

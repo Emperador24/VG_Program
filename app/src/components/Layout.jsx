@@ -31,7 +31,7 @@ export default function Layout() {
     { label: 'Operarios', path: '/operarios', icon: '👷' },
     { label: 'Trabajadores', path: '/trabajadores', icon: '🛠️' },
     { label: 'Ubicaciones', path: '/ubicaciones', icon: '📍' },
-    { label: 'Clientes', path: '/clientes', icon: '👥' },
+    { label: 'Contratos', path: '/contratos', icon: '📜' },
     { label: 'Gastos', path: '/gastos', icon: '💰' },
     { label: 'Ingresos', path: '/ingresos', icon: '💵' },
     { label: 'Asignaciones', path: '/asignaciones', icon: '🔄' },
