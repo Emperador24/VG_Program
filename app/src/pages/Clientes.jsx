@@ -488,24 +488,33 @@ export default function Clientes() {
               </>
             )}
 
+            {/* LISTADO DE CONTRATOS CREADOS */}
             {contratos.length > 0 && (
-              <div className="mb-4 p-3 rounded" style={{ background: '#0e0f1140' }}>
-                <p style={{ color: '#a3aab3', fontSize: '0.85rem' }}>
-                  Contrato: {contratos[0]?.fecha_inicio} {contratos[0]?.fecha_fin ? `hasta ${contratos[0]?.fecha_fin}` : '(vigente)'}
-                </p>
+              <div className="mb-4 p-4 rounded" style={{ background: '#0e0f1140', border: '1px solid #2e3238' }}>
+                <h3 style={{ color: '#d4a03a', fontWeight: 'bold', marginBottom: '0.75rem' }}>📋 Contratos Creados: {contratos.length}</h3>
+                <div className="space-y-3">
+                  {contratos.map(contrato => (
+                    <div key={contrato.id} className="p-3 rounded" style={{ background: '#08090a', border: '1px solid #2e3238' }}>
+                      <div className="flex justify-between items-start">
+                        <div className="flex-1">
+                          <p style={{ color: '#f4f1ea', fontWeight: 'bold', marginBottom: '0.25rem' }}>
+                            📍 {contrato.ubicacion_nombre || 'Ubicación sin nombre'}
+                          </p>
+                          <p style={{ color: '#a3aab3', fontSize: '0.85rem', marginBottom: '0.5rem' }}>
+                            📅 {contrato.fecha_inicio} {contrato.fecha_fin ? `hasta ${contrato.fecha_fin}` : '(vigente)'}
+                          </p>
+                          {contrato.tipo && (
+                            <p style={{ color: '#a3aab3', fontSize: '0.85rem' }}>
+                              🚜 Tipos: {contrato.tipo}
+                            </p>
+                          )}
+                        </div>
+                      </div>
+                    </div>
+                  ))}
+                </div>
               </div>
             )}
-            <div className="space-y-2">
-              {contratos.length > 0 ? (
-                contratos.map(c => (
-                  <div key={c.id} className="p-2 rounded text-sm" style={{ background: '#0e0f1140' }}>
-                    <span>🚜 {c.tipo}</span>
-                  </div>
-                ))
-              ) : (
-                <p className="text-gray-400">Sin tipos de máquinas</p>
-              )}
-            </div>
           </div>
 
           {/* REGISTRAR HORAS */}
