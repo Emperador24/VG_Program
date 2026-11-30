@@ -146,7 +146,7 @@ export default function Clientes() {
   return (
     <div className="space-y-6">
       <div className="flex justify-between items-center">
-        <h1 className="text-3xl font-bold" style={{ color: '#d4a03a' }}>Clientes</h1>
+        <h1 className="text-3xl font-bold" style={{ color: '#d4a03a' }}>📜 Contratos</h1>
         <button onClick={() => setShowFormCliente(!showFormCliente)} className="flex items-center gap-2 px-4 py-2 rounded text-sm font-bold text-white" style={{ background: '#d4a03a', color: '#0e0f11' }}>
           <Plus size={16} /> Nuevo Cliente
         </button>
@@ -163,23 +163,26 @@ export default function Clientes() {
         </form>
       )}
 
-      {/* GRID CLIENTES */}
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-3 max-h-96 overflow-y-auto">
-        {clientes.map(c => (
-          <button
-            key={c.id}
-            onClick={() => selectCliente(c.id)}
-            className="p-3 rounded text-left transition-all"
-            style={{
-              background: selectedCliente === c.id ? '#d4a03a40' : '#181a1e',
-              border: `1px solid ${selectedCliente === c.id ? '#d4a03a' : '#2e3238'}`,
-              color: selectedCliente === c.id ? '#d4a03a' : '#a3aab3'
-            }}
-          >
-            <p className="font-bold">{c.nombre}</p>
-            <p className="text-xs">{c.rif}</p>
-          </button>
-        ))}
+      {/* GRID EMPRESAS */}
+      <div className="p-4 rounded" style={{ background: '#181a1e', border: '1px solid #2e3238' }}>
+        <h2 className="text-lg font-bold mb-3" style={{ color: '#d4a03a' }}>Empresas</h2>
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-3 max-h-96 overflow-y-auto">
+          {clientes.map(c => (
+            <button
+              key={c.id}
+              onClick={() => selectCliente(c.id)}
+              className="p-3 rounded text-left transition-all"
+              style={{
+                background: selectedCliente === c.id ? '#d4a03a40' : '#0e0f1140',
+                border: `1px solid ${selectedCliente === c.id ? '#d4a03a' : '#2e3238'}`,
+                color: selectedCliente === c.id ? '#d4a03a' : '#a3aab3'
+              }}
+            >
+              <p className="font-bold">{c.nombre}</p>
+              <p className="text-xs">{c.rif}</p>
+            </button>
+          ))}
+        </div>
       </div>
 
       {selectedCliente && (
