@@ -240,10 +240,13 @@ export default function Clientes() {
 
   const fetchContratos = async (cliente_id) => {
     try {
+      console.log('Fetching contratos for cliente:', cliente_id)
       const res = await fetch(`${API_URL}/clientes-contratos/cliente/${cliente_id}`, { headers: { Authorization: `Bearer ${token}` } })
-      setContratos(await res.json())
+      const data = await res.json()
+      console.log('Contratos response:', data)
+      setContratos(data)
     } catch (err) {
-      console.error(err)
+      console.error('Error fetching contratos:', err)
     }
   }
 
