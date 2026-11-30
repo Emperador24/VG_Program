@@ -6,23 +6,26 @@ const API_URL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:3000/api'
 export default function Clientes() {
   const [clientes, setClientes] = useState([])
   const [maquinas, setMaquinas] = useState([])
+  const [ubicaciones, setUbicaciones] = useState([])
   const [loading, setLoading] = useState(true)
   const [showFormCliente, setShowFormCliente] = useState(false)
   const [showFormContrato, setShowFormContrato] = useState(false)
   const [selectedCliente, setSelectedCliente] = useState(null)
   const [contratos, setContratos] = useState([])
   const [horas, setHoras] = useState([])
-  
+
   const token = localStorage.getItem('token')
 
   const [formCliente, setFormCliente] = useState({ nombre: '', rif: '', contacto: '' })
-  const [formContrato, setFormContrato] = useState({ fecha_inicio: new Date().toISOString().split('T')[0], fecha_fin: '' })
-  const [formMaquinaContrato, setFormMaquinaContrato] = useState({ maquina_id: '' })
+  const [formContrato, setFormContrato] = useState({ ubicacion_id: '', fecha_inicio: new Date().toISOString().split('T')[0], fecha_fin: '' })
+  const [formMaquinaContrato, setFormMaquinaContrato] = useState({ tipo_maquina: '', monto_hora_dia: '', monto_hora_noche: '' })
   const [formHoras, setFormHoras] = useState({ fecha: new Date().toISOString().split('T')[0], horas: '', es_noche: false })
+  const [tiposAgregados, setTiposAgregados] = useState([])
 
   useEffect(() => {
     fetchClientes()
     fetchMaquinas()
+    fetchUbicaciones()
   }, [])
 
   const fetchClientes = async () => {
@@ -40,6 +43,15 @@ export default function Clientes() {
     try {
       const res = await fetch(`${API_URL}/maquinas`, { headers: { Authorization: `Bearer ${token}` } })
       setMaquinas(await res.json())
+    } catch (err) {
+      console.error(err)
+    }
+  }
+
+  const fetchUbicaciones = async () => {
+    try {
+      const res = await fetch(`${API_URL}/ubicaciones`, { headers: { Authorization: `Bearer ${token}` } })
+      setUbicaciones(await res.json())
     } catch (err) {
       console.error(err)
     }
@@ -89,21 +101,29 @@ export default function Clientes() {
 
   const handleContratoSubmit = async (e) => {
     e.preventDefault()
+    if (!formContrato.ubicacion_id) {
+      alert('Selecciona ubicación')
+      return
+    }
     try {
       const res = await fetch(`${API_URL}/clientes-contratos`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
         body: JSON.stringify({
           cliente_id: selectedCliente,
+          ubicacion_id: parseInt(formContrato.ubicacion_id),
           fecha_inicio: formContrato.fecha_inicio,
           fecha_fin: formContrato.fecha_fin || null
         })
       })
       if (res.ok) {
         fetchContratos(selectedCliente)
-        setFormContrato({ fecha_inicio: new Date().toISOString().split('T')[0], fecha_fin: '' })
+        setFormContrato({ ubicacion_id: '', fecha_inicio: new Date().toISOString().split('T')[0], fecha_fin: '' })
+        setTiposAgregados([])
         setShowFormContrato(false)
         alert('Contrato creado')
+      } else {
+        alert('Error al crear contrato')
       }
     } catch (err) {
       alert('Error: ' + err.message)
@@ -112,26 +132,43 @@ export default function Clientes() {
 
   const handleAgregarMaquinaSubmit = async (e) => {
     e.preventDefault()
-    if (!formMaquinaContrato.maquina_id || contratos.length === 0) {
-      alert('Selecciona máquina y contrato')
+    if (!formMaquinaContrato.tipo_maquina || !formMaquinaContrato.monto_hora_dia || !formMaquinaContrato.monto_hora_noche) {
+      alert('Completa todos los campos')
       return
     }
+
+    const nuevoTipo = {
+      tipo_maquina: formMaquinaContrato.tipo_maquina,
+      monto_hora_dia: parseFloat(formMaquinaContrato.monto_hora_dia),
+      monto_hora_noche: parseFloat(formMaquinaContrato.monto_hora_noche)
+    }
+
+    setTiposAgregados([...tiposAgregados, nuevoTipo])
+    setFormMaquinaContrato({ tipo_maquina: '', monto_hora_dia: '', monto_hora_noche: '' })
+  }
+
+  const handleGuardarContratoConTipos = async () => {
+    if (tiposAgregados.length === 0) {
+      alert('Agrega al menos un tipo de máquina')
+      return
+    }
+
     try {
-      const res = await fetch(`${API_URL}/clientes-contratos/maquina`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
-        body: JSON.stringify({
-          cliente_contrato_id: contratos[0].id,
-          maquina_id: parseInt(formMaquinaContrato.maquina_id)
+      for (const tipo of tiposAgregados) {
+        await fetch(`${API_URL}/clientes-contratos/maquina`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+          body: JSON.stringify({
+            cliente_contrato_id: contratos[0].id,
+            tipo_maquina: tipo.tipo_maquina,
+            monto_hora_dia: tipo.monto_hora_dia,
+            monto_hora_noche: tipo.monto_hora_noche
+          })
         })
-      })
-      if (res.ok) {
-        fetchContratos(selectedCliente)
-        setFormMaquinaContrato({ maquina_id: '' })
-        alert('Máquina agregada al contrato')
-      } else {
-        alert('Error al agregar máquina')
       }
+      fetchContratos(selectedCliente)
+      setTiposAgregados([])
+      alert('Tipos de máquinas guardados')
     } catch (err) {
       alert('Error: ' + err.message)
     }
@@ -269,8 +306,12 @@ export default function Clientes() {
                   </button>
                 </div>
                 {showFormContrato && (
-                  <form onSubmit={handleContratoSubmit} className="mb-4 p-3 rounded" style={{ background: '#0e0f1140' }}>
-                    <div className="grid grid-cols-3 gap-2 mb-3">
+                  <form onSubmit={handleContratoSubmit} className="mb-4 p-3 rounded space-y-2" style={{ background: '#0e0f1140' }}>
+                    <div className="grid grid-cols-4 gap-2">
+                      <select value={formContrato.ubicacion_id} onChange={(e) => setFormContrato({ ...formContrato, ubicacion_id: e.target.value })} className="p-2 rounded text-sm" style={{ background: '#08090a', color: '#f4f1ea', border: '1px solid #2e3238' }}>
+                        <option value="">Ubicación *</option>
+                        {ubicaciones.map(u => <option key={u.id} value={u.id}>{u.nombre}</option>)}
+                      </select>
                       <input type="date" value={formContrato.fecha_inicio} onChange={(e) => setFormContrato({ ...formContrato, fecha_inicio: e.target.value })} className="p-2 rounded text-sm" style={{ background: '#08090a', color: '#f4f1ea', border: '1px solid #2e3238' }} />
                       <input type="date" value={formContrato.fecha_fin} onChange={(e) => setFormContrato({ ...formContrato, fecha_fin: e.target.value })} className="p-2 rounded text-sm" style={{ background: '#08090a', color: '#f4f1ea', border: '1px solid #2e3238' }} />
                       <button type="submit" className="px-3 py-2 rounded font-bold text-sm text-white" style={{ background: '#4cb07a' }}>✓ Crear</button>
@@ -287,14 +328,21 @@ export default function Clientes() {
                   </button>
                 </div>
                 {showFormContrato && (
-                  <form onSubmit={handleAgregarMaquinaSubmit} className="mb-4 p-3 rounded" style={{ background: '#0e0f1140' }}>
-                    <div className="grid grid-cols-2 gap-2 mb-3">
-                      <select value={formMaquinaContrato.maquina_id} onChange={(e) => setFormMaquinaContrato({ ...formMaquinaContrato, maquina_id: e.target.value })} className="p-2 rounded text-sm" style={{ background: '#08090a', color: '#f4f1ea', border: '1px solid #2e3238' }}>
-                        <option value="">Tipo de Máquina *</option>
-                        {maquinas.map(m => <option key={m.id} value={m.id}>{m.tipo}</option>)}
+                  <form onSubmit={handleAgregarMaquinaSubmit} className="mb-4 p-3 rounded space-y-2" style={{ background: '#0e0f1140' }}>
+                    <div className="grid grid-cols-5 gap-2">
+                      <select value={formMaquinaContrato.tipo_maquina} onChange={(e) => setFormMaquinaContrato({ ...formMaquinaContrato, tipo_maquina: e.target.value })} className="p-2 rounded text-sm" style={{ background: '#08090a', color: '#f4f1ea', border: '1px solid #2e3238' }}>
+                        <option value="">Tipo *</option>
+                        {[...new Set(maquinas.map(m => m.tipo))].map(tipo => <option key={tipo} value={tipo}>{tipo}</option>)}
                       </select>
+                      <input type="number" placeholder="$ Día" step="0.01" value={formMaquinaContrato.monto_hora_dia} onChange={(e) => setFormMaquinaContrato({ ...formMaquinaContrato, monto_hora_dia: e.target.value })} className="p-2 rounded text-sm" style={{ background: '#08090a', color: '#f4f1ea', border: '1px solid #2e3238' }} />
+                      <input type="number" placeholder="$ Noche" step="0.01" value={formMaquinaContrato.monto_hora_noche} onChange={(e) => setFormMaquinaContrato({ ...formMaquinaContrato, monto_hora_noche: e.target.value })} className="p-2 rounded text-sm" style={{ background: '#08090a', color: '#f4f1ea', border: '1px solid #2e3238' }} />
                       <button type="submit" className="px-3 py-2 rounded font-bold text-sm text-white" style={{ background: '#4cb07a' }}>✓ Agregar</button>
                     </div>
+                    {tiposAgregados.length > 0 && (
+                      <button type="button" onClick={handleGuardarContratoConTipos} className="w-full px-3 py-2 rounded font-bold text-sm text-white" style={{ background: '#5fa3b5' }}>
+                        💾 Guardar Contrato con Tipos
+                      </button>
+                    )}
                   </form>
                 )}
               </>
