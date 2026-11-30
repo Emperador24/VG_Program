@@ -1,6 +1,19 @@
 import pool from '../config/database.js'
 
 export const clientesContratosService = {
+  async crearContratoGeneral(cliente_id, ubicacion_id, fecha_inicio, fecha_fin) {
+    try {
+      const result = await pool.query(
+        `INSERT INTO clientes_contratos (cliente_id, ubicacion_id, fecha_inicio, fecha_fin)
+         VALUES ($1, $2, $3, $4) RETURNING *`,
+        [cliente_id, ubicacion_id, fecha_inicio, fecha_fin || null]
+      )
+      return result.rows[0]
+    } catch (error) {
+      throw new Error(`Error creando contrato general: ${error.message}`)
+    }
+  },
+
   async crearContrato(cliente_id, maquina_id, monto_hora_dia, monto_hora_noche, fecha_inicio, fecha_fin) {
     try {
       const result = await pool.query(

@@ -118,13 +118,15 @@ export default function Clientes() {
         })
       })
       if (res.ok) {
-        fetchContratos(selectedCliente)
+        await fetchContratos(selectedCliente)
         setFormContrato({ ubicacion_id: '', fecha_inicio: new Date().toISOString().split('T')[0], fecha_fin: '' })
         setTiposAgregados([])
-        setShowFormContrato(false)
-        alert('Contrato creado')
+        setAccionEmpresa(null)
+        setShowFormContrato(true)
+        alert('Contrato creado. Ahora agrega tipos de máquinas')
       } else {
-        alert('Error al crear contrato')
+        const data = await res.json()
+        alert('Error al crear contrato: ' + (data.error || 'Error desconocido'))
       }
     } catch (err) {
       alert('Error: ' + err.message)

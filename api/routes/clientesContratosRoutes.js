@@ -7,11 +7,11 @@ router.use(authenticateToken)
 
 router.post('/', requireAdmin, async (req, res) => {
   try {
-    const { cliente_id, maquina_id, monto_hora_dia, monto_hora_noche, fecha_inicio, fecha_fin } = req.body
-    if (!cliente_id || !maquina_id || !monto_hora_dia || !monto_hora_noche || !fecha_inicio) {
-      return res.status(400).json({ error: 'Campos requeridos' })
+    const { cliente_id, ubicacion_id, fecha_inicio, fecha_fin } = req.body
+    if (!cliente_id || !ubicacion_id || !fecha_inicio) {
+      return res.status(400).json({ error: 'Campos requeridos: cliente_id, ubicacion_id, fecha_inicio' })
     }
-    const contrato = await clientesContratosService.crearContrato(cliente_id, maquina_id, monto_hora_dia, monto_hora_noche, fecha_inicio, fecha_fin)
+    const contrato = await clientesContratosService.crearContratoGeneral(cliente_id, ubicacion_id, fecha_inicio, fecha_fin)
     res.status(201).json(contrato)
   } catch (error) {
     res.status(400).json({ error: error.message })
