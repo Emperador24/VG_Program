@@ -18,10 +18,11 @@ export default function Clientes() {
 
   const [formCliente, setFormCliente] = useState({ nombre: '', rif: '', contacto: '' })
   const [formContrato, setFormContrato] = useState({ ubicacion_id: '', fecha_inicio: new Date().toISOString().split('T')[0], fecha_fin: '' })
-  const [formMaquinaContrato, setFormMaquinaContrato] = useState({ tipo_maquina: '', monto_hora_dia: '', monto_hora_noche: '' })
+  const [formMaquinaContrato, setFormMaquinaContrato] = useState({ tipo_maquina: '', tipo_pago: 'hora', monto_hora_dia: '', monto_hora_noche: '', monto_dia: '' })
   const [formHoras, setFormHoras] = useState({ fecha: new Date().toISOString().split('T')[0], horas: '', es_noche: false })
   const [tiposAgregados, setTiposAgregados] = useState([])
   const [accionEmpresa, setAccionEmpresa] = useState(null) // 'editar' | 'crear-contrato' | null
+  const [mostrarFormMaquinas, setMostrarFormMaquinas] = useState(false)
 
   useEffect(() => {
     fetchClientes()
@@ -122,8 +123,7 @@ export default function Clientes() {
         setFormContrato({ ubicacion_id: '', fecha_inicio: new Date().toISOString().split('T')[0], fecha_fin: '' })
         setTiposAgregados([])
         setAccionEmpresa(null)
-        setShowFormContrato(true)
-        alert('Contrato creado. Ahora agrega tipos de máquinas')
+        setMostrarFormMaquinas(true)
       } else {
         const data = await res.json()
         alert('Error al crear contrato: ' + (data.error || 'Error desconocido'))
@@ -349,36 +349,74 @@ export default function Clientes() {
               </>
             )}
 
-            {/* MOSTRAR CONTRATOS EXISTENTES */}
-            {contratos.length > 0 ? (
+            {/* AGREGAR MÁQUINAS AL CONTRATO */}
+            {contratos.length > 0 && (
               <>
                 <div className="flex justify-between items-center mb-3">
                   <h2 className="text-lg font-bold" style={{ color: '#d4a03a' }}>Tipos de Máquinas</h2>
-                  <button onClick={() => setShowFormContrato(!showFormContrato)} className="text-sm px-3 py-1 rounded" style={{ background: '#d4a03a', color: '#0e0f11' }}>
-                    + Agregar Tipo
+                  <button onClick={() => setMostrarFormMaquinas(!mostrarFormMaquinas)} className="text-sm px-3 py-1 rounded" style={{ background: '#d4a03a', color: '#0e0f11' }}>
+                    {mostrarFormMaquinas ? '✕ Cerrar' : '+ Agregar Tipo'}
                   </button>
                 </div>
-                {showFormContrato && (
-                  <form onSubmit={handleAgregarMaquinaSubmit} className="mb-4 p-3 rounded space-y-2" style={{ background: '#0e0f1140' }}>
-                    <div className="grid grid-cols-5 gap-2">
-                      <select value={formMaquinaContrato.tipo_maquina} onChange={(e) => setFormMaquinaContrato({ ...formMaquinaContrato, tipo_maquina: e.target.value })} className="p-2 rounded text-sm" style={{ background: '#08090a', color: '#f4f1ea', border: '1px solid #2e3238' }}>
-                        <option value="">Tipo *</option>
+
+                {mostrarFormMaquinas && (
+                  <form onSubmit={handleAgregarMaquinaSubmit} className="mb-4 p-4 rounded space-y-3" style={{ background: '#0e0f1140' }}>
+                    <div className="space-y-2">
+                      <label style={{ color: '#a3aab3', fontSize: '0.85rem' }}>Tipo de Máquina *</label>
+                      <select value={formMaquinaContrato.tipo_maquina} onChange={(e) => setFormMaquinaContrato({ ...formMaquinaContrato, tipo_maquina: e.target.value })} className="w-full p-2 rounded text-sm" style={{ background: '#08090a', color: '#f4f1ea', border: '1px solid #2e3238' }}>
+                        <option value="">Selecciona tipo</option>
                         {[...new Set(maquinas.map(m => m.tipo))].map(tipo => <option key={tipo} value={tipo}>{tipo}</option>)}
                       </select>
-                      <input type="number" placeholder="$ Día" step="0.01" value={formMaquinaContrato.monto_hora_dia} onChange={(e) => setFormMaquinaContrato({ ...formMaquinaContrato, monto_hora_dia: e.target.value })} className="p-2 rounded text-sm" style={{ background: '#08090a', color: '#f4f1ea', border: '1px solid #2e3238' }} />
-                      <input type="number" placeholder="$ Noche" step="0.01" value={formMaquinaContrato.monto_hora_noche} onChange={(e) => setFormMaquinaContrato({ ...formMaquinaContrato, monto_hora_noche: e.target.value })} className="p-2 rounded text-sm" style={{ background: '#08090a', color: '#f4f1ea', border: '1px solid #2e3238' }} />
-                      <button type="submit" className="px-3 py-2 rounded font-bold text-sm text-white" style={{ background: '#4cb07a' }}>✓ Agregar</button>
                     </div>
+
+                    <div className="space-y-2">
+                      <label style={{ color: '#a3aab3', fontSize: '0.85rem' }}>Tipo de Pago *</label>
+                      <select value={formMaquinaContrato.tipo_pago} onChange={(e) => setFormMaquinaContrato({ ...formMaquinaContrato, tipo_pago: e.target.value })} className="w-full p-2 rounded text-sm" style={{ background: '#08090a', color: '#f4f1ea', border: '1px solid #2e3238' }}>
+                        <option value="hora">⏰ Por Hora</option>
+                        <option value="dia">📅 Por Día Trabajado</option>
+                      </select>
+                    </div>
+
+                    {formMaquinaContrato.tipo_pago === 'hora' ? (
+                      <div className="grid grid-cols-2 gap-2">
+                        <div className="space-y-2">
+                          <label style={{ color: '#a3aab3', fontSize: '0.85rem' }}>$ Hora Día *</label>
+                          <input type="number" placeholder="Ej: 50" step="0.01" value={formMaquinaContrato.monto_hora_dia} onChange={(e) => setFormMaquinaContrato({ ...formMaquinaContrato, monto_hora_dia: e.target.value })} className="w-full p-2 rounded text-sm" style={{ background: '#08090a', color: '#f4f1ea', border: '1px solid #2e3238' }} />
+                        </div>
+                        <div className="space-y-2">
+                          <label style={{ color: '#a3aab3', fontSize: '0.85rem' }}>$ Hora Noche *</label>
+                          <input type="number" placeholder="Ej: 75" step="0.01" value={formMaquinaContrato.monto_hora_noche} onChange={(e) => setFormMaquinaContrato({ ...formMaquinaContrato, monto_hora_noche: e.target.value })} className="w-full p-2 rounded text-sm" style={{ background: '#08090a', color: '#f4f1ea', border: '1px solid #2e3238' }} />
+                        </div>
+                      </div>
+                    ) : (
+                      <div className="space-y-2">
+                        <label style={{ color: '#a3aab3', fontSize: '0.85rem' }}>$ Por Día Trabajado *</label>
+                        <input type="number" placeholder="Ej: 500" step="0.01" value={formMaquinaContrato.monto_dia} onChange={(e) => setFormMaquinaContrato({ ...formMaquinaContrato, monto_dia: e.target.value })} className="w-full p-2 rounded text-sm" style={{ background: '#08090a', color: '#f4f1ea', border: '1px solid #2e3238' }} />
+                      </div>
+                    )}
+
+                    <button type="submit" className="w-full px-3 py-2 rounded font-bold text-sm text-white" style={{ background: '#4cb07a' }}>✓ Agregar Tipo</button>
+
                     {tiposAgregados.length > 0 && (
                       <button type="button" onClick={handleGuardarContratoConTipos} className="w-full px-3 py-2 rounded font-bold text-sm text-white" style={{ background: '#5fa3b5' }}>
-                        💾 Guardar Contrato con Tipos
+                        💾 Guardar Contrato con Tipos ({tiposAgregados.length})
                       </button>
                     )}
                   </form>
                 )}
+
+                {/* LISTA DE TIPOS AGREGADOS */}
+                {tiposAgregados.length > 0 && (
+                  <div className="mb-3 p-3 rounded space-y-2" style={{ background: '#0e0f1140' }}>
+                    <p style={{ color: '#d4a03a', fontWeight: 'bold', fontSize: '0.85rem' }}>Tipos agregados: {tiposAgregados.length}</p>
+                    {tiposAgregados.map((tipo, idx) => (
+                      <div key={idx} className="text-sm" style={{ color: '#a3aab3' }}>
+                        • {tipo.tipo_maquina} - {tipo.tipo_pago === 'hora' ? `$${tipo.monto_hora_dia}/hora día, $${tipo.monto_hora_noche}/hora noche` : `$${tipo.monto_dia}/día`}
+                      </div>
+                    ))}
+                  </div>
+                )}
               </>
-            ) : (
-              <p className="text-gray-400 text-sm">Sin tipos de máquinas agregados</p>
             )}
 
             {contratos.length > 0 && (
