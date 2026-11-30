@@ -16,7 +16,8 @@ export default function Clientes() {
   const token = localStorage.getItem('token')
 
   const [formCliente, setFormCliente] = useState({ nombre: '', rif: '', contacto: '' })
-  const [formContrato, setFormContrato] = useState({ maquina_id: '', monto_hora_dia: '', monto_hora_noche: '', fecha_inicio: new Date().toISOString().split('T')[0], fecha_fin: '' })
+  const [formContrato, setFormContrato] = useState({ fecha_inicio: new Date().toISOString().split('T')[0], fecha_fin: '' })
+  const [formMaquinaContrato, setFormMaquinaContrato] = useState({ maquina_id: '' })
   const [formHoras, setFormHoras] = useState({ fecha: new Date().toISOString().split('T')[0], horas: '', es_noche: false })
 
   useEffect(() => {
@@ -71,18 +72,42 @@ export default function Clientes() {
         headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
         body: JSON.stringify({
           cliente_id: selectedCliente,
-          maquina_id: parseInt(formContrato.maquina_id),
-          monto_hora_dia: parseFloat(formContrato.monto_hora_dia),
-          monto_hora_noche: parseFloat(formContrato.monto_hora_noche),
           fecha_inicio: formContrato.fecha_inicio,
           fecha_fin: formContrato.fecha_fin || null
         })
       })
       if (res.ok) {
         fetchContratos(selectedCliente)
-        setFormContrato({ maquina_id: '', monto_hora_dia: '', monto_hora_noche: '', fecha_inicio: new Date().toISOString().split('T')[0], fecha_fin: '' })
+        setFormContrato({ fecha_inicio: new Date().toISOString().split('T')[0], fecha_fin: '' })
         setShowFormContrato(false)
         alert('Contrato creado')
+      }
+    } catch (err) {
+      alert('Error: ' + err.message)
+    }
+  }
+
+  const handleAgregarMaquinaSubmit = async (e) => {
+    e.preventDefault()
+    if (!formMaquinaContrato.maquina_id || contratos.length === 0) {
+      alert('Selecciona máquina y contrato')
+      return
+    }
+    try {
+      const res = await fetch(`${API_URL}/clientes-contratos/maquina`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+        body: JSON.stringify({
+          cliente_contrato_id: contratos[0].id,
+          maquina_id: parseInt(formMaquinaContrato.maquina_id)
+        })
+      })
+      if (res.ok) {
+        fetchContratos(selectedCliente)
+        setFormMaquinaContrato({ maquina_id: '' })
+        alert('Máquina agregada al contrato')
+      } else {
+        alert('Error al agregar máquina')
       }
     } catch (err) {
       alert('Error: ' + err.message)
@@ -199,44 +224,63 @@ export default function Clientes() {
                 </p>
               </div>
             )}
-            <div className="flex justify-between items-center mb-3">
-              <h2 className="text-lg font-bold" style={{ color: '#d4a03a' }}>Máquinas del Contrato</h2>
-              <button onClick={() => setShowFormContrato(!showFormContrato)} className="text-sm px-3 py-1 rounded" style={{ background: '#d4a03a', color: '#0e0f11' }}>
-                + Agregar
-              </button>
-            </div>
-
-            {showFormContrato && (
-              <form onSubmit={handleContratoSubmit} className="mb-4 p-3 rounded" style={{ background: '#0e0f1140' }}>
-                <div className="grid grid-cols-6 gap-2 mb-3">
-                  <select value={formContrato.maquina_id} onChange={(e) => setFormContrato({ ...formContrato, maquina_id: e.target.value })} className="p-2 rounded text-sm" style={{ background: '#08090a', color: '#f4f1ea', border: '1px solid #2e3238' }}>
-                    <option value="">Máquina *</option>
-                    {maquinas.map(m => <option key={m.id} value={m.id}>{m.codigo || m.placa} ({m.tipo})</option>)}
-                  </select>
-                  <input type="number" placeholder="$ Día" step="0.01" value={formContrato.monto_hora_dia} onChange={(e) => setFormContrato({ ...formContrato, monto_hora_dia: e.target.value })} className="p-2 rounded text-sm" style={{ background: '#08090a', color: '#f4f1ea', border: '1px solid #2e3238' }} />
-                  <input type="number" placeholder="$ Noche" step="0.01" value={formContrato.monto_hora_noche} onChange={(e) => setFormContrato({ ...formContrato, monto_hora_noche: e.target.value })} className="p-2 rounded text-sm" style={{ background: '#08090a', color: '#f4f1ea', border: '1px solid #2e3238' }} />
-                  <input type="date" value={formContrato.fecha_inicio} onChange={(e) => setFormContrato({ ...formContrato, fecha_inicio: e.target.value })} className="p-2 rounded text-sm" style={{ background: '#08090a', color: '#f4f1ea', border: '1px solid #2e3238' }} />
-                  <input type="date" value={formContrato.fecha_fin} onChange={(e) => setFormContrato({ ...formContrato, fecha_fin: e.target.value })} className="p-2 rounded text-sm" style={{ background: '#08090a', color: '#f4f1ea', border: '1px solid #2e3238' }} />
-                  <button type="submit" className="px-3 py-2 rounded font-bold text-sm text-white" style={{ background: '#4cb07a' }}>✓</button>
+            {/* CREAR CONTRATO */}
+            {contratos.length === 0 ? (
+              <>
+                <div className="flex justify-between items-center mb-3">
+                  <h2 className="text-lg font-bold" style={{ color: '#d4a03a' }}>Crear Contrato General</h2>
+                  <button onClick={() => setShowFormContrato(!showFormContrato)} className="text-sm px-3 py-1 rounded" style={{ background: '#d4a03a', color: '#0e0f11' }}>
+                    {showFormContrato ? '✕ Cerrar' : '+ Nuevo Contrato'}
+                  </button>
                 </div>
-              </form>
+                {showFormContrato && (
+                  <form onSubmit={handleContratoSubmit} className="mb-4 p-3 rounded" style={{ background: '#0e0f1140' }}>
+                    <div className="grid grid-cols-3 gap-2 mb-3">
+                      <input type="date" value={formContrato.fecha_inicio} onChange={(e) => setFormContrato({ ...formContrato, fecha_inicio: e.target.value })} className="p-2 rounded text-sm" style={{ background: '#08090a', color: '#f4f1ea', border: '1px solid #2e3238' }} />
+                      <input type="date" value={formContrato.fecha_fin} onChange={(e) => setFormContrato({ ...formContrato, fecha_fin: e.target.value })} className="p-2 rounded text-sm" style={{ background: '#08090a', color: '#f4f1ea', border: '1px solid #2e3238' }} />
+                      <button type="submit" className="px-3 py-2 rounded font-bold text-sm text-white" style={{ background: '#4cb07a' }}>✓ Crear</button>
+                    </div>
+                  </form>
+                )}
+              </>
+            ) : (
+              <>
+                <div className="flex justify-between items-center mb-3">
+                  <h2 className="text-lg font-bold" style={{ color: '#d4a03a' }}>Tipos de Máquinas</h2>
+                  <button onClick={() => setShowFormContrato(!showFormContrato)} className="text-sm px-3 py-1 rounded" style={{ background: '#d4a03a', color: '#0e0f11' }}>
+                    + Agregar Tipo
+                  </button>
+                </div>
+                {showFormContrato && (
+                  <form onSubmit={handleAgregarMaquinaSubmit} className="mb-4 p-3 rounded" style={{ background: '#0e0f1140' }}>
+                    <div className="grid grid-cols-2 gap-2 mb-3">
+                      <select value={formMaquinaContrato.maquina_id} onChange={(e) => setFormMaquinaContrato({ ...formMaquinaContrato, maquina_id: e.target.value })} className="p-2 rounded text-sm" style={{ background: '#08090a', color: '#f4f1ea', border: '1px solid #2e3238' }}>
+                        <option value="">Tipo de Máquina *</option>
+                        {maquinas.map(m => <option key={m.id} value={m.id}>{m.tipo}</option>)}
+                      </select>
+                      <button type="submit" className="px-3 py-2 rounded font-bold text-sm text-white" style={{ background: '#4cb07a' }}>✓ Agregar</button>
+                    </div>
+                  </form>
+                )}
+              </>
             )}
 
+            {contratos.length > 0 && (
+              <div className="mb-4 p-3 rounded" style={{ background: '#0e0f1140' }}>
+                <p style={{ color: '#a3aab3', fontSize: '0.85rem' }}>
+                  Contrato: {contratos[0]?.fecha_inicio} {contratos[0]?.fecha_fin ? `hasta ${contratos[0]?.fecha_fin}` : '(vigente)'}
+                </p>
+              </div>
+            )}
             <div className="space-y-2">
               {contratos.length > 0 ? (
                 contratos.map(c => (
-                  <div key={c.id} className="p-2 rounded space-y-1 text-sm" style={{ background: '#0e0f1140' }}>
-                    <div className="flex justify-between">
-                      <span><strong>{c.codigo || c.placa}</strong> ({c.tipo})</span>
-                      <span style={{ color: '#d4a03a' }}>${c.monto_hora_dia} día / ${c.monto_hora_noche} noche</span>
-                    </div>
-                    <div className="text-xs" style={{ color: '#a3aab3' }}>
-                      {c.fecha_inicio} {c.fecha_fin ? `hasta ${c.fecha_fin}` : '(vigente)'}
-                    </div>
+                  <div key={c.id} className="p-2 rounded text-sm" style={{ background: '#0e0f1140' }}>
+                    <span>🚜 {c.tipo}</span>
                   </div>
                 ))
               ) : (
-                <p className="text-gray-400">Sin máquinas asignadas</p>
+                <p className="text-gray-400">Sin tipos de máquinas</p>
               )}
             </div>
           </div>
