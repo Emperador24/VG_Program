@@ -21,6 +21,7 @@ export default function Clientes() {
   const [formMaquinaContrato, setFormMaquinaContrato] = useState({ tipo_maquina: '', monto_hora_dia: '', monto_hora_noche: '' })
   const [formHoras, setFormHoras] = useState({ fecha: new Date().toISOString().split('T')[0], horas: '', es_noche: false })
   const [tiposAgregados, setTiposAgregados] = useState([])
+  const [accionEmpresa, setAccionEmpresa] = useState(null) // 'editar' | 'crear-contrato' | null
 
   useEffect(() => {
     fetchClientes()
@@ -224,6 +225,10 @@ export default function Clientes() {
 
   const selectCliente = (id) => {
     setSelectedCliente(id)
+    setAccionEmpresa(null)
+    setShowFormContrato(false)
+    setFormContrato({ ubicacion_id: '', fecha_inicio: new Date().toISOString().split('T')[0], fecha_fin: '' })
+    setTiposAgregados([])
     fetchContratos(id)
     fetchHoras(id)
   }
@@ -284,10 +289,10 @@ export default function Clientes() {
 
       {selectedCliente && (
         <>
-          {/* CONTRATOS */}
-          <div className="p-4 rounded" style={{ background: '#181a1e', border: '1px solid #2e3238' }}>
+          {/* PANEL DE ACCIONES */}
+          <div className="p-4 rounded space-y-3" style={{ background: '#181a1e', border: '1px solid #2e3238' }}>
             {clientes.find(c => c.id === selectedCliente) && (
-              <div className="mb-4 p-3 rounded" style={{ background: '#0e0f1140' }}>
+              <div className="mb-3 p-3 rounded" style={{ background: '#0e0f1140' }}>
                 <p style={{ color: '#d4a03a', fontWeight: 'bold' }}>
                   Empresa: {clientes.find(c => c.id === selectedCliente)?.nombre}
                 </p>
@@ -296,30 +301,54 @@ export default function Clientes() {
                 </p>
               </div>
             )}
-            {/* CREAR CONTRATO */}
-            {contratos.length === 0 ? (
+            {!accionEmpresa && (
+              <div className="flex gap-2">
+                <button onClick={() => setAccionEmpresa('editar')} className="flex-1 px-4 py-2 rounded font-bold text-sm text-white" style={{ background: '#5fa3b5' }}>
+                  ✏️ Editar Empresa
+                </button>
+                <button onClick={() => setAccionEmpresa('crear-contrato')} className="flex-1 px-4 py-2 rounded font-bold text-sm text-white" style={{ background: '#4cb07a' }}>
+                  ➕ Crear Nuevo Contrato
+                </button>
+              </div>
+            )}
+          </div>
+
+          {/* CONTRATOS */}
+          <div className="p-4 rounded" style={{ background: '#181a1e', border: '1px solid #2e3238' }}>
+            {/* CREAR CONTRATO CUANDO ACCION ES CREAR-CONTRATO */}
+            {accionEmpresa === 'crear-contrato' && (
               <>
                 <div className="flex justify-between items-center mb-3">
-                  <h2 className="text-lg font-bold" style={{ color: '#d4a03a' }}>Crear Contrato General</h2>
-                  <button onClick={() => setShowFormContrato(!showFormContrato)} className="text-sm px-3 py-1 rounded" style={{ background: '#d4a03a', color: '#0e0f11' }}>
-                    {showFormContrato ? '✕ Cerrar' : '+ Nuevo Contrato'}
+                  <h2 className="text-lg font-bold" style={{ color: '#d4a03a' }}>Crear Nuevo Contrato</h2>
+                  <button onClick={() => setAccionEmpresa(null)} className="text-sm px-3 py-1 rounded text-gray-400 hover:text-white border border-gray-600">
+                    ✕ Cancelar
                   </button>
                 </div>
-                {showFormContrato && (
-                  <form onSubmit={handleContratoSubmit} className="mb-4 p-3 rounded space-y-2" style={{ background: '#0e0f1140' }}>
-                    <div className="grid grid-cols-4 gap-2">
-                      <select value={formContrato.ubicacion_id} onChange={(e) => setFormContrato({ ...formContrato, ubicacion_id: e.target.value })} className="p-2 rounded text-sm" style={{ background: '#08090a', color: '#f4f1ea', border: '1px solid #2e3238' }}>
-                        <option value="">Ubicación *</option>
-                        {ubicaciones.map(u => <option key={u.id} value={u.id}>{u.nombre}</option>)}
-                      </select>
-                      <input type="date" value={formContrato.fecha_inicio} onChange={(e) => setFormContrato({ ...formContrato, fecha_inicio: e.target.value })} className="p-2 rounded text-sm" style={{ background: '#08090a', color: '#f4f1ea', border: '1px solid #2e3238' }} />
-                      <input type="date" value={formContrato.fecha_fin} onChange={(e) => setFormContrato({ ...formContrato, fecha_fin: e.target.value })} className="p-2 rounded text-sm" style={{ background: '#08090a', color: '#f4f1ea', border: '1px solid #2e3238' }} />
-                      <button type="submit" className="px-3 py-2 rounded font-bold text-sm text-white" style={{ background: '#4cb07a' }}>✓ Crear</button>
+                <form onSubmit={handleContratoSubmit} className="mb-4 p-4 rounded space-y-3" style={{ background: '#0e0f1140' }}>
+                  <div className="space-y-2">
+                    <label style={{ color: '#a3aab3', fontSize: '0.85rem' }}>Ubicación del Contrato *</label>
+                    <select value={formContrato.ubicacion_id} onChange={(e) => setFormContrato({ ...formContrato, ubicacion_id: e.target.value })} className="w-full p-2 rounded text-sm" style={{ background: '#08090a', color: '#f4f1ea', border: '1px solid #2e3238' }}>
+                      <option value="">Selecciona una ubicación</option>
+                      {ubicaciones.map(u => <option key={u.id} value={u.id}>{u.nombre}</option>)}
+                    </select>
+                  </div>
+                  <div className="grid grid-cols-2 gap-3">
+                    <div className="space-y-2">
+                      <label style={{ color: '#a3aab3', fontSize: '0.85rem' }}>Fecha de Inicio *</label>
+                      <input type="date" value={formContrato.fecha_inicio} onChange={(e) => setFormContrato({ ...formContrato, fecha_inicio: e.target.value })} className="w-full p-2 rounded text-sm" style={{ background: '#08090a', color: '#f4f1ea', border: '1px solid #2e3238' }} />
                     </div>
-                  </form>
-                )}
+                    <div className="space-y-2">
+                      <label style={{ color: '#a3aab3', fontSize: '0.85rem' }}>Fecha de Fin</label>
+                      <input type="date" value={formContrato.fecha_fin} onChange={(e) => setFormContrato({ ...formContrato, fecha_fin: e.target.value })} className="w-full p-2 rounded text-sm" style={{ background: '#08090a', color: '#f4f1ea', border: '1px solid #2e3238' }} />
+                    </div>
+                  </div>
+                  <button type="submit" className="w-full px-4 py-2 rounded font-bold text-sm text-white" style={{ background: '#4cb07a' }}>✓ Crear Contrato</button>
+                </form>
               </>
-            ) : (
+            )}
+
+            {/* MOSTRAR CONTRATOS EXISTENTES */}
+            {contratos.length > 0 ? (
               <>
                 <div className="flex justify-between items-center mb-3">
                   <h2 className="text-lg font-bold" style={{ color: '#d4a03a' }}>Tipos de Máquinas</h2>
