@@ -18,11 +18,6 @@ ALTER TABLE IF EXISTS clientes_contratos
 DROP CONSTRAINT IF EXISTS clientes_contratos_cliente_id_maquina_id_fecha_inicio_key;
 
 -- Add a new constraint that allows multiple contracts per client (if it doesn't exist)
-DO $$
-BEGIN
-  IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'clientes_contratos_unique_period') THEN
-    ALTER TABLE clientes_contratos
-    ADD CONSTRAINT clientes_contratos_unique_period
-    UNIQUE (cliente_id, fecha_inicio, ubicacion_id);
-  END IF;
-END $$;
+ALTER TABLE IF EXISTS clientes_contratos
+ADD CONSTRAINT clientes_contratos_unique_period
+UNIQUE (cliente_id, fecha_inicio, ubicacion_id);
