@@ -210,7 +210,7 @@ export default function Asignaciones() {
 
       {showForm && (
         <form onSubmit={handleGuardar} className="p-4 rounded space-y-3" style={{ background: '#181a1e', border: '1px solid #2e3238' }}>
-          <div className="grid grid-cols-2 md:grid-cols-7 gap-3">
+          <div className="grid grid-cols-2 md:grid-cols-6 gap-3">
             <select value={form.maquina_id} onChange={(e) => setForm({ ...form, maquina_id: e.target.value })} className="p-2 rounded text-sm" style={{ background: '#08090a', color: '#f4f1ea', border: '1px solid #2e3238' }}>
               <option value="">Máquina *</option>
               {maquinasDisponibles.map(m => (
@@ -229,30 +229,34 @@ export default function Asignaciones() {
                 <option key={a.id} value={a.id}>{a.nombre}</option>
               ))}
             </select>
+            <select value={form.empresa_id} onChange={(e) => {
+              const empresaId = e.target.value
+              setForm({ ...form, empresa_id: empresaId, contrato_id: '' })
+              if (empresaId) {
+                fetchContratosPorEmpresa(parseInt(empresaId))
+              } else {
+                setContratosPorEmpresa([])
+              }
+            }} className="p-2 rounded text-sm" style={{ background: '#08090a', color: '#f4f1ea', border: '1px solid #2e3238' }}>
+              <option value="">Empresa *</option>
+              {clientes.map(c => (
+                <option key={c.id} value={c.id}>{c.nombre}</option>
+              ))}
+            </select>
             <select value={form.contrato_id} onChange={(e) => {
               const contratoId = e.target.value
-              const contratoSeleccionado = contratos.find(c => c.id === parseInt(contratoId))
-              if (contratoSeleccionado && contratoSeleccionado.maquina_id) {
-                const maquinaDelContrato = maquinas.find(m => m.id === contratoSeleccionado.maquina_id)
-                if (maquinaDelContrato && maquinaDelContrato.ubicacion_id) {
-                  setForm({ ...form, contrato_id: contratoId, ubicacion_id: maquinaDelContrato.ubicacion_id.toString() })
-                } else {
-                  setForm({ ...form, contrato_id: contratoId })
-                }
+              const contratoSeleccionado = contratosPorEmpresa.find(c => c.id === parseInt(contratoId))
+              if (contratoSeleccionado) {
+                setForm({ ...form, contrato_id: contratoId, ubicacion_id: contratoSeleccionado.ubicacion_id?.toString() || '', fecha_inicio: contratoSeleccionado.fecha_inicio || '', fecha_fin: contratoSeleccionado.fecha_fin || '' })
               } else {
                 setForm({ ...form, contrato_id: contratoId })
               }
             }} className="p-2 rounded text-sm" style={{ background: '#08090a', color: '#f4f1ea', border: '1px solid #2e3238' }}>
-              <option value="">Contrato</option>
-              {contratos.map(c => (
-                <option key={c.id} value={c.id}>{c.nombre || c.id}</option>
+              <option value="">Contrato *</option>
+              {contratosPorEmpresa.map(c => (
+                <option key={c.id} value={c.id}>{c.fecha_inicio} - {c.fecha_fin || 'Vigente'}</option>
               ))}
             </select>
-            <select value={form.ubicacion_id} onChange={(e) => setForm({ ...form, ubicacion_id: e.target.value })} className="p-2 rounded text-sm" style={{ background: '#08090a', color: '#f4f1ea', border: '1px solid #2e3238' }}>
-              <option value="">Ubicación *</option>
-              {ubicaciones.map(u => <option key={u.id} value={u.id}>{u.nombre}</option>)}
-            </select>
-            <input type="date" value={form.fecha_inicio} onChange={(e) => setForm({ ...form, fecha_inicio: e.target.value })} className="p-2 rounded text-sm" style={{ background: '#08090a', color: '#f4f1ea', border: '1px solid #2e3238' }} />
             <button type="submit" disabled={guardando} className="col-span-2 md:col-span-1 px-4 py-2 rounded font-bold text-white" style={{ background: '#4cb07a' }}>
               {guardando ? 'Guardando...' : 'Guardar'}
             </button>
