@@ -192,9 +192,32 @@ export default function Asignaciones() {
     }
   }
 
+  const handleEliminarAsignacion = async (id) => {
+    if (!window.confirm('¿Eliminar esta asignación? No se guardará en ningún lado.')) return
+
+    try {
+      const res = await fetch(`${API_URL}/asignaciones/${id}`, {
+        method: 'DELETE',
+        headers: { Authorization: `Bearer ${token}` }
+      })
+
+      const data = await res.json()
+
+      if (res.ok) {
+        fetchAsignaciones()
+        alert('Asignación eliminada')
+      } else {
+        alert('Error al eliminar: ' + (data.error || 'Error desconocido'))
+      }
+    } catch (err) {
+      alert('Error de conexión: ' + err.message)
+    }
+  }
+
   if (loading) return <p className="text-gray-400">Cargando...</p>
 
   const asignacionesActivas = asignaciones.filter(a => !a.fecha_fin)
+  const asignacionesFinalizadas = asignaciones.filter(a => a.fecha_fin)
   const maquinasDisponibles = maquinas.filter(m => !isMaquinaAsignada(m.id))
   const operariosDisponibles = operarios
   const ayudantesDisponibles = operarios.filter(o => o.rol === 'ayudante' && o.id !== parseInt(form.operario_id))
@@ -313,6 +336,57 @@ export default function Asignaciones() {
           </div>
         ) : (
           <p className="text-gray-400 text-sm">Sin asignaciones activas</p>
+        )}
+      </div>
+
+      {/* TABLA ASIGNACIONES FINALIZADAS */}
+      <div className="p-4 rounded" style={{ background: '#181a1e', border: '1px solid #2e3238' }}>
+        <h2 className="text-lg font-bold mb-3" style={{ color: '#d4a03a' }}>Asignaciones Finalizadas ({asignacionesFinalizadas.length})</h2>
+        {asignacionesFinalizadas.length > 0 ? (
+          <div className="overflow-x-auto">
+            <table className="w-full text-sm">
+              <thead>
+                <tr style={{ borderBottom: '1px solid #2e3238' }}>
+                  <th className="text-left p-2" style={{ color: '#d4a03a' }}>Máquina</th>
+                  <th className="text-left p-2" style={{ color: '#d4a03a' }}>Operario</th>
+                  <th className="text-left p-2" style={{ color: '#d4a03a' }}>Ayudante</th>
+                  <th className="text-left p-2" style={{ color: '#d4a03a' }}>Ubicación</th>
+                  <th className="text-left p-2" style={{ color: '#d4a03a' }}>Desde</th>
+                  <th className="text-left p-2" style={{ color: '#d4a03a' }}>Hasta</th>
+                  <th className="text-center p-2" style={{ color: '#d4a03a' }}>Acción</th>
+                </tr>
+              </thead>
+              <tbody>
+                {asignacionesFinalizadas.map(a => {
+                  const maq = maquinas.find(m => m.id === a.maquina_id)
+                  const oper = operarios.find(o => o.id === a.operario_id)
+                  const ayud = operarios.find(o => o.id === a.ayudante_id)
+                  const ubic = ubicaciones.find(u => u.id === a.ubicacion_id)
+                  return (
+                    <tr key={a.id} style={{ borderBottom: '1px solid #2e3238' }}>
+                      <td className="p-2 font-bold" style={{ color: '#a3aab3' }}>{maq?.codigo} ({maq?.tipo})</td>
+                      <td className="p-2 text-gray-300">{oper?.nombre}</td>
+                      <td className="p-2 text-gray-300">{ayud?.nombre || '-'}</td>
+                      <td className="p-2 text-gray-300">{ubic?.nombre}</td>
+                      <td className="p-2 text-gray-300">{formatearFecha(a.fecha_inicio)}</td>
+                      <td className="p-2 text-gray-300">{formatearFecha(a.fecha_fin)}</td>
+                      <td className="p-2 text-center">
+                        <button
+                          onClick={() => handleEliminarAsignacion(a.id)}
+                          className="inline px-3 py-1 rounded text-xs text-red-400 hover:text-red-200 border border-red-400"
+                          title="Eliminar asignación (no se guarda)"
+                        >
+                          🗑️ Eliminar
+                        </button>
+                      </td>
+                    </tr>
+                  )
+                })}
+              </tbody>
+            </table>
+          </div>
+        ) : (
+          <p className="text-gray-400 text-sm">Sin asignaciones finalizadas</p>
         )}
       </div>
     </div>

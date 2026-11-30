@@ -12,7 +12,6 @@ export const asignacionesService = {
         LEFT JOIN maquinas m ON a.maquina_id = m.id
         LEFT JOIN operarios o ON a.operario_id = o.id
         LEFT JOIN ubicaciones u ON a.ubicacion_id = u.id
-        WHERE a.fecha_fin IS NULL
       `;
       const params = [];
 
