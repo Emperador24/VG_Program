@@ -104,24 +104,34 @@ export default function Clientes() {
 
   const handleContratoSubmit = async (e) => {
     e.preventDefault()
+    console.log('Validando formulario de contrato...')
+    console.log('selectedCliente:', selectedCliente)
+    console.log('formContrato:', formContrato)
+
     if (!formContrato.ubicacion_id) {
       alert('Selecciona ubicación')
       return
     }
     try {
+      const payload = {
+        cliente_id: parseInt(selectedCliente),
+        ubicacion_id: parseInt(formContrato.ubicacion_id),
+        fecha_inicio: formContrato.fecha_inicio,
+        fecha_fin: formContrato.fecha_fin || null
+      }
+      console.log('Enviando payload:', payload)
+
       const res = await fetch(`${API_URL}/clientes-contratos`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
-        body: JSON.stringify({
-          cliente_id: selectedCliente,
-          ubicacion_id: parseInt(formContrato.ubicacion_id),
-          fecha_inicio: formContrato.fecha_inicio,
-          fecha_fin: formContrato.fecha_fin || null
-        })
+        body: JSON.stringify(payload)
       })
+
+      console.log('Response status:', res.status)
+
       if (res.ok) {
         const contratoCreado = await res.json()
-        console.log('Contrato creado:', contratoCreado)
+        console.log('✅ Contrato creado:', contratoCreado)
         setContratoActualId(contratoCreado.id)
         setFormContrato({ ubicacion_id: '', fecha_inicio: new Date().toISOString().split('T')[0], fecha_fin: '' })
         setTiposAgregados([])
@@ -133,6 +143,7 @@ export default function Clientes() {
         }, 500)
       } else {
         const data = await res.json()
+        console.error('❌ Error al crear contrato:', data)
         alert('Error al crear contrato: ' + (data.error || 'Error desconocido'))
       }
     } catch (err) {
