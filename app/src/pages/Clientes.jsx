@@ -386,8 +386,8 @@ export default function Clientes() {
               </>
             )}
 
-            {/* AGREGAR MÁQUINAS AL CONTRATO - Se muestra si hay contratos O si se acaba de crear */}
-            {(contratos.length > 0 || mostrarFormMaquinas) && (
+            {/* AGREGAR MÁQUINAS AL CONTRATO - Se muestra si hay contratos O si se acaba de crear O si hay máquinas agregadas */}
+            {(contratos.length > 0 || mostrarFormMaquinas || tiposAgregados.length > 0) && (
               <>
                 <div className="flex justify-between items-center mb-3">
                   <h2 className="text-lg font-bold" style={{ color: '#d4a03a' }}>Tipos de Máquinas</h2>
