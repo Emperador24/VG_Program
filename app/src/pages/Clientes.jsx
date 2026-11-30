@@ -18,7 +18,7 @@ export default function Clientes() {
 
   const [formCliente, setFormCliente] = useState({ nombre: '', rif: '', contacto: '' })
   const [formContrato, setFormContrato] = useState({ ubicacion_id: '', fecha_inicio: new Date().toISOString().split('T')[0], fecha_fin: '' })
-  const [formMaquinaContrato, setFormMaquinaContrato] = useState({ tipo_maquina: '', tipo_pago: 'hora', monto_hora_dia: '', monto_hora_noche: '', monto_dia: '' })
+  const [formMaquinaContrato, setFormMaquinaContrato] = useState({ tipo_maquina: '', subtipo: '', tipo_pago: 'hora', monto_hora_dia: '', monto_hora_noche: '', monto_dia: '' })
   const [formHoras, setFormHoras] = useState({ fecha: new Date().toISOString().split('T')[0], horas: '', es_noche: false })
   const [tiposAgregados, setTiposAgregados] = useState([])
   const [accionEmpresa, setAccionEmpresa] = useState(null) // 'editar' | 'crear-contrato' | null
@@ -142,6 +142,12 @@ export default function Clientes() {
       return
     }
 
+    // Validar subtipo si es chuto o camión
+    if ((formMaquinaContrato.tipo_maquina === 'chuto' || formMaquinaContrato.tipo_maquina === 'camion') && !formMaquinaContrato.subtipo) {
+      alert('Selecciona la opción específica')
+      return
+    }
+
     if (formMaquinaContrato.tipo_pago === 'hora') {
       if (!formMaquinaContrato.monto_hora_dia || !formMaquinaContrato.monto_hora_noche) {
         alert('Completa precio hora día y hora noche')
@@ -156,6 +162,7 @@ export default function Clientes() {
 
     const nuevoTipo = {
       tipo_maquina: formMaquinaContrato.tipo_maquina,
+      ...(formMaquinaContrato.subtipo && { subtipo: formMaquinaContrato.subtipo }),
       tipo_pago: formMaquinaContrato.tipo_pago,
       ...(formMaquinaContrato.tipo_pago === 'hora'
         ? { monto_hora_dia: parseFloat(formMaquinaContrato.monto_hora_dia), monto_hora_noche: parseFloat(formMaquinaContrato.monto_hora_noche) }
@@ -164,7 +171,7 @@ export default function Clientes() {
     }
 
     setTiposAgregados([...tiposAgregados, nuevoTipo])
-    setFormMaquinaContrato({ tipo_maquina: '', tipo_pago: 'hora', monto_hora_dia: '', monto_hora_noche: '', monto_dia: '' })
+    setFormMaquinaContrato({ tipo_maquina: '', subtipo: '', tipo_pago: 'hora', monto_hora_dia: '', monto_hora_noche: '', monto_dia: '' })
   }
 
   const handleGuardarContratoConTipos = async () => {
@@ -393,11 +400,35 @@ export default function Clientes() {
                   <form onSubmit={handleAgregarMaquinaSubmit} className="mb-4 p-4 rounded space-y-3" style={{ background: '#0e0f1140' }}>
                     <div className="space-y-2">
                       <label style={{ color: '#a3aab3', fontSize: '0.85rem' }}>Tipo de Máquina *</label>
-                      <select value={formMaquinaContrato.tipo_maquina} onChange={(e) => setFormMaquinaContrato({ ...formMaquinaContrato, tipo_maquina: e.target.value })} className="w-full p-2 rounded text-sm" style={{ background: '#08090a', color: '#f4f1ea', border: '1px solid #2e3238' }}>
+                      <select value={formMaquinaContrato.tipo_maquina} onChange={(e) => setFormMaquinaContrato({ ...formMaquinaContrato, tipo_maquina: e.target.value, subtipo: '' })} className="w-full p-2 rounded text-sm" style={{ background: '#08090a', color: '#f4f1ea', border: '1px solid #2e3238' }}>
                         <option value="">Selecciona tipo</option>
                         {[...new Set(maquinas.map(m => m.tipo))].map(tipo => <option key={tipo} value={tipo}>{tipo}</option>)}
                       </select>
                     </div>
+
+                    {formMaquinaContrato.tipo_maquina === 'chuto' && (
+                      <div className="space-y-2">
+                        <label style={{ color: '#a3aab3', fontSize: '0.85rem' }}>¿Con cuál maquinaria? *</label>
+                        <select value={formMaquinaContrato.subtipo} onChange={(e) => setFormMaquinaContrato({ ...formMaquinaContrato, subtipo: e.target.value })} className="w-full p-2 rounded text-sm" style={{ background: '#08090a', color: '#f4f1ea', border: '1px solid #2e3238' }}>
+                          <option value="">Selecciona</option>
+                          <option value="vacuum">Con Vacuum</option>
+                          <option value="lowboy">Con Lowboy</option>
+                          <option value="batea">Con Batea</option>
+                          <option value="solo">Solo Chuto</option>
+                        </select>
+                      </div>
+                    )}
+
+                    {formMaquinaContrato.tipo_maquina === 'camion' && (
+                      <div className="space-y-2">
+                        <label style={{ color: '#a3aab3', fontSize: '0.85rem' }}>Tipo de trabajo *</label>
+                        <select value={formMaquinaContrato.subtipo} onChange={(e) => setFormMaquinaContrato({ ...formMaquinaContrato, subtipo: e.target.value })} className="w-full p-2 rounded text-sm" style={{ background: '#08090a', color: '#f4f1ea', border: '1px solid #2e3238' }}>
+                          <option value="">Selecciona</option>
+                          <option value="soldador">Soldador</option>
+                          <option value="diario">Diario</option>
+                        </select>
+                      </div>
+                    )}
 
                     <div className="space-y-2">
                       <label style={{ color: '#a3aab3', fontSize: '0.85rem' }}>Tipo de Pago *</label>
@@ -441,7 +472,7 @@ export default function Clientes() {
                     <p style={{ color: '#d4a03a', fontWeight: 'bold', fontSize: '0.85rem' }}>Tipos agregados: {tiposAgregados.length}</p>
                     {tiposAgregados.map((tipo, idx) => (
                       <div key={idx} className="text-sm" style={{ color: '#a3aab3' }}>
-                        • {tipo.tipo_maquina} - {tipo.tipo_pago === 'hora' ? `$${tipo.monto_hora_dia}/hora día, $${tipo.monto_hora_noche}/hora noche` : `$${tipo.monto_dia}/día`}
+                        • {tipo.tipo_maquina}{tipo.subtipo ? ` (${tipo.subtipo})` : ''} - {tipo.tipo_pago === 'hora' ? `$${tipo.monto_hora_dia}/hora día, $${tipo.monto_hora_noche}/hora noche` : `$${tipo.monto_dia}/día`}
                       </div>
                     ))}
                     <div className="flex gap-2 pt-2">
