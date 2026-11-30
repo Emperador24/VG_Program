@@ -68,12 +68,12 @@ export const clientesContratosService = {
   async horasPorPeriodo(cliente_id, fecha_inicio, fecha_fin) {
     try {
       const result = await pool.query(
-        `SELECT ht.*, cc.cliente_id, m.placa, m.tipo
+        `SELECT ht.*, cc.cliente_id, m.tipo
          FROM horas_trabajadas ht
          JOIN clientes_contratos cc ON ht.cliente_contrato_id = cc.id
          LEFT JOIN maquinas m ON cc.maquina_id = m.id
          WHERE cc.cliente_id = $1 AND ht.fecha BETWEEN $2 AND $3
-         ORDER BY ht.fecha DESC, m.placa`,
+         ORDER BY ht.fecha DESC`,
         [cliente_id, fecha_inicio, fecha_fin]
       )
       return result.rows
