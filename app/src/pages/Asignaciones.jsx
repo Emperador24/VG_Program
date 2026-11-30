@@ -218,7 +218,20 @@ export default function Asignaciones() {
                 <option key={a.id} value={a.id}>{a.nombre}</option>
               ))}
             </select>
-            <select value={form.contrato_id} onChange={(e) => setForm({ ...form, contrato_id: e.target.value })} className="p-2 rounded text-sm" style={{ background: '#08090a', color: '#f4f1ea', border: '1px solid #2e3238' }}>
+            <select value={form.contrato_id} onChange={(e) => {
+              const contratoId = e.target.value
+              const contratoSeleccionado = contratos.find(c => c.id === parseInt(contratoId))
+              if (contratoSeleccionado && contratoSeleccionado.maquina_id) {
+                const maquinaDelContrato = maquinas.find(m => m.id === contratoSeleccionado.maquina_id)
+                if (maquinaDelContrato && maquinaDelContrato.ubicacion_id) {
+                  setForm({ ...form, contrato_id: contratoId, ubicacion_id: maquinaDelContrato.ubicacion_id.toString() })
+                } else {
+                  setForm({ ...form, contrato_id: contratoId })
+                }
+              } else {
+                setForm({ ...form, contrato_id: contratoId })
+              }
+            }} className="p-2 rounded text-sm" style={{ background: '#08090a', color: '#f4f1ea', border: '1px solid #2e3238' }}>
               <option value="">Contrato</option>
               {contratos.map(c => (
                 <option key={c.id} value={c.id}>{c.nombre || c.id}</option>
