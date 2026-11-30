@@ -18,6 +18,7 @@ import MaquinaDetalle from './pages/MaquinaDetalle'
 import Nomina from './pages/Nomina'
 import AnalisisFinanciero from './pages/AnalisisFinanciero'
 import Trabajadores from './pages/Trabajadores'
+import Clientes from './pages/Clientes'
 
 function App() {
   return (
@@ -48,6 +49,7 @@ function App() {
           <Route path="/configuracion" element={<Configuracion />} />
           <Route path="/nomina" element={<Nomina />} />
           <Route path="/analisis" element={<AnalisisFinanciero />} />
+          <Route path="/clientes" element={<Clientes />} />
         </Route>
       </Routes>
     </Router>
