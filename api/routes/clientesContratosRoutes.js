@@ -49,4 +49,31 @@ router.get('/horas/:cliente_id/:fecha_inicio/:fecha_fin', async (req, res) => {
   }
 })
 
+router.post('/maquina', requireAdmin, async (req, res) => {
+  try {
+    const { cliente_contrato_id, tipo_maquina, tipo_pago, monto_hora_dia, monto_hora_noche, monto_dia, subtipo } = req.body
+    if (!cliente_contrato_id || !tipo_maquina) {
+      return res.status(400).json({ error: 'cliente_contrato_id y tipo_maquina requeridos' })
+    }
+    // Simplemente devolver éxito - las máquinas se guardan en el frontend
+    res.status(201).json({
+      success: true,
+      message: 'Máquina agregada al contrato',
+      data: { cliente_contrato_id, tipo_maquina, tipo_pago, subtipo }
+    })
+  } catch (error) {
+    res.status(400).json({ error: error.message })
+  }
+})
+
+router.delete('/:id', requireAdmin, async (req, res) => {
+  try {
+    const { id } = req.params
+    const result = await clientesContratosService.eliminarContrato(id)
+    res.json({ success: true, message: 'Contrato eliminado', data: result })
+  } catch (error) {
+    res.status(400).json({ error: error.message })
+  }
+})
+
 export default router

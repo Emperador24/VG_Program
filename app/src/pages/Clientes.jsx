@@ -543,26 +543,54 @@ export default function Clientes() {
                         </button>
 
                         {isSelected && (
-                          <div className="p-3 rounded mt-2" style={{ background: '#08090a', border: '1px solid #4cb07a' }}>
-                            <p style={{ color: '#d4a03a', fontWeight: 'bold', marginBottom: '0.5rem' }}>📍 Ubicación: {contrato.ubicacion_nombre || 'Sin nombre'}</p>
-                            <p style={{ color: '#a3aab3', fontSize: '0.85rem', marginBottom: '0.3rem' }}>
+                          <div className="p-3 rounded mt-2 space-y-2" style={{ background: '#08090a', border: '1px solid #4cb07a' }}>
+                            <p style={{ color: '#d4a03a', fontWeight: 'bold' }}>📍 Ubicación: {contrato.ubicacion_nombre || 'Sin nombre'}</p>
+                            <p style={{ color: '#a3aab3', fontSize: '0.85rem' }}>
                               Inicio: {contrato.fecha_inicio}
                             </p>
                             {contrato.fecha_fin && (
-                              <p style={{ color: '#a3aab3', fontSize: '0.85rem', marginBottom: '0.3rem' }}>
+                              <p style={{ color: '#a3aab3', fontSize: '0.85rem' }}>
                                 Fin: {contrato.fecha_fin}
                               </p>
                             )}
                             {!contrato.fecha_fin && (
-                              <p style={{ color: '#4cb07a', fontSize: '0.85rem', marginBottom: '0.3rem' }}>
+                              <p style={{ color: '#4cb07a', fontSize: '0.85rem' }}>
                                 Estado: Vigente
                               </p>
                             )}
                             {contrato.tipo && (
-                              <p style={{ color: '#a3aab3', fontSize: '0.85rem' }}>
-                                🚜 Tipos: {contrato.tipo}
-                              </p>
+                              <>
+                                <p style={{ color: '#d4a03a', fontWeight: 'bold', marginTop: '0.5rem' }}>🚜 Máquinas:</p>
+                                <p style={{ color: '#a3aab3', fontSize: '0.85rem', paddingLeft: '1rem' }}>
+                                  {contrato.tipo}
+                                </p>
+                              </>
                             )}
+                            <button
+                              onClick={async () => {
+                                if (window.confirm('¿Eliminar este contrato?')) {
+                                  try {
+                                    const res = await fetch(`${API_URL}/clientes-contratos/${contrato.id}`, {
+                                      method: 'DELETE',
+                                      headers: { Authorization: `Bearer ${token}` }
+                                    })
+                                    if (res.ok) {
+                                      alert('Contrato eliminado')
+                                      fetchContratos(selectedCliente)
+                                      setContratoSeleccionado(null)
+                                    } else {
+                                      alert('Error al eliminar contrato')
+                                    }
+                                  } catch (err) {
+                                    alert('Error: ' + err.message)
+                                  }
+                                }
+                              }}
+                              className="w-full mt-3 px-3 py-2 rounded font-bold text-sm text-white"
+                              style={{ background: '#d9534f' }}
+                            >
+                              🗑️ Eliminar Contrato
+                            </button>
                           </div>
                         )}
                       </div>

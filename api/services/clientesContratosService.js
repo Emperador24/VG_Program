@@ -80,5 +80,20 @@ export const clientesContratosService = {
     } catch (error) {
       throw new Error(`Error obteniendo horas: ${error.message}`)
     }
+  },
+
+  async eliminarContrato(contrato_id) {
+    try {
+      const result = await pool.query(
+        `DELETE FROM clientes_contratos WHERE id = $1 RETURNING *`,
+        [contrato_id]
+      )
+      if (result.rows.length === 0) {
+        throw new Error('Contrato no encontrado')
+      }
+      return result.rows[0]
+    } catch (error) {
+      throw new Error(`Error eliminando contrato: ${error.message}`)
+    }
   }
 }
