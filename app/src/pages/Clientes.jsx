@@ -135,19 +135,36 @@ export default function Clientes() {
 
   const handleAgregarMaquinaSubmit = async (e) => {
     e.preventDefault()
-    if (!formMaquinaContrato.tipo_maquina || !formMaquinaContrato.monto_hora_dia || !formMaquinaContrato.monto_hora_noche) {
-      alert('Completa todos los campos')
+
+    // Validación según tipo de pago
+    if (!formMaquinaContrato.tipo_maquina || !formMaquinaContrato.tipo_pago) {
+      alert('Selecciona tipo de máquina y tipo de pago')
       return
+    }
+
+    if (formMaquinaContrato.tipo_pago === 'hora') {
+      if (!formMaquinaContrato.monto_hora_dia || !formMaquinaContrato.monto_hora_noche) {
+        alert('Completa precio hora día y hora noche')
+        return
+      }
+    } else {
+      if (!formMaquinaContrato.monto_dia) {
+        alert('Completa precio por día')
+        return
+      }
     }
 
     const nuevoTipo = {
       tipo_maquina: formMaquinaContrato.tipo_maquina,
-      monto_hora_dia: parseFloat(formMaquinaContrato.monto_hora_dia),
-      monto_hora_noche: parseFloat(formMaquinaContrato.monto_hora_noche)
+      tipo_pago: formMaquinaContrato.tipo_pago,
+      ...(formMaquinaContrato.tipo_pago === 'hora'
+        ? { monto_hora_dia: parseFloat(formMaquinaContrato.monto_hora_dia), monto_hora_noche: parseFloat(formMaquinaContrato.monto_hora_noche) }
+        : { monto_dia: parseFloat(formMaquinaContrato.monto_dia) }
+      )
     }
 
     setTiposAgregados([...tiposAgregados, nuevoTipo])
-    setFormMaquinaContrato({ tipo_maquina: '', monto_hora_dia: '', monto_hora_noche: '' })
+    setFormMaquinaContrato({ tipo_maquina: '', tipo_pago: 'hora', monto_hora_dia: '', monto_hora_noche: '', monto_dia: '' })
   }
 
   const handleGuardarContratoConTipos = async () => {
@@ -158,19 +175,29 @@ export default function Clientes() {
 
     try {
       for (const tipo of tiposAgregados) {
+        const payload = {
+          cliente_contrato_id: contratos[0].id,
+          tipo_maquina: tipo.tipo_maquina,
+          tipo_pago: tipo.tipo_pago
+        }
+
+        // Agregar precios según tipo de pago
+        if (tipo.tipo_pago === 'hora') {
+          payload.monto_hora_dia = tipo.monto_hora_dia
+          payload.monto_hora_noche = tipo.monto_hora_noche
+        } else {
+          payload.monto_dia = tipo.monto_dia
+        }
+
         await fetch(`${API_URL}/clientes-contratos/maquina`, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
-          body: JSON.stringify({
-            cliente_contrato_id: contratos[0].id,
-            tipo_maquina: tipo.tipo_maquina,
-            monto_hora_dia: tipo.monto_hora_dia,
-            monto_hora_noche: tipo.monto_hora_noche
-          })
+          body: JSON.stringify(payload)
         })
       }
       fetchContratos(selectedCliente)
       setTiposAgregados([])
+      setMostrarFormMaquinas(false)
       alert('Tipos de máquinas guardados')
     } catch (err) {
       alert('Error: ' + err.message)
