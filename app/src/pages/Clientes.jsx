@@ -375,6 +375,8 @@ export default function Clientes() {
                   </form>
                 )}
               </>
+            ) : (
+              <p className="text-gray-400 text-sm">Sin tipos de máquinas agregados</p>
             )}
 
             {contratos.length > 0 && (
