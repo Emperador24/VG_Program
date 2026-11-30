@@ -64,6 +64,29 @@ export default function Clientes() {
     }
   }
 
+  const handleEliminarCliente = async (id, nombre) => {
+    if (window.confirm(`¿Eliminar empresa "${nombre}"?`)) {
+      try {
+        const res = await fetch(`${API_URL}/clientes/${id}`, {
+          method: 'DELETE',
+          headers: { Authorization: `Bearer ${token}` }
+        })
+        if (res.ok) {
+          fetchClientes()
+          if (selectedCliente === id) {
+            setSelectedCliente(null)
+            setContratos([])
+          }
+          alert('Empresa eliminada')
+        } else {
+          alert('Error al eliminar empresa')
+        }
+      } catch (err) {
+        alert('Error: ' + err.message)
+      }
+    }
+  }
+
   const handleContratoSubmit = async (e) => {
     e.preventDefault()
     try {
@@ -193,19 +216,31 @@ export default function Clientes() {
         <h2 className="text-lg font-bold mb-3" style={{ color: '#d4a03a' }}>Empresas</h2>
         <div className="grid grid-cols-2 md:grid-cols-4 gap-3 max-h-96 overflow-y-auto">
           {clientes.map(c => (
-            <button
+            <div
               key={c.id}
-              onClick={() => selectCliente(c.id)}
-              className="p-3 rounded text-left transition-all"
+              className="p-3 rounded transition-all space-y-2"
               style={{
                 background: selectedCliente === c.id ? '#d4a03a40' : '#0e0f1140',
-                border: `1px solid ${selectedCliente === c.id ? '#d4a03a' : '#2e3238'}`,
-                color: selectedCliente === c.id ? '#d4a03a' : '#a3aab3'
+                border: `1px solid ${selectedCliente === c.id ? '#d4a03a' : '#2e3238'}`
               }}
             >
-              <p className="font-bold">{c.nombre}</p>
-              <p className="text-xs">{c.rif}</p>
-            </button>
+              <button
+                onClick={() => selectCliente(c.id)}
+                className="w-full text-left"
+                style={{
+                  color: selectedCliente === c.id ? '#d4a03a' : '#a3aab3'
+                }}
+              >
+                <p className="font-bold">{c.nombre}</p>
+                <p className="text-xs">{c.rif}</p>
+              </button>
+              <button
+                onClick={() => handleEliminarCliente(c.id, c.nombre)}
+                className="w-full text-xs px-2 py-1 rounded text-red-400 hover:text-red-200 border border-red-400"
+              >
+                🗑️ Eliminar
+              </button>
+            </div>
           ))}
         </div>
       </div>
