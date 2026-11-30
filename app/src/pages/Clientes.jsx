@@ -24,6 +24,7 @@ export default function Clientes() {
   const [accionEmpresa, setAccionEmpresa] = useState(null) // 'editar' | 'crear-contrato' | null
   const [mostrarFormMaquinas, setMostrarFormMaquinas] = useState(false)
   const [contratoActualId, setContratoActualId] = useState(null)
+  const [contratoSeleccionado, setContratoSeleccionado] = useState(null)
 
   useEffect(() => {
     fetchClientes()
@@ -514,30 +515,59 @@ export default function Clientes() {
               </>
             )}
 
-            {/* LISTADO DE CONTRATOS CREADOS - SIEMPRE VISIBLE */}
+            {/* LISTADO DE CONTRATOS CREADOS - CLICKEABLE */}
             <div className="mb-4 p-4 rounded" style={{ background: '#0e0f1140', border: '1px solid #2e3238' }}>
               <h3 style={{ color: '#d4a03a', fontWeight: 'bold', marginBottom: '0.75rem' }}>📋 Contratos Creados: {contratos.length}</h3>
               {contratos.length > 0 ? (
-                <div className="space-y-3">
-                  {contratos.map(contrato => (
-                    <div key={contrato.id} className="p-3 rounded" style={{ background: '#08090a', border: '1px solid #2e3238' }}>
-                      <div className="flex justify-between items-start">
-                        <div className="flex-1">
-                          <p style={{ color: '#f4f1ea', fontWeight: 'bold', marginBottom: '0.25rem' }}>
-                            📍 {contrato.ubicacion_nombre || 'Ubicación sin nombre'}
+                <div className="space-y-2">
+                  {contratos.map(contrato => {
+                    const fecha = new Date(contrato.fecha_inicio);
+                    const fechaFormato = fecha.toLocaleDateString('es-ES', { day: '2-digit', month: '2-digit', year: 'numeric' });
+                    const isSelected = contratoSeleccionado?.id === contrato.id;
+
+                    return (
+                      <div key={contrato.id}>
+                        <button
+                          onClick={() => setContratoSeleccionado(isSelected ? null : contrato)}
+                          className="w-full p-3 rounded text-left"
+                          style={{
+                            background: isSelected ? '#1a4d2e' : '#08090a',
+                            border: isSelected ? '2px solid #4cb07a' : '1px solid #2e3238',
+                            cursor: 'pointer',
+                            transition: 'all 0.2s'
+                          }}
+                        >
+                          <p style={{ color: '#f4f1ea', fontWeight: 'bold' }}>
+                            📅 {fechaFormato}
                           </p>
-                          <p style={{ color: '#a3aab3', fontSize: '0.85rem', marginBottom: '0.5rem' }}>
-                            📅 {contrato.fecha_inicio} {contrato.fecha_fin ? `hasta ${contrato.fecha_fin}` : '(vigente)'}
-                          </p>
-                          {contrato.tipo && (
-                            <p style={{ color: '#a3aab3', fontSize: '0.85rem' }}>
-                              🚜 Tipos: {contrato.tipo}
+                        </button>
+
+                        {isSelected && (
+                          <div className="p-3 rounded mt-2" style={{ background: '#08090a', border: '1px solid #4cb07a' }}>
+                            <p style={{ color: '#d4a03a', fontWeight: 'bold', marginBottom: '0.5rem' }}>📍 Ubicación: {contrato.ubicacion_nombre || 'Sin nombre'}</p>
+                            <p style={{ color: '#a3aab3', fontSize: '0.85rem', marginBottom: '0.3rem' }}>
+                              Inicio: {contrato.fecha_inicio}
                             </p>
-                          )}
-                        </div>
+                            {contrato.fecha_fin && (
+                              <p style={{ color: '#a3aab3', fontSize: '0.85rem', marginBottom: '0.3rem' }}>
+                                Fin: {contrato.fecha_fin}
+                              </p>
+                            )}
+                            {!contrato.fecha_fin && (
+                              <p style={{ color: '#4cb07a', fontSize: '0.85rem', marginBottom: '0.3rem' }}>
+                                Estado: Vigente
+                              </p>
+                            )}
+                            {contrato.tipo && (
+                              <p style={{ color: '#a3aab3', fontSize: '0.85rem' }}>
+                                🚜 Tipos: {contrato.tipo}
+                              </p>
+                            )}
+                          </div>
+                        )}
                       </div>
-                    </div>
-                  ))}
+                    );
+                  })}
                 </div>
               ) : (
                 <p style={{ color: '#a3aab3', fontSize: '0.85rem' }}>Sin contratos creados aún</p>
