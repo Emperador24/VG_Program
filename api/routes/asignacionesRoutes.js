@@ -1,6 +1,7 @@
 import express from 'express';
 import { asignacionesService } from '../services/asignacionesService.js';
 import { authenticateToken, requireRole, requireAdmin } from '../middleware/authMiddleware.js';
+import pool from '../config/database.js';
 
 const router = express.Router();
 
@@ -78,15 +79,14 @@ router.post('/:id/finalizar', requireAdmin, async (req, res) => {
   }
 });
 
-router.delete('/:id', authenticateToken, requireAdmin, async (req, res) => {
+router.delete('/:id', requireAdmin, async (req, res) => {
   try {
     const result = await pool.query(
-      'UPDATE asignaciones SET fecha_fin = CURRENT_DATE WHERE id = $1 RETURNING *',
+      'DELETE FROM asignaciones WHERE id = $1 RETURNING maquina_id',
       [req.params.id]
     )
-    if (result.rows.length === 0) return res.status(404).json({ error: 'No encontrado' })
+    if (result.rows.length === 0) return res.status(404).json({ error: 'Asignación no encontrada' })
 
-    // Actualizar estado de máquina a "parada"
     const maquina_id = result.rows[0].maquina_id
 
     // Obtener info de la máquina
@@ -95,6 +95,7 @@ router.delete('/:id', authenticateToken, requireAdmin, async (req, res) => {
       [maquina_id]
     )
 
+    // Actualizar estado de máquina a "parada"
     await pool.query(
       'UPDATE maquinas SET estado = $1, actualizado_en = NOW() WHERE id = $2',
       ['parada', maquina_id]
@@ -108,7 +109,7 @@ router.delete('/:id', authenticateToken, requireAdmin, async (req, res) => {
       )
     }
 
-    res.json({ mensaje: 'Asignación cancelada' })
+    res.json({ mensaje: 'Asignación eliminada completamente' })
   } catch (error) {
     res.status(500).json({ error: error.message })
   }
