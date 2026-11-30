@@ -23,6 +23,7 @@ export default function Clientes() {
   const [tiposAgregados, setTiposAgregados] = useState([])
   const [accionEmpresa, setAccionEmpresa] = useState(null) // 'editar' | 'crear-contrato' | null
   const [mostrarFormMaquinas, setMostrarFormMaquinas] = useState(false)
+  const [contratoActualId, setContratoActualId] = useState(null)
 
   useEffect(() => {
     fetchClientes()
@@ -119,6 +120,9 @@ export default function Clientes() {
         })
       })
       if (res.ok) {
+        const contratoCreado = await res.json()
+        console.log('Contrato creado:', contratoCreado)
+        setContratoActualId(contratoCreado.id)
         await fetchContratos(selectedCliente)
         setFormContrato({ ubicacion_id: '', fecha_inicio: new Date().toISOString().split('T')[0], fecha_fin: '' })
         setTiposAgregados([])
@@ -180,10 +184,15 @@ export default function Clientes() {
       return
     }
 
+    if (!contratoActualId) {
+      alert('No hay contrato activo')
+      return
+    }
+
     try {
       for (const tipo of tiposAgregados) {
         const payload = {
-          cliente_contrato_id: contratos[0].id,
+          cliente_contrato_id: contratoActualId,
           tipo_maquina: tipo.tipo_maquina,
           tipo_pago: tipo.tipo_pago
         }
@@ -479,10 +488,10 @@ export default function Clientes() {
                       </div>
                     ))}
                     <div className="flex gap-2 pt-2">
-                      <button onClick={() => { setMostrarFormMaquinas(false); setTiposAgregados([]) }} className="flex-1 px-3 py-2 rounded font-bold text-sm text-white" style={{ background: '#4cb07a' }}>
+                      <button onClick={() => { setMostrarFormMaquinas(false); setTiposAgregados([]); setContratoActualId(null) }} className="flex-1 px-3 py-2 rounded font-bold text-sm text-white" style={{ background: '#4cb07a' }}>
                         ➕ Crear Otro Contrato
                       </button>
-                      <button onClick={() => { setMostrarFormMaquinas(false); setAccionEmpresa(null) }} className="flex-1 px-3 py-2 rounded font-bold text-sm text-white border border-gray-600" style={{ background: 'transparent', color: '#a3aab3' }}>
+                      <button onClick={() => { setMostrarFormMaquinas(false); setAccionEmpresa(null); setContratoActualId(null) }} className="flex-1 px-3 py-2 rounded font-bold text-sm text-white border border-gray-600" style={{ background: 'transparent', color: '#a3aab3' }}>
                         ✓ Listo
                       </button>
                     </div>
