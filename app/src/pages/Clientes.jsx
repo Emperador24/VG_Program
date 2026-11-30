@@ -186,6 +186,16 @@ export default function Clientes() {
         <>
           {/* CONTRATOS */}
           <div className="p-4 rounded" style={{ background: '#181a1e', border: '1px solid #2e3238' }}>
+            {clientes.find(c => c.id === selectedCliente) && (
+              <div className="mb-4 p-3 rounded" style={{ background: '#0e0f1140' }}>
+                <p style={{ color: '#d4a03a', fontWeight: 'bold' }}>
+                  Empresa: {clientes.find(c => c.id === selectedCliente)?.nombre}
+                </p>
+                <p style={{ color: '#a3aab3', fontSize: '0.85rem' }}>
+                  RIF: {clientes.find(c => c.id === selectedCliente)?.rif}
+                </p>
+              </div>
+            )}
             <div className="flex justify-between items-center mb-3">
               <h2 className="text-lg font-bold" style={{ color: '#d4a03a' }}>Máquinas del Contrato</h2>
               <button onClick={() => setShowFormContrato(!showFormContrato)} className="text-sm px-3 py-1 rounded" style={{ background: '#d4a03a', color: '#0e0f11' }}>
@@ -195,14 +205,15 @@ export default function Clientes() {
 
             {showFormContrato && (
               <form onSubmit={handleContratoSubmit} className="mb-4 p-3 rounded" style={{ background: '#0e0f1140' }}>
-                <div className="grid grid-cols-5 gap-2 mb-3">
+                <div className="grid grid-cols-6 gap-2 mb-3">
                   <select value={formContrato.maquina_id} onChange={(e) => setFormContrato({ ...formContrato, maquina_id: e.target.value })} className="p-2 rounded text-sm" style={{ background: '#08090a', color: '#f4f1ea', border: '1px solid #2e3238' }}>
                     <option value="">Máquina *</option>
-                    {maquinas.map(m => <option key={m.id} value={m.id}>{m.placa}</option>)}
+                    {maquinas.map(m => <option key={m.id} value={m.id}>{m.codigo || m.placa} ({m.tipo})</option>)}
                   </select>
                   <input type="number" placeholder="$ Día" step="0.01" value={formContrato.monto_hora_dia} onChange={(e) => setFormContrato({ ...formContrato, monto_hora_dia: e.target.value })} className="p-2 rounded text-sm" style={{ background: '#08090a', color: '#f4f1ea', border: '1px solid #2e3238' }} />
                   <input type="number" placeholder="$ Noche" step="0.01" value={formContrato.monto_hora_noche} onChange={(e) => setFormContrato({ ...formContrato, monto_hora_noche: e.target.value })} className="p-2 rounded text-sm" style={{ background: '#08090a', color: '#f4f1ea', border: '1px solid #2e3238' }} />
                   <input type="date" value={formContrato.fecha_inicio} onChange={(e) => setFormContrato({ ...formContrato, fecha_inicio: e.target.value })} className="p-2 rounded text-sm" style={{ background: '#08090a', color: '#f4f1ea', border: '1px solid #2e3238' }} />
+                  <input type="date" value={formContrato.fecha_fin} onChange={(e) => setFormContrato({ ...formContrato, fecha_fin: e.target.value })} className="p-2 rounded text-sm" style={{ background: '#08090a', color: '#f4f1ea', border: '1px solid #2e3238' }} />
                   <button type="submit" className="px-3 py-2 rounded font-bold text-sm text-white" style={{ background: '#4cb07a' }}>✓</button>
                 </div>
               </form>
@@ -211,9 +222,14 @@ export default function Clientes() {
             <div className="space-y-2">
               {contratos.length > 0 ? (
                 contratos.map(c => (
-                  <div key={c.id} className="p-2 rounded flex justify-between text-sm" style={{ background: '#0e0f1140' }}>
-                    <span><strong>{c.placa}</strong> ({c.tipo})</span>
-                    <span style={{ color: '#d4a03a' }}>${c.monto_hora_dia} día / ${c.monto_hora_noche} noche</span>
+                  <div key={c.id} className="p-2 rounded space-y-1 text-sm" style={{ background: '#0e0f1140' }}>
+                    <div className="flex justify-between">
+                      <span><strong>{c.codigo || c.placa}</strong> ({c.tipo})</span>
+                      <span style={{ color: '#d4a03a' }}>${c.monto_hora_dia} día / ${c.monto_hora_noche} noche</span>
+                    </div>
+                    <div className="text-xs" style={{ color: '#a3aab3' }}>
+                      {c.fecha_inicio} {c.fecha_fin ? `hasta ${c.fecha_fin}` : '(vigente)'}
+                    </div>
                   </div>
                 ))
               ) : (
