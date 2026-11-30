@@ -17,7 +17,6 @@ ALTER COLUMN monto_hora_noche DROP NOT NULL;
 ALTER TABLE IF EXISTS clientes_contratos
 DROP CONSTRAINT IF EXISTS clientes_contratos_cliente_id_maquina_id_fecha_inicio_key;
 
--- Add a new constraint that allows multiple contracts per client (if it doesn't exist)
+-- Remove any other unique constraints that might block multiple contracts per client
 ALTER TABLE IF EXISTS clientes_contratos
-ADD CONSTRAINT clientes_contratos_unique_period
-UNIQUE (cliente_id, fecha_inicio, ubicacion_id);
+DROP CONSTRAINT IF EXISTS clientes_contratos_unique_period;
