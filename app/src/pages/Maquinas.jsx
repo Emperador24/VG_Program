@@ -15,6 +15,7 @@ export default function Maquinas() {
   const [guardando, setGuardando] = useState(false)
   const [filtroEstado, setFiltroEstado] = useState([])
   const [filtroTipo, setFiltroTipo] = useState([])
+  const [refreshKey, setRefreshKey] = useState(0)
   const token = localStorage.getItem('token')
 
   const capitalize = (str) => str ? str.charAt(0).toUpperCase() + str.slice(1).toLowerCase() : ''
@@ -49,6 +50,8 @@ export default function Maquinas() {
       // Limpiar filtros para ver todos los cambios
       setFiltroEstado([])
       setFiltroTipo([])
+      // Incrementar refreshKey para forzar re-render
+      setRefreshKey(prev => prev + 1)
     } catch (err) {
       console.error('❌ Error refrescando máquinas:', err)
     } finally {
@@ -286,7 +289,7 @@ export default function Maquinas() {
             </thead>
             <tbody>
               {maquinasFiltradas.map(m => (
-                <tr key={m.id} style={{ borderBottom: '1px solid #2e3238' }}>
+                <tr key={`${m.id}-${refreshKey}`} style={{ borderBottom: '1px solid #2e3238' }}>
                   <td className="p-2 text-gray-300 font-bold cursor-pointer" onClick={() => navigate(`/maquinas/${m.id}`)}>
                     {capitalize(m.codigo)}
                   </td>
