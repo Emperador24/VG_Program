@@ -25,6 +25,8 @@ export default function Clientes() {
   const [mostrarFormMaquinas, setMostrarFormMaquinas] = useState(false)
   const [contratoActualId, setContratoActualId] = useState(null)
   const [contratoSeleccionado, setContratoSeleccionado] = useState(null)
+  const [editandoContrato, setEditandoContrato] = useState(null)
+  const [formEditarContrato, setFormEditarContrato] = useState({ ubicacion_id: '', fecha_inicio: '', fecha_fin: '' })
 
   useEffect(() => {
     fetchClientes()
@@ -146,6 +148,36 @@ export default function Clientes() {
         const data = await res.json()
         console.error('❌ Error al crear contrato:', data)
         alert('Error al crear contrato: ' + (data.error || 'Error desconocido'))
+      }
+    } catch (err) {
+      alert('Error: ' + err.message)
+    }
+  }
+
+  const handleEditarContrato = async (e) => {
+    e.preventDefault()
+    if (!formEditarContrato.ubicacion_id) {
+      alert('Selecciona ubicación')
+      return
+    }
+    try {
+      const payload = {
+        ubicacion_id: parseInt(formEditarContrato.ubicacion_id),
+        fecha_inicio: formEditarContrato.fecha_inicio,
+        fecha_fin: formEditarContrato.fecha_fin || null
+      }
+      const res = await fetch(`${API_URL}/clientes-contratos/${editandoContrato.id}`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+        body: JSON.stringify(payload)
+      })
+      if (res.ok) {
+        alert('Contrato actualizado')
+        setEditandoContrato(null)
+        fetchContratos(selectedCliente)
+      } else {
+        const data = await res.json()
+        alert('Error: ' + (data.error || 'Error desconocido'))
       }
     } catch (err) {
       alert('Error: ' + err.message)
@@ -600,31 +632,47 @@ export default function Clientes() {
                                 </div>
                               </div>
                             )}
-                            <button
-                              onClick={async () => {
-                                if (window.confirm('¿Eliminar este contrato?')) {
-                                  try {
-                                    const res = await fetch(`${API_URL}/clientes-contratos/${contrato.id}`, {
-                                      method: 'DELETE',
-                                      headers: { Authorization: `Bearer ${token}` }
-                                    })
-                                    if (res.ok) {
-                                      alert('Contrato eliminado')
-                                      fetchContratos(selectedCliente)
-                                      setContratoSeleccionado(null)
-                                    } else {
-                                      alert('Error al eliminar contrato')
+                            <div className="grid grid-cols-2 gap-2 mt-3">
+                              <button
+                                onClick={() => {
+                                  setEditandoContrato(contrato)
+                                  setFormEditarContrato({
+                                    ubicacion_id: contrato.ubicacion_id?.toString() || '',
+                                    fecha_inicio: contrato.fecha_inicio,
+                                    fecha_fin: contrato.fecha_fin || ''
+                                  })
+                                }}
+                                className="px-3 py-2 rounded font-bold text-sm text-white"
+                                style={{ background: '#5cb85c' }}
+                              >
+                                ✏️ Editar
+                              </button>
+                              <button
+                                onClick={async () => {
+                                  if (window.confirm('¿Eliminar este contrato?')) {
+                                    try {
+                                      const res = await fetch(`${API_URL}/clientes-contratos/${contrato.id}`, {
+                                        method: 'DELETE',
+                                        headers: { Authorization: `Bearer ${token}` }
+                                      })
+                                      if (res.ok) {
+                                        alert('Contrato eliminado')
+                                        fetchContratos(selectedCliente)
+                                        setContratoSeleccionado(null)
+                                      } else {
+                                        alert('Error al eliminar contrato')
+                                      }
+                                    } catch (err) {
+                                      alert('Error: ' + err.message)
                                     }
-                                  } catch (err) {
-                                    alert('Error: ' + err.message)
                                   }
-                                }
-                              }}
-                              className="w-full mt-3 px-3 py-2 rounded font-bold text-sm text-white"
-                              style={{ background: '#d9534f' }}
-                            >
-                              🗑️ Eliminar Contrato
-                            </button>
+                                }}
+                                className="px-3 py-2 rounded font-bold text-sm text-white"
+                                style={{ background: '#d9534f' }}
+                              >
+                                🗑️ Eliminar
+                              </button>
+                            </div>
                           </div>
                         )}
                       </div>
@@ -635,6 +683,59 @@ export default function Clientes() {
                 <p style={{ color: '#a3aab3', fontSize: '0.85rem' }}>Sin contratos creados aún</p>
               )}
             </div>
+
+            {/* FORMULARIO EDITAR CONTRATO */}
+            {editandoContrato && (
+              <div className="mb-4 p-4 rounded" style={{ background: '#181a1e', border: '2px solid #5cb85c' }}>
+                <h3 style={{ color: '#d4a03a', fontWeight: 'bold', marginBottom: '0.75rem' }}>✏️ Editar Contrato</h3>
+                <form onSubmit={handleEditarContrato} className="space-y-3">
+                  <select
+                    value={formEditarContrato.ubicacion_id}
+                    onChange={(e) => setFormEditarContrato({ ...formEditarContrato, ubicacion_id: e.target.value })}
+                    className="w-full p-2 rounded text-sm"
+                    style={{ background: '#08090a', color: '#f4f1ea', border: '1px solid #2e3238' }}
+                  >
+                    <option value="">Ubicación *</option>
+                    {ubicaciones.map(u => (
+                      <option key={u.id} value={u.id}>{u.nombre}</option>
+                    ))}
+                  </select>
+                  <div className="grid grid-cols-2 gap-2">
+                    <input
+                      type="date"
+                      value={formEditarContrato.fecha_inicio}
+                      onChange={(e) => setFormEditarContrato({ ...formEditarContrato, fecha_inicio: e.target.value })}
+                      className="p-2 rounded text-sm"
+                      style={{ background: '#08090a', color: '#f4f1ea', border: '1px solid #2e3238' }}
+                    />
+                    <input
+                      type="date"
+                      value={formEditarContrato.fecha_fin}
+                      onChange={(e) => setFormEditarContrato({ ...formEditarContrato, fecha_fin: e.target.value })}
+                      className="p-2 rounded text-sm"
+                      style={{ background: '#08090a', color: '#f4f1ea', border: '1px solid #2e3238' }}
+                    />
+                  </div>
+                  <div className="grid grid-cols-2 gap-2">
+                    <button
+                      type="submit"
+                      className="px-4 py-2 rounded font-bold text-white"
+                      style={{ background: '#5cb85c' }}
+                    >
+                      ✓ Guardar Cambios
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setEditandoContrato(null)}
+                      className="px-4 py-2 rounded font-bold text-white"
+                      style={{ background: '#6c757d' }}
+                    >
+                      ✕ Cancelar
+                    </button>
+                  </div>
+                </form>
+              </div>
+            )}
           </div>
 
         </>
