@@ -7,33 +7,29 @@ router.use(authenticateToken)
 
 router.get('/', async (req, res) => {
   try {
+    console.log('📊 GET /ingresos iniciado')
+
     const result = await pool.query(`
       SELECT
         i.id,
         i.fecha,
         i.cliente_id,
-        i.contrato_id,
         i.maquina_id,
         i.ubicacion_id,
         i.concepto,
         i.cantidad,
         i.monto_usd,
-        i.monto_bs as monto_bolivares,
+        i.monto_bs,
         i.tasa_diaria,
-        i.estado_cobro,
-        i.creado_por,
-        i.creado_en,
-        c.nombre as cliente_nombre,
-        cc.fecha_inicio as contrato_fecha_inicio,
-        cc.fecha_fin as contrato_fecha_fin
+        i.estado_cobro
       FROM ingresos i
-      LEFT JOIN clientes c ON i.cliente_id = c.id
-      LEFT JOIN clientes_contratos cc ON i.contrato_id = cc.id
       ORDER BY i.fecha DESC
     `)
+
+    console.log(`✅ ${result.rows.length} ingresos encontrados`)
     res.json(result.rows)
   } catch (error) {
-    console.error('❌ Error GET ingresos:', error.message)
+    console.error('❌ Error GET ingresos:', error.message, error.stack)
     res.status(500).json({ error: error.message })
   }
 })
