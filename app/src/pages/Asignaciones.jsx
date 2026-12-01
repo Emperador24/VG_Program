@@ -273,7 +273,7 @@ export default function Asignaciones() {
               const contratoId = e.target.value
               const contratoSeleccionado = contratosPorEmpresa.find(c => c.id === parseInt(contratoId))
               if (contratoSeleccionado) {
-                setForm({ ...form, contrato_id: contratoId, ubicacion_id: contratoSeleccionado.ubicacion_id?.toString() || '', fecha_inicio: contratoSeleccionado.fecha_inicio || '', fecha_fin: contratoSeleccionado.fecha_fin || '' })
+                setForm({ ...form, contrato_id: contratoId, ubicacion_id: contratoSeleccionado.ubicacion_id?.toString() || '', fecha_inicio: contratoSeleccionado.fecha_inicio || '', fecha_fin: '' })
               } else {
                 setForm({ ...form, contrato_id: contratoId })
               }
