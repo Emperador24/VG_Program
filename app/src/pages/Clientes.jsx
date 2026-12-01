@@ -560,28 +560,45 @@ export default function Clientes() {
                         </button>
 
                         {isSelected && (
-                          <div className="p-3 rounded mt-2 space-y-2" style={{ background: '#08090a', border: '1px solid #4cb07a' }}>
-                            <p style={{ color: '#d4a03a', fontWeight: 'bold' }}>📍 Ubicación: {contrato.ubicacion_nombre || 'Sin nombre'}</p>
-                            <p style={{ color: '#a3aab3', fontSize: '0.85rem' }}>
-                              Inicio: {contrato.fecha_inicio}
-                            </p>
-                            {contrato.fecha_fin && (
-                              <p style={{ color: '#a3aab3', fontSize: '0.85rem' }}>
-                                Fin: {contrato.fecha_fin}
-                              </p>
-                            )}
-                            {!contrato.fecha_fin && (
-                              <p style={{ color: '#4cb07a', fontSize: '0.85rem' }}>
-                                Estado: Vigente
-                              </p>
-                            )}
-                            {contrato.tipo && (
-                              <>
-                                <p style={{ color: '#d4a03a', fontWeight: 'bold', marginTop: '0.5rem' }}>🚜 Máquinas:</p>
-                                <p style={{ color: '#a3aab3', fontSize: '0.85rem', paddingLeft: '1rem' }}>
-                                  {contrato.tipo}
+                          <div className="p-4 rounded mt-2 space-y-3" style={{ background: '#08090a', border: '1px solid #4cb07a' }}>
+                            <div>
+                              <p style={{ color: '#d4a03a', fontWeight: 'bold', marginBottom: '0.5rem' }}>📍 Ubicación</p>
+                              <p style={{ color: '#f4f1ea' }}>{contrato.ubicacion_nombre || 'Sin nombre'}</p>
+                            </div>
+
+                            <div className="grid grid-cols-2 gap-3">
+                              <div>
+                                <p style={{ color: '#d4a03a', fontWeight: 'bold', fontSize: '0.85rem', marginBottom: '0.3rem' }}>📅 Inicio</p>
+                                <p style={{ color: '#a3aab3', fontSize: '0.85rem' }}>
+                                  {new Date(contrato.fecha_inicio).toLocaleDateString('es-ES', { day: '2-digit', month: '2-digit', year: 'numeric' })}
                                 </p>
-                              </>
+                              </div>
+                              {contrato.fecha_fin ? (
+                                <div>
+                                  <p style={{ color: '#d4a03a', fontWeight: 'bold', fontSize: '0.85rem', marginBottom: '0.3rem' }}>📅 Fin</p>
+                                  <p style={{ color: '#a3aab3', fontSize: '0.85rem' }}>
+                                    {new Date(contrato.fecha_fin).toLocaleDateString('es-ES', { day: '2-digit', month: '2-digit', year: 'numeric' })}
+                                  </p>
+                                </div>
+                              ) : (
+                                <div>
+                                  <p style={{ color: '#d4a03a', fontWeight: 'bold', fontSize: '0.85rem', marginBottom: '0.3rem' }}>🟢 Estado</p>
+                                  <p style={{ color: '#4cb07a', fontSize: '0.85rem' }}>Vigente</p>
+                                </div>
+                              )}
+                            </div>
+
+                            {contrato.tipo && (
+                              <div>
+                                <p style={{ color: '#d4a03a', fontWeight: 'bold', marginBottom: '0.5rem' }}>🚜 Máquinas del Contrato</p>
+                                <div className="pl-3 space-y-1 border-l-2 border-gray-600">
+                                  {contrato.tipo.split(',').map((maquina, idx) => (
+                                    <p key={idx} style={{ color: '#a3aab3', fontSize: '0.85rem' }}>
+                                      • {maquina.trim()}
+                                    </p>
+                                  ))}
+                                </div>
+                              </div>
                             )}
                             <button
                               onClick={async () => {
