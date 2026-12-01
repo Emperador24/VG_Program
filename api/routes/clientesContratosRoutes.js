@@ -34,7 +34,7 @@ router.get('/:contrato_id/maquinas', async (req, res) => {
       `SELECT DISTINCT m.*
        FROM maquinas m
        JOIN asignaciones a ON m.id = a.maquina_id
-       WHERE a.ubicacion_id = (SELECT ubicacion_id FROM clientes_contratos WHERE id = $1)
+       WHERE a.contrato_id = $1
        ORDER BY m.codigo`,
       [contrato_id]
     )
