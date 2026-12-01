@@ -17,7 +17,7 @@ router.post('/', requireAdmin, async (req, res) => {
       cliente_id,
       ubicacion_id,
       fecha_inicio,
-      fecha_fin,
+      fecha_fin || null,
       parseFloat(monto_hora_dia) || 0,
       parseFloat(monto_hora_noche) || 0
     )
