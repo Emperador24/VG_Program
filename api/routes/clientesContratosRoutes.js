@@ -8,11 +8,18 @@ router.use(authenticateToken)
 
 router.post('/', requireAdmin, async (req, res) => {
   try {
-    const { cliente_id, ubicacion_id, fecha_inicio, fecha_fin } = req.body
+    const { cliente_id, ubicacion_id, fecha_inicio, fecha_fin, monto_hora_dia, monto_hora_noche } = req.body
     if (!cliente_id || !ubicacion_id || !fecha_inicio) {
       return res.status(400).json({ error: 'Campos requeridos: cliente_id, ubicacion_id, fecha_inicio' })
     }
-    const contrato = await clientesContratosService.crearContratoGeneral(cliente_id, ubicacion_id, fecha_inicio, fecha_fin)
+    const contrato = await clientesContratosService.crearContratoGeneral(
+      cliente_id,
+      ubicacion_id,
+      fecha_inicio,
+      fecha_fin,
+      parseFloat(monto_hora_dia) || 0,
+      parseFloat(monto_hora_noche) || 0
+    )
     res.status(201).json(contrato)
   } catch (error) {
     res.status(400).json({ error: error.message })

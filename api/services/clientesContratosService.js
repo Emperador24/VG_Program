@@ -1,12 +1,12 @@
 import pool from '../config/database.js'
 
 export const clientesContratosService = {
-  async crearContratoGeneral(cliente_id, ubicacion_id, fecha_inicio, fecha_fin) {
+  async crearContratoGeneral(cliente_id, ubicacion_id, fecha_inicio, fecha_fin, monto_hora_dia = 0, monto_hora_noche = 0) {
     try {
       const result = await pool.query(
-        `INSERT INTO clientes_contratos (cliente_id, ubicacion_id, fecha_inicio, fecha_fin)
-         VALUES ($1, $2, $3, $4) RETURNING *`,
-        [cliente_id, ubicacion_id, fecha_inicio, fecha_fin || null]
+        `INSERT INTO clientes_contratos (cliente_id, ubicacion_id, fecha_inicio, fecha_fin, monto_hora_dia, monto_hora_noche)
+         VALUES ($1, $2, $3, $4, $5, $6) RETURNING *`,
+        [cliente_id, ubicacion_id, fecha_inicio, fecha_fin || null, monto_hora_dia, monto_hora_noche]
       )
       return result.rows[0]
     } catch (error) {
