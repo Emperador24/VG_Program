@@ -27,6 +27,23 @@ router.get('/cliente/:cliente_id', async (req, res) => {
   }
 })
 
+router.get('/:contrato_id/maquinas', async (req, res) => {
+  try {
+    const { contrato_id } = req.params
+    const result = await pool.query(
+      `SELECT DISTINCT m.*
+       FROM maquinas m
+       JOIN asignaciones a ON m.id = a.maquina_id
+       WHERE a.ubicacion_id = (SELECT ubicacion_id FROM clientes_contratos WHERE id = $1)
+       ORDER BY m.codigo`,
+      [contrato_id]
+    )
+    res.json(result.rows)
+  } catch (error) {
+    res.status(500).json({ error: error.message })
+  }
+})
+
 router.post('/horas', async (req, res) => {
   try {
     const { cliente_contrato_id, fecha, horas, es_noche } = req.body
