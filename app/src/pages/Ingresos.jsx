@@ -119,8 +119,8 @@ export default function Ingresos() {
 
   const calcularTotalUSD = () => {
     if (!contratoSeleccionado) return 0
-    const tarifa = contratoSeleccionado.monto_hora_dia || 0
-    const totalDias = Object.values(form.maquinas_trabajo).reduce((sum, dias) => sum + dias, 0)
+    const tarifa = parseFloat(contratoSeleccionado.monto_hora_dia) || 0
+    const totalDias = Object.values(form.maquinas_trabajo).reduce((sum, dias) => sum + (parseFloat(dias) || 0), 0)
     return tarifa * totalDias
   }
 
@@ -386,8 +386,8 @@ export default function Ingresos() {
                   <td className="p-2 text-gray-300">
                     {ingreso.fecha_inicio} a {ingreso.fecha_fin}
                   </td>
-                  <td className="p-2 text-gray-300">${(ingreso.monto_usd || 0).toFixed(2)}</td>
-                  <td className="p-2 text-gray-300">Bs. {(ingreso.monto_bolivares || 0).toFixed(2)}</td>
+                  <td className="p-2 text-gray-300">${(parseFloat(ingreso.monto_usd) || 0).toFixed(2)}</td>
+                  <td className="p-2 text-gray-300">Bs. {(parseFloat(ingreso.monto_bolivares) || 0).toFixed(2)}</td>
                   <td className="p-2">
                     <span
                       className="px-2 py-1 rounded text-xs font-bold text-white"
