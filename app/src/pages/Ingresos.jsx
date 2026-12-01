@@ -6,6 +6,7 @@ const API_URL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:3000/api'
 export default function Ingresos() {
   const [clientes, setClientes] = useState([])
   const [contratosPorCliente, setContratosPorCliente] = useState([])
+  const [maquinas, setMaquinas] = useState([])
   const [ingresos, setIngresos] = useState([])
   const [loading, setLoading] = useState(true)
   const [showForm, setShowForm] = useState(false)
@@ -25,8 +26,18 @@ export default function Ingresos() {
 
   useEffect(() => {
     fetchClientes()
+    fetchMaquinas()
     fetchIngresos()
   }, [])
+
+  const fetchMaquinas = async () => {
+    try {
+      const res = await fetch(`${API_URL}/maquinas`, { headers: { Authorization: `Bearer ${token}` } })
+      setMaquinas(await res.json())
+    } catch (err) {
+      console.error('Error fetching maquinas:', err)
+    }
+  }
 
   const fetchClientes = async () => {
     try {
@@ -248,21 +259,31 @@ export default function Ingresos() {
           {/* MÁQUINAS Y DÍAS */}
           {contratoSeleccionado && (
             <div>
-              <label className="block text-xs font-bold mb-2" style={{ color: '#d4a03a' }}>DÍAS TRABAJADOS *</label>
-              <div className="space-y-2">
-                <div className="p-3 rounded" style={{ background: '#0e0f11', border: '1px solid #2e3238' }}>
-                  <label className="text-xs text-gray-300">Total de días de trabajo en el período:</label>
-                  <input
-                    type="number"
-                    placeholder="Ej: 15"
-                    value={Object.values(form.maquinas_trabajo)[0] || ''}
-                    onChange={(e) => handleDiasChange(1, e.target.value)}
-                    min="0"
-                    step="0.5"
-                    className="w-full p-2 rounded text-xs mt-2"
-                    style={{ background: '#08090a', color: '#f4f1ea', border: '1px solid #2e3238' }}
-                  />
-                </div>
+              <label className="block text-xs font-bold mb-2" style={{ color: '#d4a03a' }}>DÍAS TRABAJADOS POR MÁQUINA *</label>
+              <div className="space-y-2 max-h-48 overflow-y-auto">
+                {maquinas.length === 0 ? (
+                  <div className="text-xs text-gray-400">Cargando máquinas...</div>
+                ) : (
+                  maquinas.map(maq => (
+                    <div key={maq.id} className="p-3 rounded" style={{ background: '#0e0f11', border: '1px solid #2e3238' }}>
+                      <div className="flex justify-between items-center gap-2">
+                        <label className="text-xs text-gray-300 flex-1">
+                          {maq.codigo} ({maq.tipo})
+                        </label>
+                        <input
+                          type="number"
+                          placeholder="Días"
+                          value={form.maquinas_trabajo[maq.id] || ''}
+                          onChange={(e) => handleDiasChange(maq.id, e.target.value)}
+                          min="0"
+                          step="0.5"
+                          className="w-16 p-1 rounded text-xs"
+                          style={{ background: '#08090a', color: '#f4f1ea', border: '1px solid #2e3238' }}
+                        />
+                      </div>
+                    </div>
+                  ))
+                )}
               </div>
             </div>
           )}
