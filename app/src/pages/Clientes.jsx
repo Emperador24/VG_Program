@@ -620,47 +620,6 @@ export default function Clientes() {
             </div>
           </div>
 
-          {/* REGISTRAR HORAS */}
-          {contratos.length > 0 && (
-            <div className="p-4 rounded" style={{ background: '#181a1e', border: '1px solid #2e3238' }}>
-              <h2 className="text-lg font-bold mb-3" style={{ color: '#d4a03a' }}>Registrar Horas Trabajadas</h2>
-              <form onSubmit={handleHorasSubmit} className="grid grid-cols-4 gap-3 mb-4">
-                <input type="date" value={formHoras.fecha} onChange={(e) => setFormHoras({ ...formHoras, fecha: e.target.value })} className="p-2 rounded text-sm" style={{ background: '#08090a', color: '#f4f1ea', border: '1px solid #2e3238' }} />
-                <input type="number" placeholder="Horas" step="0.5" value={formHoras.horas} onChange={(e) => setFormHoras({ ...formHoras, horas: e.target.value })} className="p-2 rounded text-sm" style={{ background: '#08090a', color: '#f4f1ea', border: '1px solid #2e3238' }} />
-                <label className="flex items-center gap-2 text-sm" style={{ color: '#a3aab3' }}>
-                  <input type="checkbox" checked={formHoras.es_noche} onChange={(e) => setFormHoras({ ...formHoras, es_noche: e.target.checked })} />
-                  Noche 🌙
-                </label>
-                <button type="submit" className="px-4 py-2 rounded font-bold text-white" style={{ background: '#4cb07a' }}>Guardar</button>
-              </form>
-
-              {/* TABLA HORAS DEL MES */}
-              <div className="overflow-x-auto">
-                <table className="w-full text-xs">
-                  <thead>
-                    <tr style={{ borderBottom: '1px solid #2e3238' }}>
-                      <th className="text-left p-2" style={{ color: '#d4a03a' }}>Fecha</th>
-                      <th className="text-left p-2" style={{ color: '#d4a03a' }}>Máquina</th>
-                      <th className="text-center p-2" style={{ color: '#d4a03a' }}>Horas</th>
-                      <th className="text-center p-2" style={{ color: '#d4a03a' }}>Tipo</th>
-                      <th className="text-right p-2" style={{ color: '#d4a03a' }}>Monto</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {horas.map(h => (
-                      <tr key={h.id} style={{ borderBottom: '1px solid #2e3238' }}>
-                        <td className="p-2 text-gray-300">{h.fecha}</td>
-                        <td className="p-2 text-gray-300">{h.placa} ({h.tipo})</td>
-                        <td className="p-2 text-center">{h.horas_trabajadas}</td>
-                        <td className="p-2 text-center">{h.es_noche ? '🌙 Noche' : '☀️ Día'}</td>
-                        <td className="p-2 text-right font-bold" style={{ color: '#d4a03a' }}>${(h.monto_calculado || 0).toFixed(2)}</td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-            </div>
-          )}
         </>
       )}
     </div>
