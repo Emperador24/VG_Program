@@ -14,6 +14,7 @@ router.get('/', async (req, res) => {
         i.id,
         i.fecha,
         i.cliente_id,
+        i.contrato_id,
         i.maquina_id,
         i.ubicacion_id,
         i.concepto,
@@ -21,8 +22,13 @@ router.get('/', async (req, res) => {
         i.monto_usd,
         i.monto_bs,
         i.tasa_diaria,
-        i.estado_cobro
+        i.estado_cobro,
+        c.nombre as cliente_nombre,
+        cc.fecha_inicio as contrato_fecha_inicio,
+        cc.fecha_fin as contrato_fecha_fin
       FROM ingresos i
+      LEFT JOIN clientes c ON i.cliente_id = c.id
+      LEFT JOIN clientes_contratos cc ON i.contrato_id = cc.id
       ORDER BY i.fecha DESC
     `)
 
@@ -67,11 +73,12 @@ router.post('/', async (req, res) => {
     const concepto = `Ingreso por contrato ${contrato_id} (${fecha_inicio} a ${fecha_fin})`
 
     const result = await pool.query(
-      `INSERT INTO ingresos (fecha, cliente_id, maquina_id, ubicacion_id, concepto, cantidad, monto_usd, monto_bs, tasa_diaria, estado_cobro, creado_por)
-       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, 1) RETURNING *`,
+      `INSERT INTO ingresos (fecha, cliente_id, contrato_id, maquina_id, ubicacion_id, concepto, cantidad, monto_usd, monto_bs, tasa_diaria, estado_cobro, creado_por)
+       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, 1) RETURNING *`,
       [
         fecha_inicio,
         cliente_id,
+        contrato_id,
         Object.keys(maquinas_trabajo)[0] || 1,
         ubicacion_id,
         concepto,
