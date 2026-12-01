@@ -3,11 +3,14 @@ import pool from '../config/database.js'
 export const clientesContratosService = {
   async crearContratoGeneral(cliente_id, ubicacion_id, fecha_inicio, fecha_fin, monto_hora_dia = 0, monto_hora_noche = 0) {
     try {
+      // Cast to ::date para asegurar que se interpreta como DATE puro sin timezone
+      // Esto evita problemas de timezone cuando se envía "2026-12-01" desde el frontend
       const result = await pool.query(
         `INSERT INTO clientes_contratos (cliente_id, ubicacion_id, fecha_inicio, fecha_fin, monto_hora_dia, monto_hora_noche)
-         VALUES ($1, $2, $3, $4, $5, $6) RETURNING *`,
+         VALUES ($1, $2, $3::date, $4::date, $5, $6) RETURNING *`,
         [cliente_id, ubicacion_id, fecha_inicio, fecha_fin || null, monto_hora_dia, monto_hora_noche]
       )
+      console.log(`✅ Contrato creado: inicio=${fecha_inicio}, fin=${fecha_fin}`)
       return result.rows[0]
     } catch (error) {
       throw new Error(`Error creando contrato general: ${error.message}`)

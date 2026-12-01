@@ -74,7 +74,7 @@ router.post('/', async (req, res) => {
 
     const result = await pool.query(
       `INSERT INTO ingresos (fecha, cliente_id, contrato_id, maquina_id, ubicacion_id, concepto, cantidad, monto_usd, monto_bs, tasa_diaria, estado_cobro, creado_por)
-       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, 1) RETURNING *`,
+       VALUES ($1::date, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, 1) RETURNING *`,
       [
         fecha_inicio,
         cliente_id,
