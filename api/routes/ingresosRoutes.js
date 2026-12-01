@@ -18,7 +18,7 @@ router.post('/', async (req, res) => {
   try {
     const { cliente_id, contrato_id, fecha_inicio, fecha_fin, monto_usd, tasa_bcv, monto_bolivares, maquinas_trabajo, estado } = req.body
 
-    if (!cliente_id || !contrato_id || !monto_usd || !tasa_bcv) {
+    if (!cliente_id || !contrato_id || monto_usd === null || monto_usd === undefined || !tasa_bcv) {
       return res.status(400).json({ error: 'Campos requeridos: cliente_id, contrato_id, monto_usd, tasa_bcv' })
     }
 
