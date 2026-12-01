@@ -30,13 +30,27 @@ router.get('/cliente/:cliente_id', async (req, res) => {
 router.get('/:contrato_id/maquinas', async (req, res) => {
   try {
     const { contrato_id } = req.params
+
+    // Obtener ubicacion_id del contrato
+    const contratoRes = await pool.query(
+      'SELECT ubicacion_id FROM clientes_contratos WHERE id = $1',
+      [contrato_id]
+    )
+
+    if (contratoRes.rows.length === 0) {
+      return res.json([])
+    }
+
+    const ubicacion_id = contratoRes.rows[0].ubicacion_id
+
+    // Obtener máquinas: primero por contrato_id, si no hay, por ubicacion_id
     const result = await pool.query(
       `SELECT DISTINCT m.*
        FROM maquinas m
        JOIN asignaciones a ON m.id = a.maquina_id
-       WHERE a.contrato_id = $1
+       WHERE (a.contrato_id = $1 OR (a.contrato_id IS NULL AND a.ubicacion_id = $2))
        ORDER BY m.codigo`,
-      [contrato_id]
+      [contrato_id, ubicacion_id]
     )
     res.json(result.rows)
   } catch (error) {
