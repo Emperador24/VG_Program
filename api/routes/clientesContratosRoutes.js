@@ -1,6 +1,7 @@
 import express from 'express'
 import { authenticateToken, requireAdmin } from '../middleware/authMiddleware.js'
 import { clientesContratosService } from '../services/clientesContratosService.js'
+import { contratoMaquinasService } from '../services/contratoMaquinasService.js'
 import pool from '../config/database.js'
 
 const router = express.Router()
@@ -138,6 +139,61 @@ router.delete('/:id', requireAdmin, async (req, res) => {
     const result = await clientesContratosService.eliminarContrato(id)
     res.json({ success: true, message: 'Contrato eliminado', data: result })
   } catch (error) {
+    res.status(400).json({ error: error.message })
+  }
+})
+
+// Endpoints para contrato_maquinas (máquinas con tarifas específicas por contrato)
+
+// GET: Obtener máquinas y tarifas de un contrato
+router.get('/:contrato_id/maquinas-tarifas', async (req, res) => {
+  try {
+    const { contrato_id } = req.params
+    const maquinas = await contratoMaquinasService.obtenerMaquinasPorContrato(contrato_id)
+    console.log(`✅ Máquinas con tarifas del contrato ${contrato_id}: ${maquinas.length}`)
+    res.json(maquinas)
+  } catch (error) {
+    console.error('❌ Error GET maquinas-tarifas:', error.message)
+    res.status(500).json({ error: error.message })
+  }
+})
+
+// POST: Agregar máquina con tarifa a un contrato
+router.post('/:contrato_id/maquinas-tarifas', requireAdmin, async (req, res) => {
+  try {
+    const { contrato_id } = req.params
+    const { maquina_id, tarifa_diaria } = req.body
+
+    if (!maquina_id || tarifa_diaria === undefined) {
+      return res.status(400).json({ error: 'maquina_id y tarifa_diaria requeridos' })
+    }
+
+    const resultado = await contratoMaquinasService.agregarMaquinaAlContrato(
+      parseInt(contrato_id),
+      parseInt(maquina_id),
+      parseFloat(tarifa_diaria)
+    )
+
+    console.log(`✅ Máquina ${maquina_id} agregada al contrato ${contrato_id} con tarifa $${tarifa_diaria}`)
+    res.status(201).json(resultado)
+  } catch (error) {
+    console.error('❌ Error POST maquinas-tarifas:', error.message)
+    res.status(400).json({ error: error.message })
+  }
+})
+
+// DELETE: Eliminar máquina de un contrato
+router.delete('/:contrato_id/maquinas-tarifas/:maquina_id', requireAdmin, async (req, res) => {
+  try {
+    const { contrato_id, maquina_id } = req.params
+    const resultado = await contratoMaquinasService.eliminarMaquinaDelContrato(
+      parseInt(contrato_id),
+      parseInt(maquina_id)
+    )
+    console.log(`✅ Máquina ${maquina_id} eliminada del contrato ${contrato_id}`)
+    res.json(resultado)
+  } catch (error) {
+    console.error('❌ Error DELETE maquinas-tarifas:', error.message)
     res.status(400).json({ error: error.message })
   }
 })
