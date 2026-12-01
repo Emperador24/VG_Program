@@ -315,9 +315,13 @@ export default function Asignaciones() {
                   const oper = operarios.find(o => o.id === a.operario_id)
                   const ayud = operarios.find(o => o.id === a.ayudante_id)
                   const ubic = ubicaciones.find(u => u.id === a.ubicacion_id)
+                  const maqAsociada = maq?.chuto_maquina_id ? maquinas.find(m => m.id === maq.chuto_maquina_id) : null
                   return (
                     <tr key={a.id} style={{ borderBottom: '1px solid #2e3238' }}>
-                      <td className="p-2 font-bold" style={{ color: '#d4a03a' }}>{maq?.codigo} ({maq?.tipo})</td>
+                      <td className="p-2 font-bold" style={{ color: '#d4a03a' }}>
+                        {maq?.codigo} ({maq?.tipo})
+                        {maqAsociada && <div style={{ color: '#4cb07a', fontSize: '0.8rem' }}>+ {maqAsociada?.codigo} ({maqAsociada?.tipo})</div>}
+                      </td>
                       <td className="p-2 text-gray-300">{oper?.nombre}</td>
                       <td className="p-2 text-gray-300">{oper?.rol === 'ayudante' ? '🤝 Ayudante' : '👷 Principal'}</td>
                       <td className="p-2 text-gray-300">{ayud?.nombre || '-'}</td>
@@ -367,9 +371,13 @@ export default function Asignaciones() {
                   const oper = operarios.find(o => o.id === a.operario_id)
                   const ayud = operarios.find(o => o.id === a.ayudante_id)
                   const ubic = ubicaciones.find(u => u.id === a.ubicacion_id)
+                  const maqAsociada = maq?.chuto_maquina_id ? maquinas.find(m => m.id === maq.chuto_maquina_id) : null
                   return (
                     <tr key={a.id} style={{ borderBottom: '1px solid #2e3238' }}>
-                      <td className="p-2 font-bold" style={{ color: '#a3aab3' }}>{maq?.codigo} ({maq?.tipo})</td>
+                      <td className="p-2 font-bold" style={{ color: '#a3aab3' }}>
+                        {maq?.codigo} ({maq?.tipo})
+                        {maqAsociada && <div style={{ color: '#6c757d', fontSize: '0.8rem' }}>+ {maqAsociada?.codigo} ({maqAsociada?.tipo})</div>}
+                      </td>
                       <td className="p-2 text-gray-300">{oper?.nombre}</td>
                       <td className="p-2 text-gray-300">{ayud?.nombre || '-'}</td>
                       <td className="p-2 text-gray-300">{ubic?.nombre}</td>
