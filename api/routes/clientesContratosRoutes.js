@@ -144,9 +144,17 @@ router.put('/:id', requireAdmin, async (req, res) => {
 router.delete('/:id', requireAdmin, async (req, res) => {
   try {
     const { id } = req.params
+    console.log(`🗑️ Eliminando contrato ${id}`)
+
+    if (!id) {
+      return res.status(400).json({ error: 'ID de contrato requerido' })
+    }
+
     const result = await clientesContratosService.eliminarContrato(id)
+    console.log(`✅ Contrato ${id} eliminado`)
     res.json({ success: true, message: 'Contrato eliminado', data: result })
   } catch (error) {
+    console.error(`❌ Error eliminando contrato:`, error.message)
     res.status(400).json({ error: error.message })
   }
 })
