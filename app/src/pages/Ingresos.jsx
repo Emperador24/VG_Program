@@ -80,14 +80,31 @@ export default function Ingresos() {
     }
   }
 
-  const handleContratoChange = (contrato_id) => {
+  const handleContratoChange = async (contrato_id) => {
     const contrato = contratosPorCliente.find(c => c.id === parseInt(contrato_id))
     setContratoSeleccionado(contrato)
     setForm({ ...form, contrato_id, maquinas_trabajo: {} })
 
-    // Mostrar todas las máquinas
-    // Usuario elige cuáles trabajaron (poniendo 0 para las que no)
-    console.log(`✅ Contrato seleccionado: ${contrato_id}, mostrando todas las máquinas (${maquinas.length})`)
+    // Obtener SOLO máquinas asignadas a este contrato
+    if (contrato_id) {
+      try {
+        const res = await fetch(`${API_URL}/clientes-contratos/${contrato_id}/maquinas`, {
+          headers: { Authorization: `Bearer ${token}` }
+        })
+        const data = await res.json()
+
+        if (Array.isArray(data) && data.length > 0) {
+          console.log(`✅ Máquinas del contrato ${contrato_id}: ${data.length}`)
+          setMaquinas(data)
+        } else {
+          console.log(`⚠️ No hay máquinas asignadas al contrato ${contrato_id}`)
+          setMaquinas([])
+        }
+      } catch (err) {
+        console.error('Error al obtener máquinas:', err)
+        setMaquinas([])
+      }
+    }
   }
 
   const handleDiasChange = (maquina_id, dias) => {
