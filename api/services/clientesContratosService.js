@@ -82,12 +82,20 @@ export const clientesContratosService = {
     }
   },
 
-  async actualizarContrato(contrato_id, ubicacion_id, fecha_inicio, fecha_fin) {
+  async actualizarContrato(contrato_id, ubicacion_id, fecha_inicio, fecha_fin, tipo) {
     try {
-      const result = await pool.query(
-        `UPDATE clientes_contratos SET ubicacion_id = $1, fecha_inicio = $2, fecha_fin = $3, actualizado_en = NOW() WHERE id = $4 RETURNING *`,
-        [ubicacion_id, fecha_inicio, fecha_fin || null, contrato_id]
-      )
+      let query = `UPDATE clientes_contratos SET ubicacion_id = $1, fecha_inicio = $2, fecha_fin = $3`
+      let params = [ubicacion_id, fecha_inicio, fecha_fin || null]
+
+      if (tipo) {
+        query += `, maquina_id = $5`
+        params.push(tipo)
+      }
+
+      query += `, actualizado_en = NOW() WHERE id = $${params.length + 1} RETURNING *`
+      params.push(contrato_id)
+
+      const result = await pool.query(query, params)
       if (result.rows.length === 0) {
         throw new Error('Contrato no encontrado')
       }

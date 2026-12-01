@@ -69,11 +69,11 @@ router.post('/maquina', requireAdmin, async (req, res) => {
 router.put('/:id', requireAdmin, async (req, res) => {
   try {
     const { id } = req.params
-    const { ubicacion_id, fecha_inicio, fecha_fin } = req.body
+    const { ubicacion_id, fecha_inicio, fecha_fin, tipo } = req.body
     if (!ubicacion_id || !fecha_inicio) {
       return res.status(400).json({ error: 'ubicacion_id y fecha_inicio requeridos' })
     }
-    const contrato = await clientesContratosService.actualizarContrato(id, ubicacion_id, fecha_inicio, fecha_fin)
+    const contrato = await clientesContratosService.actualizarContrato(id, ubicacion_id, fecha_inicio, fecha_fin, tipo)
     res.json(contrato)
   } catch (error) {
     res.status(400).json({ error: error.message })

@@ -27,6 +27,8 @@ export default function Clientes() {
   const [contratoSeleccionado, setContratoSeleccionado] = useState(null)
   const [editandoContrato, setEditandoContrato] = useState(null)
   const [formEditarContrato, setFormEditarContrato] = useState({ ubicacion_id: '', fecha_inicio: '', fecha_fin: '' })
+  const [maquinasEditando, setMaquinasEditando] = useState([])
+  const [formNuevaMaquinaEdicion, setFormNuevaMaquinaEdicion] = useState({ tipo_maquina: '', subtipo: '', tipo_pago: 'hora', monto_hora_dia: '', monto_hora_noche: '', monto_dia: '' })
 
   useEffect(() => {
     fetchClientes()
@@ -161,10 +163,16 @@ export default function Clientes() {
       return
     }
     try {
+      // Combinar máquinas actuales con nuevas
+      const todasLasMaquinas = editandoContrato.tipo
+        ? editandoContrato.tipo.split(',').map(m => m.trim()).concat(maquinasEditando)
+        : maquinasEditando
+
       const payload = {
         ubicacion_id: parseInt(formEditarContrato.ubicacion_id),
         fecha_inicio: formEditarContrato.fecha_inicio,
-        fecha_fin: formEditarContrato.fecha_fin || null
+        fecha_fin: formEditarContrato.fecha_fin || null,
+        tipo: todasLasMaquinas.join(', ')
       }
       const res = await fetch(`${API_URL}/clientes-contratos/${editandoContrato.id}`, {
         method: 'PUT',
@@ -174,6 +182,7 @@ export default function Clientes() {
       if (res.ok) {
         alert('Contrato actualizado')
         setEditandoContrato(null)
+        setMaquinasEditando([])
         fetchContratos(selectedCliente)
       } else {
         const data = await res.json()
@@ -716,7 +725,101 @@ export default function Clientes() {
                       style={{ background: '#08090a', color: '#f4f1ea', border: '1px solid #2e3238' }}
                     />
                   </div>
-                  <div className="grid grid-cols-2 gap-2">
+
+                  {/* MÁQUINAS EN EDICIÓN */}
+                  <div style={{ borderTop: '1px solid #2e3238', paddingTop: '0.75rem', marginTop: '0.75rem' }}>
+                    <p style={{ color: '#d4a03a', fontWeight: 'bold', marginBottom: '0.5rem' }}>🚜 Máquinas del Contrato</p>
+
+                    {/* MÁQUINAS ACTUALES */}
+                    {editandoContrato?.tipo && (
+                      <div className="mb-3 space-y-2">
+                        {editandoContrato.tipo.split(',').map((maquina, idx) => (
+                          <div key={idx} className="p-2 rounded" style={{ background: '#08090a', border: '1px solid #2e3238' }}>
+                            <p style={{ color: '#a3aab3', fontSize: '0.85rem' }}>• {maquina.trim()}</p>
+                          </div>
+                        ))}
+                      </div>
+                    )}
+
+                    {/* AGREGAR NUEVA MÁQUINA */}
+                    <div className="space-y-2">
+                      <select
+                        value={formNuevaMaquinaEdicion.tipo_maquina}
+                        onChange={(e) => setFormNuevaMaquinaEdicion({ ...formNuevaMaquinaEdicion, tipo_maquina: e.target.value, subtipo: '' })}
+                        className="w-full p-2 rounded text-sm"
+                        style={{ background: '#08090a', color: '#f4f1ea', border: '1px solid #2e3238' }}
+                      >
+                        <option value="">Tipo de máquina</option>
+                        <option value="vacuum">Vacuum</option>
+                        <option value="soldador">Soldador</option>
+                        <option value="camion">Camión</option>
+                        <option value="chuto">Chuto</option>
+                        <option value="batea">Batea</option>
+                        <option value="lowboy">Lowboy</option>
+                      </select>
+
+                      {(formNuevaMaquinaEdicion.tipo_maquina === 'chuto' || formNuevaMaquinaEdicion.tipo_maquina === 'camion') && (
+                        <select
+                          value={formNuevaMaquinaEdicion.subtipo}
+                          onChange={(e) => setFormNuevaMaquinaEdicion({ ...formNuevaMaquinaEdicion, subtipo: e.target.value })}
+                          className="w-full p-2 rounded text-sm"
+                          style={{ background: '#08090a', color: '#f4f1ea', border: '1px solid #2e3238' }}
+                        >
+                          <option value="">Selecciona opción</option>
+                          {formNuevaMaquinaEdicion.tipo_maquina === 'chuto' && (
+                            <>
+                              <option value="Con Vacuum">Con Vacuum</option>
+                              <option value="Con Lowboy">Con Lowboy</option>
+                              <option value="Con Batea">Con Batea</option>
+                              <option value="Solo Chuto">Solo Chuto</option>
+                            </>
+                          )}
+                          {formNuevaMaquinaEdicion.tipo_maquina === 'camion' && (
+                            <>
+                              <option value="Soldador">Soldador</option>
+                              <option value="Diario">Diario</option>
+                            </>
+                          )}
+                        </select>
+                      )}
+
+                      <div className="grid grid-cols-2 gap-2">
+                        <select
+                          value={formNuevaMaquinaEdicion.tipo_pago}
+                          onChange={(e) => setFormNuevaMaquinaEdicion({ ...formNuevaMaquinaEdicion, tipo_pago: e.target.value })}
+                          className="p-2 rounded text-sm"
+                          style={{ background: '#08090a', color: '#f4f1ea', border: '1px solid #2e3238' }}
+                        >
+                          <option value="hora">Por Hora</option>
+                          <option value="dia">Por Día</option>
+                        </select>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            if (!formNuevaMaquinaEdicion.tipo_maquina) {
+                              alert('Selecciona tipo de máquina')
+                              return
+                            }
+                            if ((formNuevaMaquinaEdicion.tipo_maquina === 'chuto' || formNuevaMaquinaEdicion.tipo_maquina === 'camion') && !formNuevaMaquinaEdicion.subtipo) {
+                              alert('Selecciona la opción específica')
+                              return
+                            }
+                            const nuevaMaquina = formNuevaMaquinaEdicion.subtipo
+                              ? `${formNuevaMaquinaEdicion.tipo_maquina} (${formNuevaMaquinaEdicion.subtipo})`
+                              : formNuevaMaquinaEdicion.tipo_maquina
+                            setMaquinasEditando([...maquinasEditando, nuevaMaquina])
+                            setFormNuevaMaquinaEdicion({ tipo_maquina: '', subtipo: '', tipo_pago: 'hora', monto_hora_dia: '', monto_hora_noche: '', monto_dia: '' })
+                          }}
+                          className="px-3 py-2 rounded font-bold text-sm text-white"
+                          style={{ background: '#4cb07a' }}
+                        >
+                          + Agregar
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="grid grid-cols-2 gap-2 mt-3">
                     <button
                       type="submit"
                       className="px-4 py-2 rounded font-bold text-white"
