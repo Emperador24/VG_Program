@@ -25,7 +25,11 @@ export default function Clientes() {
   const [mostrarFormMaquinas, setMostrarFormMaquinas] = useState(false)
   const [contratoActualId, setContratoActualId] = useState(null)
   const [contratoSeleccionado, setContratoSeleccionado] = useState(null)
+  const [maquinasContrato, setMaquinasContrato] = useState([])
   const [editandoContrato, setEditandoContrato] = useState(null)
+  const [agregarMaquinaForm, setAgregarMaquinaForm] = useState({ tipo: '', tarifa: '' })
+  const [editandoMaquina, setEditandoMaquina] = useState(null)
+  const [maquinasDisponibles, setMaquinasDisponibles] = useState([])
   const [formEditarContrato, setFormEditarContrato] = useState({ ubicacion_id: '', fecha_inicio: '', fecha_fin: '' })
   const [maquinasEditando, setMaquinasEditando] = useState([])
   const [formNuevaMaquinaEdicion, setFormNuevaMaquinaEdicion] = useState({ tipo_maquina: '', subtipo: '', tipo_pago: 'hora', monto_hora_dia: '', monto_hora_noche: '', monto_dia: '' })
@@ -298,6 +302,63 @@ export default function Clientes() {
         setFormHoras({ fecha: new Date().toISOString().split('T')[0], horas: '', es_noche: false })
         alert('Horas registradas')
       }
+    } catch (err) {
+      alert('Error: ' + err.message)
+    }
+  }
+
+  // Cargar máquinas del contrato cuando se selecciona
+  useEffect(() => {
+    if (contratoSeleccionado?.id) {
+      fetch(`${API_URL}/clientes-contratos/${contratoSeleccionado.id}/maquinas-tarifas`, {
+        headers: { Authorization: `Bearer ${token}` }
+      })
+        .then(r => r.json())
+        .then(data => {
+          setMaquinasContrato(Array.isArray(data) ? data : [])
+          // Obtener tipos disponibles (no agregados)
+          const tiposAgregados = data.map(m => m.tipo)
+          setMaquinasDisponibles(['Vacuum', 'Chuto', 'Lowboy', 'Batea', 'Solador', 'Camión'].filter(t => !tiposAgregados.includes(t)))
+        })
+        .catch(() => setMaquinasContrato([]))
+    }
+  }, [contratoSeleccionado, token])
+
+  const agregarMaquinaAlContrato = async (e) => {
+    e.preventDefault()
+    if (!agregarMaquinaForm.tipo || !agregarMaquinaForm.tarifa || !contratoSeleccionado) return
+
+    try {
+      const res = await fetch(`${API_URL}/clientes-contratos/${contratoSeleccionado.id}/maquinas-tarifas`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+        body: JSON.stringify({
+          maquina_id: null, // Se busca por tipo
+          tipo: agregarMaquinaForm.tipo,
+          tarifa_diaria: parseFloat(agregarMaquinaForm.tarifa)
+        })
+      })
+      if (res.ok) {
+        setAgregarMaquinaForm({ tipo: '', tarifa: '' })
+        setContratoSeleccionado(null)
+        setTimeout(() => setContratoSeleccionado(contratoSeleccionado), 100)
+        alert('Máquina agregada')
+      }
+    } catch (err) {
+      alert('Error: ' + err.message)
+    }
+  }
+
+  const eliminarMaquinaDelContrato = async (maquina_id) => {
+    if (!window.confirm('¿Eliminar esta máquina?')) return
+    try {
+      await fetch(`${API_URL}/clientes-contratos/${contratoSeleccionado.id}/maquinas-tarifas/${maquina_id}`, {
+        method: 'DELETE',
+        headers: { Authorization: `Bearer ${token}` }
+      })
+      setContratoSeleccionado(null)
+      setTimeout(() => setContratoSeleccionado(contratoSeleccionado), 100)
+      alert('Máquina eliminada')
     } catch (err) {
       alert('Error: ' + err.message)
     }
@@ -629,18 +690,68 @@ export default function Clientes() {
                               )}
                             </div>
 
-                            {contrato.tipo && (
-                              <div>
-                                <p style={{ color: '#d4a03a', fontWeight: 'bold', marginBottom: '0.5rem' }}>🚜 Máquinas del Contrato</p>
-                                <div className="pl-3 space-y-1 border-l-2 border-gray-600">
-                                  {contrato.tipo.split(',').map((maquina, idx) => (
-                                    <p key={idx} style={{ color: '#a3aab3', fontSize: '0.85rem' }}>
-                                      • {maquina.trim()}
-                                    </p>
+                            <div>
+                              <p style={{ color: '#d4a03a', fontWeight: 'bold', marginBottom: '0.5rem' }}>🚜 Máquinas y Tarifas</p>
+                              {maquinasContrato.length > 0 ? (
+                                <div className="space-y-2 pl-3 border-l-2 border-gray-600">
+                                  {maquinasContrato.map((m) => (
+                                    <div key={m.id} className="flex justify-between items-center p-2 rounded" style={{ background: '#0e0f1140' }}>
+                                      <div>
+                                        <p style={{ color: '#f4f1ea', fontSize: '0.9rem' }}>{m.tipo}</p>
+                                        <p style={{ color: '#4cb07a', fontSize: '0.8rem' }}>${m.tarifa_diaria}/día</p>
+                                      </div>
+                                      <div className="flex gap-2">
+                                        <button
+                                          onClick={() => {
+                                            setEditandoMaquina(m)
+                                            setAgregarMaquinaForm({ tipo: m.tipo, tarifa: m.tarifa_diaria })
+                                          }}
+                                          className="text-xs px-2 py-1 rounded"
+                                          style={{ background: '#5cb85c', color: 'white' }}
+                                        >
+                                          ✏️
+                                        </button>
+                                        <button
+                                          onClick={() => eliminarMaquinaDelContrato(m.maquina_id)}
+                                          className="text-xs px-2 py-1 rounded"
+                                          style={{ background: '#d9534f', color: 'white' }}
+                                        >
+                                          🗑️
+                                        </button>
+                                      </div>
+                                    </div>
                                   ))}
                                 </div>
-                              </div>
-                            )}
+                              ) : (
+                                <p style={{ color: '#a3aab3', fontSize: '0.85rem' }}>Sin máquinas registradas</p>
+                              )}
+                            </div>
+
+                            {/* AGREGAR MÁQUINA AL CONTRATO */}
+                            <form onSubmit={agregarMaquinaAlContrato} className="p-3 rounded space-y-2" style={{ background: '#0e0f1140', border: '1px solid #2e3238' }}>
+                              <p style={{ color: '#d4a03a', fontWeight: 'bold', fontSize: '0.9rem' }}>➕ Agregar Máquina</p>
+                              <select
+                                value={agregarMaquinaForm.tipo}
+                                onChange={(e) => setAgregarMaquinaForm({ ...agregarMaquinaForm, tipo: e.target.value })}
+                                className="w-full p-2 rounded text-sm"
+                                style={{ background: '#08090a', color: '#f4f1ea', border: '1px solid #2e3238' }}
+                              >
+                                <option value="">Selecciona tipo</option>
+                                {maquinasDisponibles.map(t => <option key={t} value={t}>{t}</option>)}
+                              </select>
+                              <input
+                                type="number"
+                                placeholder="Tarifa diaria"
+                                value={agregarMaquinaForm.tarifa}
+                                onChange={(e) => setAgregarMaquinaForm({ ...agregarMaquinaForm, tarifa: e.target.value })}
+                                className="w-full p-2 rounded text-sm"
+                                style={{ background: '#08090a', color: '#f4f1ea', border: '1px solid #2e3238' }}
+                                step="0.01"
+                              />
+                              <button type="submit" className="w-full p-2 rounded text-sm font-bold" style={{ background: '#4cb07a', color: 'white' }}>
+                                Guardar Máquina
+                              </button>
+                            </form>
                             <div className="grid grid-cols-2 gap-2 mt-3">
                               <button
                                 onClick={() => {
