@@ -44,11 +44,16 @@ export default function Maquinas() {
 
   const fetchMaquinas = async () => {
     try {
+      console.log('🔄 Refrescando máquinas...')
       const res = await fetch(`${API_URL}/maquinas`, { headers: { Authorization: `Bearer ${token}` } })
       const data = await res.json()
+      console.log('✅ Máquinas refrescadas:', data)
       setMaquinas(Array.isArray(data) ? data : [])
+      // Limpiar filtros para ver todos los cambios
+      setFiltroEstado([])
+      setFiltroTipo([])
     } catch (err) {
-      console.error(err)
+      console.error('❌ Error refrescando máquinas:', err)
     } finally {
       setLoading(false)
     }
