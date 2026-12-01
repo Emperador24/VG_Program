@@ -16,18 +16,47 @@ router.get('/', async (req, res) => {
 
 router.post('/', async (req, res) => {
   try {
-    const { fecha, cliente_id, maquina_id, ubicacion_id, concepto, cantidad, monto_usd, tasa_diaria, estado_cobro } = req.body
-    if (!cliente_id || !maquina_id || !monto_usd) {
-      return res.status(400).json({ error: 'Campos requeridos: cliente_id, maquina_id, monto_usd' })
+    const { cliente_id, contrato_id, fecha_inicio, fecha_fin, monto_usd, tasa_bcv, monto_bolivares, maquinas_trabajo, estado } = req.body
+
+    if (!cliente_id || !contrato_id || !monto_usd || !tasa_bcv) {
+      return res.status(400).json({ error: 'Campos requeridos: cliente_id, contrato_id, monto_usd, tasa_bcv' })
     }
 
-    const result = await pool.query(
-      `INSERT INTO ingresos (fecha, cliente_id, maquina_id, ubicacion_id, concepto, cantidad, monto_usd, tasa_diaria, estado_cobro, creado_por)
-       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, 1) RETURNING *`,
-      [fecha || new Date().toISOString().split('T')[0], cliente_id, maquina_id, ubicacion_id || null, concepto || null, cantidad || null, monto_usd, tasa_diaria || null, estado_cobro || 'pendiente']
+    // Obtener ubicacion_id del contrato
+    const contratoRes = await pool.query(
+      'SELECT ubicacion_id FROM clientes_contratos WHERE id = $1',
+      [contrato_id]
     )
+
+    if (contratoRes.rows.length === 0) {
+      return res.status(400).json({ error: 'Contrato no encontrado' })
+    }
+
+    const ubicacion_id = contratoRes.rows[0].ubicacion_id
+
+    // Crear registro de ingreso principal
+    const concepto = `Ingreso por contrato ${contrato_id} (${fecha_inicio} a ${fecha_fin})`
+
+    const result = await pool.query(
+      `INSERT INTO ingresos (fecha, cliente_id, maquina_id, ubicacion_id, concepto, cantidad, monto_usd, monto_bs, tasa_diaria, estado_cobro, creado_por)
+       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, 1) RETURNING *`,
+      [
+        fecha_inicio,
+        cliente_id,
+        Object.keys(maquinas_trabajo)[0] || 1,
+        ubicacion_id,
+        concepto,
+        Object.values(maquinas_trabajo).reduce((sum, dias) => sum + dias, 0),
+        monto_usd,
+        monto_bolivares,
+        tasa_bcv,
+        estado || 'pendiente'
+      ]
+    )
+
     res.status(201).json(result.rows[0])
   } catch (error) {
+    console.error('Error creando ingreso:', error)
     res.status(400).json({ error: error.message })
   }
 })
