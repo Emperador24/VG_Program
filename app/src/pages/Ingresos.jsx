@@ -86,17 +86,23 @@ export default function Ingresos() {
     setForm({ ...form, contrato_id, maquinas_trabajo: {} })
 
     // Obtener máquinas asignadas a este contrato
-    if (contrato_id) {
+    if (contrato_id && contrato) {
       try {
         const res = await fetch(`${API_URL}/clientes-contratos/${contrato_id}/maquinas`, {
           headers: { Authorization: `Bearer ${token}` }
         })
+
+        if (!res.ok) {
+          console.error('Error fetching máquinas:', res.status)
+          return
+        }
+
         const data = await res.json()
-        // Filtrar solo máquinas asignadas a este contrato
-        const maquinasDelContrato = maquinas.filter(m =>
-          data.some(maq => maq.id === m.id || maq.maquina_id === m.id)
-        )
-        setMaquinas(maquinasDelContrato.length > 0 ? maquinasDelContrato : maquinas.filter(m => m.id === contrato.maquina_id))
+
+        // Si es un array, usar esas máquinas
+        if (Array.isArray(data) && data.length > 0) {
+          setMaquinas(data)
+        }
       } catch (err) {
         console.error('Error fetching máquinas del contrato:', err)
       }
