@@ -137,10 +137,13 @@ export default function Ingresos() {
   }
 
   const calcularTotalUSD = () => {
-    if (!contratoSeleccionado) return 0
-    const tarifa = parseFloat(contratoSeleccionado.monto_hora_dia) || 0
-    const totalDias = Object.values(form.maquinas_trabajo).reduce((sum, dias) => sum + (parseFloat(dias) || 0), 0)
-    return tarifa * totalDias
+    // Calcula: suma de (días * tarifa) para cada máquina
+    return Object.entries(form.maquinas_trabajo).reduce((total, [maquina_id, dias]) => {
+      const maquina = maquinas.find(m => m.maquina_id === parseInt(maquina_id))
+      const tarifa = maquina?.tarifa_diaria || 0
+      const diasNum = parseFloat(dias) || 0
+      return total + (diasNum * tarifa)
+    }, 0)
   }
 
   const calcularTotalBCV = () => {
@@ -316,25 +319,32 @@ export default function Ingresos() {
                 {maquinas.length === 0 ? (
                   <div className="text-xs text-gray-400">Cargando máquinas...</div>
                 ) : (
-                  maquinas.map(maq => (
-                    <div key={maq.id} className="p-3 rounded" style={{ background: '#0e0f11', border: '1px solid #2e3238' }}>
-                      <div className="flex justify-between items-center gap-2">
-                        <label className="text-xs text-gray-300 flex-1">
-                          {maq.codigo} ({maq.tipo})
-                        </label>
-                        <input
-                          type="number"
-                          placeholder="Días"
-                          value={form.maquinas_trabajo[maq.id] || ''}
-                          onChange={(e) => handleDiasChange(maq.id, e.target.value)}
-                          min="0"
-                          step="0.5"
-                          className="w-16 p-1 rounded text-xs"
-                          style={{ background: '#08090a', color: '#f4f1ea', border: '1px solid #2e3238' }}
-                        />
+                  maquinas.map(maq => {
+                    const dias = parseFloat(form.maquinas_trabajo[maq.maquina_id]) || 0
+                    const subtotal = dias * (maq.tarifa_diaria || 0)
+                    return (
+                      <div key={maq.maquina_id} className="p-3 rounded" style={{ background: '#0e0f11', border: '1px solid #2e3238' }}>
+                        <div className="text-xs text-gray-400 mb-2">
+                          {maq.codigo} ({maq.tipo}) - Tarifa: ${parseFloat(maq.tarifa_diaria || 0).toFixed(2)}/día
+                        </div>
+                        <div className="flex justify-between items-center gap-2">
+                          <input
+                            type="number"
+                            placeholder="Días"
+                            value={form.maquinas_trabajo[maq.maquina_id] || ''}
+                            onChange={(e) => handleDiasChange(maq.maquina_id, e.target.value)}
+                            min="0"
+                            step="0.5"
+                            className="flex-1 p-1 rounded text-xs"
+                            style={{ background: '#08090a', color: '#f4f1ea', border: '1px solid #2e3238' }}
+                          />
+                          <div className="text-xs text-gray-300 w-20 text-right">
+                            ${subtotal.toFixed(2)}
+                          </div>
+                        </div>
                       </div>
-                    </div>
-                  ))
+                    )
+                  })
                 )}
               </div>
             </div>
