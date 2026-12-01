@@ -30,6 +30,16 @@ export default function Maquinas() {
 
   useEffect(() => {
     fetchMaquinas()
+
+    // Refrescar cuando la pestaña se hace visible
+    const handleVisibilityChange = () => {
+      if (!document.hidden) {
+        fetchMaquinas()
+      }
+    }
+
+    document.addEventListener('visibilitychange', handleVisibilityChange)
+    return () => document.removeEventListener('visibilitychange', handleVisibilityChange)
   }, [])
 
   const fetchMaquinas = async () => {
