@@ -65,10 +65,19 @@ export default function Ingresos() {
   const fetchIngresos = async () => {
     try {
       const res = await fetch(`${API_URL}/ingresos`, { headers: { Authorization: `Bearer ${token}` } })
+
+      if (!res.ok) {
+        console.error('❌ Error HTTP:', res.status, res.statusText)
+        return
+      }
+
       const data = await res.json()
+      console.log('✅ Ingresos recibidos:', data)
+
       setIngresos(Array.isArray(data) ? data : [])
     } catch (err) {
-      console.error('Error fetching ingresos:', err)
+      console.error('❌ Error fetching ingresos:', err)
+      setIngresos([])
     }
   }
 
