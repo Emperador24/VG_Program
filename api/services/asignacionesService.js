@@ -7,10 +7,15 @@ export const asignacionesService = {
         SELECT a.*,
                m.codigo as maquina_codigo,
                o.nombre as operario_nombre,
+               o2.nombre as ayudante_nombre,
+               c.nombre as cliente_nombre,
                u.nombre as ubicacion_nombre
         FROM asignaciones a
         LEFT JOIN maquinas m ON a.maquina_id = m.id
         LEFT JOIN operarios o ON a.operario_id = o.id
+        LEFT JOIN operarios o2 ON a.ayudante_id = o2.id
+        LEFT JOIN clientes_contratos cc ON a.contrato_id = cc.id
+        LEFT JOIN clientes c ON cc.cliente_id = c.id
         LEFT JOIN ubicaciones u ON a.ubicacion_id = u.id
       `;
       const params = [];
@@ -32,10 +37,14 @@ export const asignacionesService = {
   async getById(id) {
     try {
       const result = await pool.query(
-        `SELECT a.*, m.codigo as maquina_codigo, o.nombre as operario_nombre, u.nombre as ubicacion_nombre
+        `SELECT a.*, m.codigo as maquina_codigo, o.nombre as operario_nombre,
+                o2.nombre as ayudante_nombre, c.nombre as cliente_nombre, u.nombre as ubicacion_nombre
          FROM asignaciones a
          LEFT JOIN maquinas m ON a.maquina_id = m.id
          LEFT JOIN operarios o ON a.operario_id = o.id
+         LEFT JOIN operarios o2 ON a.ayudante_id = o2.id
+         LEFT JOIN clientes_contratos cc ON a.contrato_id = cc.id
+         LEFT JOIN clientes c ON cc.cliente_id = c.id
          LEFT JOIN ubicaciones u ON a.ubicacion_id = u.id
          WHERE a.id = $1`,
         [id]
