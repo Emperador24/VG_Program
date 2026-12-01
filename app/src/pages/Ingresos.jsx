@@ -248,9 +248,21 @@ export default function Ingresos() {
           {/* MÁQUINAS Y DÍAS */}
           {contratoSeleccionado && (
             <div>
-              <label className="block text-xs font-bold mb-2" style={{ color: '#d4a03a' }}>DÍAS TRABAJADOS POR MÁQUINA *</label>
-              <div className="text-xs text-gray-400">
-                💡 Las máquinas del contrato aparecerán aquí una vez que se sincronicen desde el backend
+              <label className="block text-xs font-bold mb-2" style={{ color: '#d4a03a' }}>DÍAS TRABAJADOS *</label>
+              <div className="space-y-2">
+                <div className="p-3 rounded" style={{ background: '#0e0f11', border: '1px solid #2e3238' }}>
+                  <label className="text-xs text-gray-300">Total de días de trabajo en el período:</label>
+                  <input
+                    type="number"
+                    placeholder="Ej: 15"
+                    value={Object.values(form.maquinas_trabajo)[0] || ''}
+                    onChange={(e) => handleDiasChange(1, e.target.value)}
+                    min="0"
+                    step="0.5"
+                    className="w-full p-2 rounded text-xs mt-2"
+                    style={{ background: '#08090a', color: '#f4f1ea', border: '1px solid #2e3238' }}
+                  />
+                </div>
               </div>
             </div>
           )}
