@@ -146,7 +146,9 @@ export default function Clientes() {
         setTiposAgregados([])
         setAccionEmpresa(null)
         setMostrarFormMaquinas(true)
-        // Forzar recarga de contratos
+
+        // Seleccionar automáticamente el contrato creado y recargar
+        setContratoSeleccionado(contratoCreado)
         setTimeout(() => {
           fetchContratos(selectedCliente)
         }, 500)
