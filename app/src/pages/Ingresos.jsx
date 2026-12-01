@@ -179,6 +179,11 @@ export default function Ingresos() {
 
       setGuardando(true)
 
+      console.log('📅 FECHAS EN FRONTEND:', {
+        input_inicio: form.fecha_inicio,
+        input_fin: form.fecha_fin
+      })
+
       const payload = {
         cliente_id: parseInt(form.cliente_id),
         contrato_id: parseInt(form.contrato_id),
@@ -190,6 +195,8 @@ export default function Ingresos() {
         maquinas_trabajo: form.maquinas_trabajo,
         estado: 'cobrado'
       }
+
+      console.log('📤 PAYLOAD SERIALIZADO:', JSON.stringify(payload))
 
       const res = await fetch(`${API_URL}/ingresos`, {
         method: 'POST',
