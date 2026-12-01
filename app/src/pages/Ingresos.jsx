@@ -384,7 +384,7 @@ export default function Ingresos() {
                 <tr key={ingreso.id} style={{ borderBottom: '1px solid #2e3238' }}>
                   <td className="p-2 text-gray-300">{ingreso.cliente_nombre || 'N/A'}</td>
                   <td className="p-2 text-gray-300">
-                    {ingreso.fecha_inicio} a {ingreso.fecha_fin}
+                    {ingreso.contrato_fecha_inicio || ingreso.fecha} a {ingreso.contrato_fecha_fin}
                   </td>
                   <td className="p-2 text-gray-300">${(parseFloat(ingreso.monto_usd) || 0).toFixed(2)}</td>
                   <td className="p-2 text-gray-300">Bs. {(parseFloat(ingreso.monto_bolivares) || 0).toFixed(2)}</td>

@@ -7,7 +7,17 @@ router.use(authenticateToken)
 
 router.get('/', async (req, res) => {
   try {
-    const result = await pool.query('SELECT * FROM ingresos ORDER BY fecha DESC')
+    const result = await pool.query(`
+      SELECT
+        i.*,
+        c.nombre as cliente_nombre,
+        cc.fecha_inicio as contrato_fecha_inicio,
+        cc.fecha_fin as contrato_fecha_fin
+      FROM ingresos i
+      LEFT JOIN clientes c ON i.cliente_id = c.id
+      LEFT JOIN clientes_contratos cc ON i.contrato_id = cc.id
+      ORDER BY i.fecha DESC
+    `)
     res.json(result.rows)
   } catch (error) {
     res.status(500).json({ error: error.message })
