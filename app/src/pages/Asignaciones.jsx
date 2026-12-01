@@ -276,9 +276,11 @@ export default function Asignaciones() {
               }
             }} className="p-2 rounded text-sm" style={{ background: '#08090a', color: '#f4f1ea', border: '1px solid #2e3238' }}>
               <option value="">Contrato *</option>
-              {contratosPorEmpresa.map(c => (
-                <option key={c.id} value={c.id}>{c.fecha_inicio} - {c.fecha_fin || 'Vigente'}</option>
-              ))}
+              {contratosPorEmpresa.map(c => {
+                const fechaInicio = new Date(c.fecha_inicio).toLocaleDateString('es-ES', { day: '2-digit', month: '2-digit', year: 'numeric' });
+                const fechaFin = c.fecha_fin ? new Date(c.fecha_fin).toLocaleDateString('es-ES', { day: '2-digit', month: '2-digit', year: 'numeric' }) : 'Vigente';
+                return <option key={c.id} value={c.id}>{fechaInicio} - {fechaFin}</option>;
+              })}
             </select>
             <button type="submit" disabled={guardando} className="col-span-2 md:col-span-1 px-4 py-2 rounded font-bold text-white" style={{ background: '#4cb07a' }}>
               {guardando ? 'Guardando...' : 'Guardar'}
