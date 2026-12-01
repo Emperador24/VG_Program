@@ -1,10 +1,15 @@
 import { useState, useEffect } from 'react';
 import { asignacionesApi } from '../services/asignacionesApi';
 
-export default function AsignacionForm({ asignacion, maquinas, operarios, ubicaciones, onSuccess, onCancel }) {
+const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:3001/api';
+
+export default function AsignacionForm({ asignacion, clientes, contratos, operarios, onSuccess, onCancel, token }) {
   const [form, setForm] = useState({
+    cliente_id: '',
+    contrato_id: '',
     maquina_id: '',
     operario_id: '',
+    ayudante_id: '',
     ubicacion_id: '',
     fecha_inicio: new Date().toISOString().split('T')[0],
     fecha_fin: '',
@@ -13,11 +18,46 @@ export default function AsignacionForm({ asignacion, maquinas, operarios, ubicac
   });
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
+  const [maquinasDelContrato, setMaquinasDelContrato] = useState([]);
+  const [operariosActivos, setOperariosActivos] = useState([]);
+
+  // Efecto para cargar máquinas del contrato
+  useEffect(() => {
+    if (form.contrato_id) {
+      fetch(`${API_URL}/clientes-contratos/${form.contrato_id}/maquinas`, {
+        headers: { Authorization: `Bearer ${token}` }
+      })
+        .then(r => r.json())
+        .then(data => setMaquinasDelContrato(data))
+        .catch(() => setMaquinasDelContrato([]))
+    } else {
+      setMaquinasDelContrato([])
+    }
+  }, [form.contrato_id, token]);
+
+  // Efecto para obtener ubicación del contrato
+  useEffect(() => {
+    if (form.contrato_id) {
+      const contrato = contratos?.find(c => c.id === parseInt(form.contrato_id));
+      if (contrato?.ubicacion_id) {
+        setForm(prev => ({ ...prev, ubicacion_id: contrato.ubicacion_id }))
+      }
+    }
+  }, [form.contrato_id, contratos]);
+
+  // Cargar operarios disponibles
+  useEffect(() => {
+    setOperariosActivos(operarios || []);
+  }, [operarios]);
 
   // Detectar máquina seleccionada para mostrar mensaje
-  const machineSelected = maquinas?.find(m => m.id === parseInt(form.maquina_id));
+  const machineSelected = maquinasDelContrato?.find(m => m.maquina_id === parseInt(form.maquina_id));
   const isChuto = machineSelected?.tipo === 'Chuto';
   const needsChuto = ['Vacuum', 'Lowboy', 'Batea'].includes(machineSelected?.tipo);
+
+  const contratoSeleccionado = contratos?.find(c => c.id === parseInt(form.contrato_id));
+  const clienteSeleccionado = clientes?.find(c => c.id === parseInt(form.cliente_id));
+  const contratosDelCliente = contratos?.filter(c => c.cliente_id === parseInt(form.cliente_id));
 
   useEffect(() => { if (asignacion) setForm(asignacion); }, [asignacion]);
 
@@ -68,38 +108,46 @@ export default function AsignacionForm({ asignacion, maquinas, operarios, ubicac
       <h2 className="text-xl font-bold">{asignacion?.id ? 'Editar' : 'Nueva'} Asignación</h2>
 
       <div className="grid grid-cols-1 gap-4">
-        <select name="maquina_id" value={form.maquina_id} onChange={handleChange} className="px-3 py-2 border rounded-lg" required>
-          <option value="">Máquina</option>
-          {maquinas?.map((m) => <option key={m.id} value={m.id}>{m.codigo}</option>)}
+        {/* 1. CLIENTE */}
+        <select name="cliente_id" value={form.cliente_id} onChange={handleChange} className="px-3 py-2 border rounded-lg" required>
+          <option value="">1️⃣ Cliente</option>
+          {clientes?.map((c) => <option key={c.id} value={c.id}>{c.nombre}</option>)}
+        </select>
+
+        {/* 2. CONTRATO */}
+        <select name="contrato_id" value={form.contrato_id} onChange={handleChange} className="px-3 py-2 border rounded-lg" required disabled={!form.cliente_id}>
+          <option value="">2️⃣ Contrato</option>
+          {contratosDelCliente?.map((c) => <option key={c.id} value={c.id}>{c.id} - {c.ubicacion_id}</option>)}
+        </select>
+
+        {/* 3. MAQUINARIA DEL CONTRATO */}
+        <select name="maquina_id" value={form.maquina_id} onChange={handleChange} className="px-3 py-2 border rounded-lg" required disabled={!form.contrato_id}>
+          <option value="">3️⃣ Maquinaria</option>
+          {maquinasDelContrato?.map((m) => <option key={m.maquina_id} value={m.maquina_id}>{m.codigo} ({m.tipo})</option>)}
         </select>
 
         {needsChuto && (
           <div className="bg-blue-100 border-l-4 border-blue-500 text-blue-700 p-3 rounded">
-            <strong>ℹ️ Chuto lo manejará</strong> - Se asignará como apoyo para esta máquina
+            <strong>ℹ️ Chuto lo manejará</strong> - Se asignará como apoyo
           </div>
         )}
 
         {isChuto && (
-          <>
-            <div className="bg-green-100 border-l-4 border-green-500 text-green-700 p-3 rounded">
-              <strong>✅ Dos máquinas activas</strong> - Selecciona la máquina que acompañará a Chuto
-            </div>
-            <select name="maquina_secundaria_id" value={form.maquina_secundaria_id} onChange={handleChange} className="px-3 py-2 border rounded-lg bg-green-50" required>
-              <option value="">Máquina para acompañar a Chuto</option>
-              {maquinas?.filter(m => ['Vacuum', 'Lowboy', 'Batea'].includes(m.tipo))
-                      .map((m) => <option key={m.id} value={m.id}>{m.codigo} ({m.tipo})</option>)}
-            </select>
-          </>
+          <div className="bg-green-100 border-l-4 border-green-500 text-green-700 p-3 rounded">
+            <strong>✅ Dos máquinas activas</strong>
+          </div>
         )}
 
+        {/* 4. OPERARIO */}
         <select name="operario_id" value={form.operario_id} onChange={handleChange} className="px-3 py-2 border rounded-lg" required>
-          <option value="">Operario</option>
-          {operarios?.map((o) => <option key={o.id} value={o.id}>{o.nombre}</option>)}
+          <option value="">4️⃣ Operario</option>
+          {operariosActivos?.map((o) => <option key={o.id} value={o.id}>{o.nombre}</option>)}
         </select>
 
-        <select name="ubicacion_id" value={form.ubicacion_id} onChange={handleChange} className="px-3 py-2 border rounded-lg" required>
-          <option value="">Ubicación</option>
-          {ubicaciones?.map((u) => <option key={u.id} value={u.id}>{u.nombre}</option>)}
+        {/* 5. AYUDANTE */}
+        <select name="ayudante_id" value={form.ayudante_id} onChange={handleChange} className="px-3 py-2 border rounded-lg">
+          <option value="">5️⃣ Ayudante (Opcional)</option>
+          {operariosActivos?.filter(o => o.id !== parseInt(form.operario_id))?.map((o) => <option key={o.id} value={o.id}>{o.nombre}</option>)}
         </select>
 
         <input name="fecha_inicio" type="date" value={form.fecha_inicio} onChange={handleChange} className="px-3 py-2 border rounded-lg" required />
