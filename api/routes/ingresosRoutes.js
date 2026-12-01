@@ -50,7 +50,7 @@ router.post('/', async (req, res) => {
         monto_usd,
         monto_bolivares,
         tasa_bcv,
-        estado || 'pendiente'
+        'cobrado'
       ]
     )
 
