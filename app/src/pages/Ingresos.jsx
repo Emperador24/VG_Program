@@ -156,7 +156,19 @@ export default function Ingresos() {
         return
       }
 
-      const totalDias = Object.values(form.maquinas_trabajo).reduce((sum, dias) => sum + dias, 0)
+      const totalDias = Object.values(form.maquinas_trabajo).reduce((sum, dias) => sum + (parseFloat(dias) || 0), 0)
+
+      console.log('🔍 DEBUG GUARDAR:', {
+        cliente_id: form.cliente_id,
+        contrato_id: form.contrato_id,
+        tasa_bcv: form.tasa_bcv,
+        maquinas_trabajo: form.maquinas_trabajo,
+        totalDias,
+        contratoSeleccionado: contratoSeleccionado,
+        tarifa: contratoSeleccionado?.monto_hora_dia,
+        calcularTotalUSD: calcularTotalUSD()
+      })
+
       if (totalDias === 0) {
         alert('Debes registrar al menos 1 día de trabajo')
         return
