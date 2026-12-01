@@ -653,7 +653,7 @@ export default function Clientes() {
                         <td className="p-2 text-gray-300">{h.placa} ({h.tipo})</td>
                         <td className="p-2 text-center">{h.horas_trabajadas}</td>
                         <td className="p-2 text-center">{h.es_noche ? '🌙 Noche' : '☀️ Día'}</td>
-                        <td className="p-2 text-right font-bold" style={{ color: '#d4a03a' }}>${h.monto_calculado.toFixed(2)}</td>
+                        <td className="p-2 text-right font-bold" style={{ color: '#d4a03a' }}>${(h.monto_calculado || 0).toFixed(2)}</td>
                       </tr>
                     ))}
                   </tbody>
