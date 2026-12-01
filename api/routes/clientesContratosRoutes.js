@@ -31,29 +31,26 @@ router.get('/:contrato_id/maquinas', async (req, res) => {
   try {
     const { contrato_id } = req.params
 
-    // Obtener ubicacion_id del contrato
-    const contratoRes = await pool.query(
-      'SELECT ubicacion_id FROM clientes_contratos WHERE id = $1',
-      [contrato_id]
-    )
-
-    if (contratoRes.rows.length === 0) {
+    if (!contrato_id) {
       return res.json([])
     }
 
-    // Obtener máquinas SOLO por contrato_id (exacto, no por ubicación)
+    // Obtener máquinas SOLO por contrato_id (exacto)
     const result = await pool.query(
       `SELECT DISTINCT m.*
        FROM maquinas m
-       JOIN asignaciones a ON m.id = a.maquina_id
+       INNER JOIN asignaciones a ON m.id = a.maquina_id
        WHERE a.contrato_id = $1
        ORDER BY m.codigo`,
-      [contrato_id]
+      [parseInt(contrato_id)]
     )
-    console.log(`✅ Máquinas del contrato ${contrato_id}: ${result.rows.length}`)
+
+    console.log(`📊 Contrato ${contrato_id}: ${result.rows.length} máquinas`)
     res.json(result.rows)
   } catch (error) {
-    res.status(500).json({ error: error.message })
+    console.error('❌ GET maquinas error:', error.message)
+    // Devolver array vacío en caso de error (no 500)
+    res.json([])
   }
 })
 
