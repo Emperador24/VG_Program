@@ -71,10 +71,12 @@ export const asignacionesService = {
       );
 
       // Actualizar estado de máquina a "activo"
-      await pool.query(
-        'UPDATE maquinas SET estado = $1, actualizado_en = NOW() WHERE id = $2',
+      console.log(`🔄 Actualizando máquina ${maquina_id} a estado: activo`)
+      const updateResult = await pool.query(
+        'UPDATE maquinas SET estado = $1, actualizado_en = NOW() WHERE id = $2 RETURNING *',
         ['activo', maquina_id]
       );
+      console.log(`✅ Máquina actualizada:`, updateResult.rows[0]);
 
       // Si es un CHUTO, actualizar también la maquinaria que lleva
       if (maquinaInfo.rows[0] && maquinaInfo.rows[0].tipo === 'chuto' && maquinaInfo.rows[0].chuto_maquina_id) {

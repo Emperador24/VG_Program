@@ -19,8 +19,11 @@ router.get('/', async (req, res) => {
 
       const estadoAutomatico = asignacion.rows.length > 0 ? 'activo' : 'parada'
 
+      console.log(`📊 ${m.codigo}: estado_bd=${m.estado}, asignacion=${asignacion.rows.length > 0 ? 'sí' : 'no'}, estadoAuto=${estadoAutomatico}`)
+
       // Si el estado cambió, actualizar en BD
       if (m.estado !== estadoAutomatico) {
+        console.log(`  🔄 Actualizando ${m.codigo} de ${m.estado} a ${estadoAutomatico}`)
         await pool.query(
           'UPDATE maquinas SET estado = $1, actualizado_en = NOW() WHERE id = $2',
           [estadoAutomatico, m.id]
