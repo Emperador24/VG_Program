@@ -29,11 +29,14 @@ export default function Maquinas() {
   })
 
   useEffect(() => {
+    console.log('📌 Maquinas.jsx montado')
     fetchMaquinas()
 
     // Refrescar cuando la pestaña se hace visible
     const handleVisibilityChange = () => {
+      console.log('👁️ Visibilidad cambió. Hidden:', document.hidden)
       if (!document.hidden) {
+        console.log('🔄 Refrescando máquinas por visibilidad...')
         fetchMaquinas()
       }
     }
@@ -41,6 +44,12 @@ export default function Maquinas() {
     document.addEventListener('visibilitychange', handleVisibilityChange)
     return () => document.removeEventListener('visibilitychange', handleVisibilityChange)
   }, [])
+
+  // Log cuando maquinas cambia
+  useEffect(() => {
+    console.log('📊 Máquinas actualizadas:', maquinas.length, 'máquinas')
+    maquinas.slice(0, 3).forEach(m => console.log(`  - ${m.codigo}: ${m.estado}`))
+  }, [maquinas])
 
   const fetchMaquinas = async () => {
     try {
