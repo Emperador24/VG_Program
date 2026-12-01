@@ -31,24 +31,12 @@ export default function Maquinas() {
   useEffect(() => {
     console.log('📌 Maquinas.jsx montado')
     fetchMaquinas()
-
-    // Refrescar cuando la pestaña se hace visible
-    const handleVisibilityChange = () => {
-      console.log('👁️ Visibilidad cambió. Hidden:', document.hidden)
-      if (!document.hidden) {
-        console.log('🔄 Refrescando máquinas por visibilidad...')
-        fetchMaquinas()
-      }
-    }
-
-    document.addEventListener('visibilitychange', handleVisibilityChange)
-    return () => document.removeEventListener('visibilitychange', handleVisibilityChange)
   }, [])
 
   // Log cuando maquinas cambia
   useEffect(() => {
     console.log('📊 Máquinas actualizadas:', maquinas.length, 'máquinas')
-    maquinas.slice(0, 3).forEach(m => console.log(`  - ${m.codigo}: ${m.estado}`))
+    maquinas.forEach(m => console.log(`  - ${m.codigo}: ${m.estado}`))
   }, [maquinas])
 
   const fetchMaquinas = async () => {
@@ -172,11 +160,16 @@ export default function Maquinas() {
 
   return (
     <div className="space-y-6">
-      <div className="flex justify-between items-center">
+      <div className="flex justify-between items-center gap-2">
         <h1 className="text-3xl font-bold" style={{ color: '#d4a03a' }}>Máquinas</h1>
-        <button onClick={() => setShowForm(!showForm)} className="flex items-center gap-2 px-4 py-2 rounded text-sm font-bold text-white" style={{ background: '#d4a03a', color: '#0e0f11' }}>
-          <Plus size={16} /> Nuevo
-        </button>
+        <div className="flex gap-2">
+          <button onClick={fetchMaquinas} className="flex items-center gap-2 px-4 py-2 rounded text-sm font-bold text-white" style={{ background: '#5cb85c' }} title="Refrescar estado de máquinas">
+            🔄 Refrescar
+          </button>
+          <button onClick={() => setShowForm(!showForm)} className="flex items-center gap-2 px-4 py-2 rounded text-sm font-bold text-white" style={{ background: '#d4a03a', color: '#0e0f11' }}>
+            <Plus size={16} /> Nuevo
+          </button>
+        </div>
       </div>
 
       {/* FILTROS */}
