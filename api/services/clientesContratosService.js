@@ -7,7 +7,7 @@ export const clientesContratosService = {
       // TO_DATE('2026-12-01', 'YYYY-MM-DD') siempre interpreta correctamente
       const result = await pool.query(
         `INSERT INTO clientes_contratos (cliente_id, ubicacion_id, fecha_inicio, fecha_fin, monto_hora_dia, monto_hora_noche)
-         VALUES ($1, $2, TO_DATE($3, 'YYYY-MM-DD'), CASE WHEN $4 IS NOT NULL THEN TO_DATE($4, 'YYYY-MM-DD') ELSE NULL END, $5, $6) RETURNING *`,
+         VALUES ($1, $2, TO_DATE($3, 'YYYY-MM-DD'), CASE WHEN $4 IS NOT NULL THEN TO_DATE($4, 'YYYY-MM-DD') ELSE NULL::date END, $5, $6) RETURNING *`,
         [cliente_id, ubicacion_id, fecha_inicio, fecha_fin, monto_hora_dia, monto_hora_noche]
       )
       console.log(`✅ Contrato creado: inicio=${fecha_inicio}, fin=${fecha_fin}`)
