@@ -62,17 +62,25 @@ router.get('/:contrato_id/maquinas', async (req, res) => {
       return res.json([])
     }
 
-    // Obtener máquinas asignadas a esta ubicación
-    const result = await pool.query(
-      `SELECT DISTINCT m.*
-       FROM maquinas m
-       JOIN asignaciones a ON m.id = a.maquina_id
-       WHERE a.ubicacion_id = $1
-       ORDER BY m.codigo`,
-      [ubicacion_id]
-    )
+    // Obtener máquinas y tarifas del contrato desde contrato_maquinas
+    const result = await pool.query(`
+      SELECT
+        cm.id as asignacion_id,
+        cm.contrato_id,
+        cm.maquina_id,
+        cm.tarifa_diaria,
+        m.id,
+        m.codigo,
+        m.tipo,
+        m.modelo,
+        m.estado
+      FROM contrato_maquinas cm
+      JOIN maquinas m ON cm.maquina_id = m.id
+      WHERE cm.contrato_id = $1
+      ORDER BY m.codigo
+    `, [parseInt(contrato_id)])
 
-    console.log(`✅ Ubicación ${ubicacion_id}: ${result.rows.length} máquinas`)
+    console.log(`📊 Contrato ${contrato_id}: ${result.rows.length} máquinas con tarifas`)
     res.json(result.rows)
   } catch (error) {
     console.error('❌ GET maquinas error:', error.message)
