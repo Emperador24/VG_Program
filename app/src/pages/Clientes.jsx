@@ -296,15 +296,23 @@ export default function Clientes() {
   }
 
   const selectCliente = (id) => {
+    console.log('Seleccionando cliente:', id)
     if (selectedCliente !== id) {
-      setSelectedCliente(id)
-      setAccionEmpresa(null)
-      setShowFormContrato(false)
-      setFormContrato({ ubicacion_id: '', fecha_inicio: new Date().toISOString().split('T')[0], fecha_fin: '' })
-      setTiposAgregados([])
-      setMostrarFormMaquinas(false)
-      fetchContratos(id)
-      fetchHoras(id)
+      try {
+        setSelectedCliente(id)
+        setAccionEmpresa(null)
+        setShowFormContrato(false)
+        setFormContrato({ ubicacion_id: '', fecha_inicio: new Date().toISOString().split('T')[0], fecha_fin: '' })
+        setTiposAgregados([])
+        setMostrarFormMaquinas(false)
+        setContratoSeleccionado(null)
+        console.log('Estados reseteados, llamando fetchContratos...')
+        fetchContratos(id)
+        fetchHoras(id)
+      } catch (err) {
+        console.error('Error en selectCliente:', err)
+        alert('Error: ' + err.message)
+      }
     }
   }
 
