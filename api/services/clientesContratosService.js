@@ -3,13 +3,31 @@ import pool from '../config/database.js'
 export const clientesContratosService = {
   async crearContratoGeneral(cliente_id, ubicacion_id, fecha_inicio, fecha_fin, monto_hora_dia = 0, monto_hora_noche = 0) {
     try {
-      // Usar TO_DATE con formato explícito para evitar problemas de timezone
-      // TO_DATE('2026-12-01', 'YYYY-MM-DD') siempre interpreta correctamente
-      const result = await pool.query(
-        `INSERT INTO clientes_contratos (cliente_id, ubicacion_id, fecha_inicio, fecha_fin, monto_hora_dia, monto_hora_noche)
-         VALUES ($1, $2, TO_DATE($3, 'YYYY-MM-DD'), CASE WHEN $4 IS NOT NULL THEN TO_DATE($4, 'YYYY-MM-DD') ELSE NULL::date END, $5, $6) RETURNING *`,
-        [cliente_id, ubicacion_id, fecha_inicio, fecha_fin, monto_hora_dia, monto_hora_noche]
-      )
+      // Manejar NULL en backend para evitar problemas de tipo en PostgreSQL
+      const params = [cliente_id, ubicacion_id]
+      let sql = `INSERT INTO clientes_contratos (cliente_id, ubicacion_id, fecha_inicio, fecha_fin, monto_hora_dia, monto_hora_noche) VALUES ($1, $2, `
+
+      // fecha_inicio
+      if (fecha_inicio) {
+        sql += `TO_DATE($${params.length + 1}, 'YYYY-MM-DD'), `
+        params.push(fecha_inicio)
+      } else {
+        sql += `NULL, `
+      }
+
+      // fecha_fin
+      if (fecha_fin) {
+        sql += `TO_DATE($${params.length + 1}, 'YYYY-MM-DD'), `
+        params.push(fecha_fin)
+      } else {
+        sql += `NULL, `
+      }
+
+      // montos
+      sql += `$${params.length + 1}, $${params.length + 2}) RETURNING *`
+      params.push(monto_hora_dia, monto_hora_noche)
+
+      const result = await pool.query(sql, params)
       console.log(`✅ Contrato creado: inicio=${fecha_inicio}, fin=${fecha_fin}`)
       return result.rows[0]
     } catch (error) {
