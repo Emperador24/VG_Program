@@ -87,15 +87,6 @@ export default function Maquinas() {
       return
     }
 
-    if (form.tipo === 'camion' && !form.camion_tipo) {
-      alert('Si es Camión, debes especificar si es Diario o Soldador')
-      return
-    }
-
-    if (form.tipo === 'chuto' && !form.chuto_maquina_id) {
-      alert('Si es Chuto, debes seleccionar qué máquina lleva (Batea, Vacuum o Lowboy)')
-      return
-    }
 
     setGuardando(true)
     try {
