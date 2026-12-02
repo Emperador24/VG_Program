@@ -325,8 +325,8 @@ export default function Asignaciones() {
                   const oper = operarios.find(o => o.id === a.operario_id)
                   const ayud = operarios.find(o => o.id === a.ayudante_id)
                   const ubic = ubicaciones.find(u => u.id === a.ubicacion_id)
-                  const contrato = contratos.find(c => c.id === a.contrato_id)
-                  const cliente = clientes.find(cl => cl.id === contrato?.cliente_id)
+                  const contrato = contratosPorEmpresa.find(c => c.id === a.contrato_id)
+                  const cliente = clientes.find(cl => cl.id === contrato?.cliente_id) || { nombre: '-' }
                   const maqAsociada = a.chuto_maquina_id ? maquinas.find(m => m.id === a.chuto_maquina_id) : null
                   return (
                     <tr key={a.id} style={{ borderBottom: '1px solid #2e3238' }}>
