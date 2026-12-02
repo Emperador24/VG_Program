@@ -13,8 +13,7 @@ export default function AsignacionForm({ asignacion, clientes, contratos, operar
     ubicacion_id: '',
     fecha_inicio: new Date().toISOString().split('T')[0],
     fecha_fin: '',
-    notas: '',
-    maquina_secundaria_id: '',
+    notas: ''
   });
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
@@ -52,8 +51,6 @@ export default function AsignacionForm({ asignacion, clientes, contratos, operar
 
   // Detectar máquina seleccionada para mostrar mensaje
   const machineSelected = maquinasDelContrato?.find(m => m.maquina_id === parseInt(form.maquina_id));
-  const isChuto = machineSelected?.tipo === 'Chuto';
-  const needsChuto = ['Vacuum', 'Lowboy', 'Batea'].includes(machineSelected?.tipo);
 
   const contratoSeleccionado = contratos?.find(c => c.id === parseInt(form.contrato_id));
   const clienteSeleccionado = clientes?.find(c => c.id === parseInt(form.cliente_id));
@@ -75,25 +72,9 @@ export default function AsignacionForm({ asignacion, clientes, contratos, operar
       if (asignacion?.id) {
         // Editar existente
         await asignacionesApi.update(asignacion.id, form);
-      } else if (isChuto && form.maquina_secundaria_id) {
-        // Crear dos asignaciones: Chuto + máquina secundaria
-        const payload1 = { ...form };
-        delete payload1.maquina_secundaria_id;
-
-        const payload2 = {
-          ...form,
-          maquina_id: form.maquina_secundaria_id,
-          notas: (form.notas ? form.notas + ' | ' : '') + 'Con apoyo de Chuto'
-        };
-        delete payload2.maquina_secundaria_id;
-
-        await asignacionesApi.create(payload1);
-        await asignacionesApi.create(payload2);
       } else {
-        // Crear una sola asignación
-        const payload = { ...form };
-        delete payload.maquina_secundaria_id;
-        await asignacionesApi.create(payload);
+        // Crear asignación
+        await asignacionesApi.create(form);
       }
       onSuccess();
     } catch (err) {
@@ -126,17 +107,6 @@ export default function AsignacionForm({ asignacion, clientes, contratos, operar
           {maquinasDelContrato?.map((m) => <option key={m.maquina_id} value={m.maquina_id}>{m.codigo} ({m.tipo})</option>)}
         </select>
 
-        {needsChuto && (
-          <div className="bg-blue-100 border-l-4 border-blue-500 text-blue-700 p-3 rounded">
-            <strong>ℹ️ Chuto lo manejará</strong> - Se asignará como apoyo
-          </div>
-        )}
-
-        {isChuto && (
-          <div className="bg-green-100 border-l-4 border-green-500 text-green-700 p-3 rounded">
-            <strong>✅ Dos máquinas activas</strong>
-          </div>
-        )}
 
         {/* 4. OPERARIO */}
         <select name="operario_id" value={form.operario_id} onChange={handleChange} className="px-3 py-2 border rounded-lg" required>
