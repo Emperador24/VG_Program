@@ -121,7 +121,20 @@ export default function Ingresos() {
       ...form,
       maquinas_trabajo: {
         ...form.maquinas_trabajo,
-        [maquina_id]: parseFloat(dias) || 0
+        [maquina_id]: { ...form.maquinas_trabajo[maquina_id], dias: parseFloat(dias) || 0 }
+      }
+    })
+  }
+
+  const handleHorasChange = (maquina_id, tipo, horas) => {
+    setForm({
+      ...form,
+      maquinas_trabajo: {
+        ...form.maquinas_trabajo,
+        [maquina_id]: {
+          ...form.maquinas_trabajo[maquina_id],
+          [tipo === 'dia' ? 'horas_dia' : 'horas_noche']: parseFloat(horas) || 0
+        }
       }
     })
   }
@@ -137,12 +150,20 @@ export default function Ingresos() {
   }
 
   const calcularTotalUSD = () => {
-    // Calcula: suma de (días * tarifa) para cada máquina
-    return Object.entries(form.maquinas_trabajo).reduce((total, [maquina_id, dias]) => {
+    return Object.entries(form.maquinas_trabajo).reduce((total, [maquina_id, trabajo]) => {
       const maquina = maquinas.find(m => m.maquina_id === parseInt(maquina_id))
-      const tarifa = maquina?.tarifa_diaria || 0
-      const diasNum = parseFloat(dias) || 0
-      return total + (diasNum * tarifa)
+      if (!maquina) return total
+
+      let monto = 0
+      if (maquina.tipo_pago === 'diario') {
+        const dias = parseFloat(trabajo.dias) || 0
+        monto = dias * (maquina.tarifa_diaria || 0)
+      } else {
+        const horas_dia = parseFloat(trabajo.horas_dia) || 0
+        const horas_noche = parseFloat(trabajo.horas_noche) || 0
+        monto = (horas_dia * (maquina.tarifa_hora_dia || 0)) + (horas_noche * (maquina.tarifa_hora_noche || 0))
+      }
+      return total + monto
     }, 0)
   }
 
