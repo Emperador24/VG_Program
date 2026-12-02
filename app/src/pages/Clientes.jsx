@@ -610,14 +610,6 @@ export default function Clientes() {
                       </select>
                     </div>
 
-                    {formMaquinaContrato.tipo === 'Camión' && (
-                      <select value={formMaquinaContrato.camion_tipo || ''} onChange={(e) => setFormMaquinaContrato({ ...formMaquinaContrato, camion_tipo: e.target.value })} className="w-full p-2 rounded text-sm" style={{ background: '#08090a', color: '#f4f1ea', border: '1px solid #2e3238' }}>
-                        <option value="">Tipo de Camión</option>
-                        <option value="Soldador">Soldador</option>
-                        <option value="Transporte">Transporte</option>
-                      </select>
-                    )}
-
                     {formMaquinaContrato.tipo_pago === 'diario' ? (
                       <input type="number" placeholder="Tarifa diaria" value={formMaquinaContrato.tarifa} onChange={(e) => setFormMaquinaContrato({ ...formMaquinaContrato, tarifa: e.target.value })} className="w-full p-2 rounded text-sm" style={{ background: '#08090a', color: '#f4f1ea', border: '1px solid #2e3238' }} step="0.01" />
                     ) : (
