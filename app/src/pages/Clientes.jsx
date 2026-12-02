@@ -131,7 +131,7 @@ export default function Clientes() {
       ...formContrato,
       maquinas: [...(formContrato.maquinas || []), { ...formMaquinaContrato }]
     })
-    setFormMaquinaContrato({ tipo: '', tarifa: '' })
+    setFormMaquinaContrato({ tipo: '', tipo_pago: 'diario', tarifa: '', tarifa_dia: '', tarifa_noche: '' })
   }
 
   const eliminarMaquinaDelFormulario = (idx) => {
@@ -207,7 +207,7 @@ export default function Clientes() {
 
         setContratoActualId(contratoCreado.id)
         setFormContrato({ ubicacion_id: '', fecha_inicio: new Date().toISOString().split('T')[0], fecha_fin: '', maquinas: [] })
-        setFormMaquinaContrato({ tipo: '', tarifa: '' })
+        setFormMaquinaContrato({ tipo: '', tipo_pago: 'diario', tarifa: '', tarifa_dia: '', tarifa_noche: '' })
         setTiposAgregados([])
         setAccionEmpresa(null)
         setMostrarFormMaquinas(false)
