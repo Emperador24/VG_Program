@@ -104,7 +104,7 @@ export default function AsignacionForm({ asignacion, clientes, contratos, operar
         {/* 3. MAQUINARIA DEL CONTRATO */}
         <select name="maquina_id" value={form.maquina_id} onChange={handleChange} className="px-3 py-2 border rounded-lg" required disabled={!form.contrato_id}>
           <option value="">3️⃣ Maquinaria</option>
-          {maquinasDelContrato?.map((m) => <option key={m.maquina_id} value={m.maquina_id}>{m.codigo} ({m.tipo})</option>)}
+          {maquinasDelContrato?.map((m) => <option key={m.maquina_id} value={m.maquina_id}>{m.codigo.toUpperCase()} ({m.tipo})</option>)}
         </select>
 
 

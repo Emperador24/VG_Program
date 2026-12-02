@@ -280,7 +280,7 @@ export default function Maquinas() {
               {maquinasFiltradas.map(m => (
                 <tr key={`${m.id}-${refreshKey}`} style={{ borderBottom: '1px solid #2e3238' }}>
                   <td className="p-2 text-gray-300 font-bold cursor-pointer" onClick={() => navigate(`/maquinas/${m.id}`)}>
-                    {capitalize(m.codigo)}
+                    {m.codigo.toUpperCase()}
                   </td>
                   <td className="p-2 text-gray-300">
                     {capitalize(m.tipo)}
