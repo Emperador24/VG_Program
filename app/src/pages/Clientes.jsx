@@ -17,8 +17,8 @@ export default function Clientes() {
   const token = localStorage.getItem('token')
 
   const [formCliente, setFormCliente] = useState({ nombre: '', rif: '', contacto: '' })
-  const [formContrato, setFormContrato] = useState({ ubicacion_id: '', fecha_inicio: new Date().toISOString().split('T')[0], fecha_fin: '' })
-  const [formMaquinaContrato, setFormMaquinaContrato] = useState({ tipo_maquina: '', subtipo: '', tipo_pago: 'hora', monto_hora_dia: '', monto_hora_noche: '', monto_dia: '' })
+  const [formContrato, setFormContrato] = useState({ ubicacion_id: '', fecha_inicio: new Date().toISOString().split('T')[0], fecha_fin: '', maquinas: [] })
+  const [formMaquinaContrato, setFormMaquinaContrato] = useState({ tipo: '', tarifa: '' })
   const [formHoras, setFormHoras] = useState({ fecha: new Date().toISOString().split('T')[0], horas: '', es_noche: false })
   const [tiposAgregados, setTiposAgregados] = useState([])
   const [accionEmpresa, setAccionEmpresa] = useState(null) // 'editar' | 'crear-contrato' | null
@@ -111,51 +111,86 @@ export default function Clientes() {
     }
   }
 
+  const agregarMaquinaAlFormulario = () => {
+    if (!formMaquinaContrato.tipo || !formMaquinaContrato.tarifa) {
+      alert('Completa tipo y tarifa')
+      return
+    }
+    setFormContrato({
+      ...formContrato,
+      maquinas: [...formContrato.maquinas, { ...formMaquinaContrato }]
+    })
+    setFormMaquinaContrato({ tipo: '', tarifa: '' })
+  }
+
+  const eliminarMaquinaDelFormulario = (idx) => {
+    setFormContrato({
+      ...formContrato,
+      maquinas: formContrato.maquinas.filter((_, i) => i !== idx)
+    })
+  }
+
   const handleContratoSubmit = async (e) => {
     e.preventDefault()
     console.log('Validando formulario de contrato...')
-    console.log('selectedCliente:', selectedCliente)
-    console.log('formContrato:', formContrato)
 
     if (!formContrato.ubicacion_id) {
       alert('Selecciona ubicación')
       return
     }
+
+    if (formContrato.maquinas.length === 0) {
+      alert('Agrega al menos una máquina con tarifa')
+      return
+    }
+
     try {
-      const payload = {
+      // 1. Crear contrato
+      const payloadContrato = {
         cliente_id: parseInt(selectedCliente),
         ubicacion_id: parseInt(formContrato.ubicacion_id),
         fecha_inicio: formContrato.fecha_inicio,
         fecha_fin: formContrato.fecha_fin || null
       }
-      console.log('Enviando payload:', payload)
-
-      const res = await fetch(`${API_URL}/clientes-contratos`, {
+      const resContrato = await fetch(`${API_URL}/clientes-contratos`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
-        body: JSON.stringify(payload)
+        body: JSON.stringify(payloadContrato)
       })
 
-      console.log('Response status:', res.status)
-
-      if (res.ok) {
-        const contratoCreado = await res.json()
+      if (resContrato.ok) {
+        const contratoCreado = await resContrato.json()
         console.log('✅ Contrato creado:', contratoCreado)
+
+        // Guardar máquinas del contrato
+        for (const maq of formContrato.maquinas) {
+          await fetch(`${API_URL}/clientes-contratos/${contratoCreado.id}/maquinas-tarifas`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+            body: JSON.stringify({
+              tipo: maq.tipo,
+              tarifa_diaria: parseFloat(maq.tarifa)
+            })
+          })
+        }
+
         setContratoActualId(contratoCreado.id)
-        setFormContrato({ ubicacion_id: '', fecha_inicio: new Date().toISOString().split('T')[0], fecha_fin: '' })
+        setFormContrato({ ubicacion_id: '', fecha_inicio: new Date().toISOString().split('T')[0], fecha_fin: '', maquinas: [] })
+        setFormMaquinaContrato({ tipo: '', tarifa: '' })
         setTiposAgregados([])
         setAccionEmpresa(null)
-        setMostrarFormMaquinas(true)
-
-        // Seleccionar automáticamente el contrato creado y recargar
+        setMostrarFormMaquinas(false)
         setContratoSeleccionado(contratoCreado)
+
         setTimeout(() => {
           fetchContratos(selectedCliente)
         }, 500)
+
+        alert('✅ Contrato y máquinas guardadas')
       } else {
-        const data = await res.json()
-        console.error('❌ Error al crear contrato:', data)
-        alert('Error al crear contrato: ' + (data.error || 'Error desconocido'))
+        const data = await resContrato.json()
+        console.error('❌ Error:', data)
+        alert('Error: ' + (data.error || 'Error desconocido'))
       }
     } catch (err) {
       alert('Error: ' + err.message)
@@ -529,7 +564,32 @@ export default function Clientes() {
                       <input type="date" value={formContrato.fecha_fin} onChange={(e) => setFormContrato({ ...formContrato, fecha_fin: e.target.value })} className="w-full p-2 rounded text-sm" style={{ background: '#08090a', color: '#f4f1ea', border: '1px solid #2e3238' }} />
                     </div>
                   </div>
-                  <button type="submit" className="w-full px-4 py-2 rounded font-bold text-sm text-white" style={{ background: '#4cb07a' }}>✓ Crear Contrato</button>
+                  {/* AGREGAR MÁQUINAS AL CONTRATO */}
+                  <div className="p-3 rounded space-y-2 border-t-2 border-gray-600 mt-4" style={{ background: '#0e0f1140' }}>
+                    <p style={{ color: '#d4a03a', fontWeight: 'bold', fontSize: '0.9rem' }}>➕ Tipos de Máquinas</p>
+                    <div className="grid grid-cols-3 gap-2">
+                      <select value={formMaquinaContrato.tipo} onChange={(e) => setFormMaquinaContrato({ ...formMaquinaContrato, tipo: e.target.value })} className="col-span-2 p-2 rounded text-sm" style={{ background: '#08090a', color: '#f4f1ea', border: '1px solid #2e3238' }}>
+                        <option value="">Tipo</option>
+                        {['Vacuum', 'Chuto', 'Lowboy', 'Batea', 'Solador', 'Camión'].map(t => <option key={t} value={t}>{t}</option>)}
+                      </select>
+                      <input type="number" placeholder="Tarifa" value={formMaquinaContrato.tarifa} onChange={(e) => setFormMaquinaContrato({ ...formMaquinaContrato, tarifa: e.target.value })} className="p-2 rounded text-sm" style={{ background: '#08090a', color: '#f4f1ea', border: '1px solid #2e3238' }} step="0.01" />
+                    </div>
+                    <button type="button" onClick={agregarMaquinaAlFormulario} className="w-full px-3 py-2 rounded text-sm font-bold" style={{ background: '#5cb85c', color: 'white' }}>Agregar Máquina</button>
+
+                    {/* LISTA DE MÁQUINAS AGREGADAS */}
+                    {formContrato.maquinas.length > 0 && (
+                      <div className="p-2 rounded space-y-1" style={{ background: '#0e0f11', border: '1px solid #2e3238' }}>
+                        {formContrato.maquinas.map((m, idx) => (
+                          <div key={idx} className="flex justify-between items-center p-2 rounded" style={{ background: '#1a1d21' }}>
+                            <span style={{ color: '#f4f1ea', fontSize: '0.9rem' }}>{m.tipo} - ${m.tarifa}/día</span>
+                            <button type="button" onClick={() => eliminarMaquinaDelFormulario(idx)} className="text-xs px-2 py-1 rounded" style={{ background: '#d9534f', color: 'white' }}>🗑️</button>
+                          </div>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+
+                  <button type="submit" className="w-full px-4 py-2 rounded font-bold text-sm text-white mt-3" style={{ background: '#4cb07a' }}>✓ Crear Contrato con Máquinas</button>
                 </form>
               </>
             )}
