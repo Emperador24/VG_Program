@@ -163,8 +163,10 @@ export default function Clientes() {
         console.log('✅ Contrato creado:', contratoCreado)
 
         // Guardar máquinas del contrato
+        console.log('📦 Guardando máquinas:', formContrato.maquinas)
         for (const maq of formContrato.maquinas) {
-          await fetch(`${API_URL}/clientes-contratos/${contratoCreado.id}/maquinas-tarifas`, {
+          console.log(`📤 Enviando máquina: ${maq.tipo} - $${maq.tarifa}`)
+          const resMaq = await fetch(`${API_URL}/clientes-contratos/${contratoCreado.id}/maquinas-tarifas`, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
             body: JSON.stringify({
@@ -172,6 +174,15 @@ export default function Clientes() {
               tarifa_diaria: parseFloat(maq.tarifa)
             })
           })
+
+          if (resMaq.ok) {
+            const dataMaq = await resMaq.json()
+            console.log(`✅ Máquina guardada:`, dataMaq)
+          } else {
+            const errorData = await resMaq.json()
+            console.error(`❌ Error guardando máquina ${maq.tipo}:`, errorData)
+            alert(`Error guardando ${maq.tipo}: ${errorData.error}`)
+          }
         }
 
         setContratoActualId(contratoCreado.id)
