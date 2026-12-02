@@ -25,15 +25,15 @@ export const contratoMaquinasService = {
   },
 
   // Agregar máquina con tarifa a un contrato
-  async agregarMaquinaAlContrato(contrato_id, maquina_id, tarifa_diaria) {
+  async agregarMaquinaAlContrato(contrato_id, maquina_id, tarifa_diaria, tipo_pago = 'diario', tarifa_hora_dia = null, tarifa_hora_noche = null) {
     try {
       const result = await pool.query(`
-        INSERT INTO contrato_maquinas (contrato_id, maquina_id, tarifa_diaria)
-        VALUES ($1, $2, $3)
+        INSERT INTO contrato_maquinas (contrato_id, maquina_id, tarifa_diaria, tipo_pago, tarifa_hora_dia, tarifa_hora_noche)
+        VALUES ($1, $2, $3, $4, $5, $6)
         ON CONFLICT (contrato_id, maquina_id)
-        DO UPDATE SET tarifa_diaria = $3
+        DO UPDATE SET tarifa_diaria = $3, tipo_pago = $4, tarifa_hora_dia = $5, tarifa_hora_noche = $6
         RETURNING *
-      `, [contrato_id, maquina_id, tarifa_diaria])
+      `, [contrato_id, maquina_id, tarifa_diaria, tipo_pago, tarifa_hora_dia, tarifa_hora_noche])
       return result.rows[0]
     } catch (error) {
       throw new Error(`Error agregando máquina al contrato: ${error.message}`)

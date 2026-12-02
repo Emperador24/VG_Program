@@ -206,7 +206,10 @@ router.post('/:contrato_id/maquinas-tarifas', requireAdmin, async (req, res) => 
     const resultado = await contratoMaquinasService.agregarMaquinaAlContrato(
       parseInt(contrato_id),
       parseInt(finalMaquinaId),
-      parseFloat(tarifa_diaria)
+      parseFloat(tarifa_diaria),
+      tipo_pago || 'diario',
+      tarifa_hora_dia ? parseFloat(tarifa_hora_dia) : null,
+      tarifa_hora_noche ? parseFloat(tarifa_hora_noche) : null
     )
 
     console.log(`✅ Máquina ${finalMaquinaId} agregada al contrato ${contrato_id} con tarifa $${tarifa_diaria}`)

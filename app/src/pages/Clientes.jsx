@@ -165,14 +165,23 @@ export default function Clientes() {
         // Guardar máquinas del contrato
         console.log('📦 Guardando máquinas:', formContrato.maquinas)
         for (const maq of formContrato.maquinas) {
-          console.log(`📤 Enviando máquina: ${maq.tipo} - $${maq.tarifa}`)
+          console.log(`📤 Enviando máquina: ${maq.tipo} - Tipo: ${maq.tipo_pago}`)
+          const payload = {
+            tipo: maq.tipo,
+            tipo_pago: maq.tipo_pago || 'diario'
+          }
+
+          if (maq.tipo_pago === 'diario') {
+            payload.tarifa_diaria = parseFloat(maq.tarifa)
+          } else {
+            payload.tarifa_hora_dia = parseFloat(maq.tarifa_dia)
+            payload.tarifa_hora_noche = parseFloat(maq.tarifa_noche)
+          }
+
           const resMaq = await fetch(`${API_URL}/clientes-contratos/${contratoCreado.id}/maquinas-tarifas`, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
-            body: JSON.stringify({
-              tipo: maq.tipo,
-              tarifa_diaria: parseFloat(maq.tarifa)
-            })
+            body: JSON.stringify(payload)
           })
 
           if (resMaq.ok) {
