@@ -347,7 +347,7 @@ export default function Ingresos() {
                 {maquinas.length === 0 ? (
                   <div className="text-xs text-gray-400">Cargando máquinas...</div>
                 ) : (
-                  maquinas.map(maq => {
+                  maquinasDelContrato.map(maq => {
                     const dias = parseFloat(form.maquinas_trabajo[maq.maquina_id]) || 0
                     const subtotal = dias * (maq.tarifa_diaria || 0)
                     return (
