@@ -207,4 +207,35 @@ router.post('/:id/reasignar', requireAdmin, async (req, res) => {
   }
 })
 
+// DELETE: Eliminar máquina
+router.delete('/:id', requireAdmin, async (req, res) => {
+  try {
+    const { id } = req.params
+
+    // Verificar que la máquina existe
+    const maquina = await pool.query('SELECT * FROM maquinas WHERE id = $1', [id])
+    if (maquina.rows.length === 0) {
+      return res.status(404).json({ error: 'Máquina no encontrada' })
+    }
+
+    // Verificar si tiene asignaciones vigentes
+    const asignacion = await pool.query(
+      'SELECT id FROM asignaciones WHERE maquina_id = $1 AND fecha_fin IS NULL LIMIT 1',
+      [id]
+    )
+
+    if (asignacion.rows.length > 0) {
+      return res.status(400).json({ error: 'No se puede eliminar: máquina tiene asignación vigente' })
+    }
+
+    // Eliminar máquina (cascada elimina asignaciones y otros registros)
+    await pool.query('DELETE FROM maquinas WHERE id = $1', [id])
+
+    console.log(`✅ Máquina ${maquina.rows[0].codigo} eliminada`)
+    res.json({ mensaje: 'Máquina eliminada exitosamente' })
+  } catch (error) {
+    res.status(400).json({ error: error.message })
+  }
+})
+
 export default router
