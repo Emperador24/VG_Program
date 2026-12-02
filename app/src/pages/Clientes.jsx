@@ -19,6 +19,7 @@ export default function Clientes() {
   const [formCliente, setFormCliente] = useState({ nombre: '', rif: '', contacto: '' })
   const [formContrato, setFormContrato] = useState({ ubicacion_id: '', fecha_inicio: new Date().toISOString().split('T')[0], fecha_fin: '', maquinas: [] })
   const [formMaquinaContrato, setFormMaquinaContrato] = useState({ tipo: '', tipo_pago: 'diario', tarifa: '', tarifa_dia: '', tarifa_noche: '' })
+  const [tiposDisponibles, setTiposDisponibles] = useState([])
   const [formHoras, setFormHoras] = useState({ fecha: new Date().toISOString().split('T')[0], horas: '', es_noche: false })
   const [tiposAgregados, setTiposAgregados] = useState([])
   const [accionEmpresa, setAccionEmpresa] = useState(null) // 'editar' | 'crear-contrato' | null
@@ -39,6 +40,12 @@ export default function Clientes() {
     fetchMaquinas()
     fetchUbicaciones()
   }, [])
+
+  useEffect(() => {
+    // Extraer tipos únicos de máquinas disponibles
+    const tipos = [...new Set(maquinas.map(m => m.tipo))].filter(Boolean).sort()
+    setTiposDisponibles(tipos)
+  }, [maquinas])
 
   const fetchClientes = async () => {
     try {
@@ -602,7 +609,7 @@ export default function Clientes() {
                     <div className="grid grid-cols-2 gap-2">
                       <select value={formMaquinaContrato.tipo} onChange={(e) => setFormMaquinaContrato({ ...formMaquinaContrato, tipo: e.target.value })} className="p-2 rounded text-sm" style={{ background: '#08090a', color: '#f4f1ea', border: '1px solid #2e3238' }}>
                         <option value="">Tipo</option>
-                        {['Vacuum', 'Chuto', 'Lowboy', 'Batea', 'Soldador', 'Camión'].map(t => <option key={t} value={t}>{t}</option>)}
+                        {tiposDisponibles.length > 0 ? tiposDisponibles.map(t => <option key={t} value={t}>{t}</option>) : <option value="">Sin máquinas registradas</option>}
                       </select>
                       <select value={formMaquinaContrato.tipo_pago} onChange={(e) => setFormMaquinaContrato({ ...formMaquinaContrato, tipo_pago: e.target.value })} className="p-2 rounded text-sm" style={{ background: '#08090a', color: '#f4f1ea', border: '1px solid #2e3238' }}>
                         <option value="diario">Por Día</option>
