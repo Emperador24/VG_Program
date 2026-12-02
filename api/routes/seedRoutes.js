@@ -48,4 +48,16 @@ router.get('/debug-users', async (req, res) => {
   }
 })
 
+router.get('/debug-maquinas', async (req, res) => {
+  try {
+    const result = await pool.query('SELECT id, codigo, tipo FROM maquinas ORDER BY tipo')
+    res.json({
+      maquinas: result.rows,
+      total: result.rows.length
+    })
+  } catch (error) {
+    res.status(500).json({ error: error.message })
+  }
+})
+
 export default router
