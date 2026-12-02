@@ -598,13 +598,27 @@ export default function Clientes() {
                   {/* AGREGAR MÁQUINAS AL CONTRATO */}
                   <div className="p-3 rounded space-y-2 border-t-2 border-gray-600 mt-4" style={{ background: '#0e0f1140' }}>
                     <p style={{ color: '#d4a03a', fontWeight: 'bold', fontSize: '0.9rem' }}>➕ Tipos de Máquinas</p>
-                    <div className="grid grid-cols-3 gap-2">
-                      <select value={formMaquinaContrato.tipo} onChange={(e) => setFormMaquinaContrato({ ...formMaquinaContrato, tipo: e.target.value })} className="col-span-2 p-2 rounded text-sm" style={{ background: '#08090a', color: '#f4f1ea', border: '1px solid #2e3238' }}>
+
+                    <div className="grid grid-cols-2 gap-2">
+                      <select value={formMaquinaContrato.tipo} onChange={(e) => setFormMaquinaContrato({ ...formMaquinaContrato, tipo: e.target.value })} className="p-2 rounded text-sm" style={{ background: '#08090a', color: '#f4f1ea', border: '1px solid #2e3238' }}>
                         <option value="">Tipo</option>
                         {['Vacuum', 'Chuto', 'Lowboy', 'Batea', 'Soldador', 'Camión'].map(t => <option key={t} value={t}>{t}</option>)}
                       </select>
-                      <input type="number" placeholder="Tarifa" value={formMaquinaContrato.tarifa} onChange={(e) => setFormMaquinaContrato({ ...formMaquinaContrato, tarifa: e.target.value })} className="p-2 rounded text-sm" style={{ background: '#08090a', color: '#f4f1ea', border: '1px solid #2e3238' }} step="0.01" />
+                      <select value={formMaquinaContrato.tipo_pago} onChange={(e) => setFormMaquinaContrato({ ...formMaquinaContrato, tipo_pago: e.target.value })} className="p-2 rounded text-sm" style={{ background: '#08090a', color: '#f4f1ea', border: '1px solid #2e3238' }}>
+                        <option value="diario">Por Día</option>
+                        <option value="horario">Por Horas</option>
+                      </select>
                     </div>
+
+                    {formMaquinaContrato.tipo_pago === 'diario' ? (
+                      <input type="number" placeholder="Tarifa diaria" value={formMaquinaContrato.tarifa} onChange={(e) => setFormMaquinaContrato({ ...formMaquinaContrato, tarifa: e.target.value })} className="w-full p-2 rounded text-sm" style={{ background: '#08090a', color: '#f4f1ea', border: '1px solid #2e3238' }} step="0.01" />
+                    ) : (
+                      <div className="grid grid-cols-2 gap-2">
+                        <input type="number" placeholder="Tarifa día" value={formMaquinaContrato.tarifa_dia} onChange={(e) => setFormMaquinaContrato({ ...formMaquinaContrato, tarifa_dia: e.target.value })} className="p-2 rounded text-sm" style={{ background: '#08090a', color: '#f4f1ea', border: '1px solid #2e3238' }} step="0.01" />
+                        <input type="number" placeholder="Tarifa noche" value={formMaquinaContrato.tarifa_noche} onChange={(e) => setFormMaquinaContrato({ ...formMaquinaContrato, tarifa_noche: e.target.value })} className="p-2 rounded text-sm" style={{ background: '#08090a', color: '#f4f1ea', border: '1px solid #2e3238' }} step="0.01" />
+                      </div>
+                    )}
+
                     <button type="button" onClick={agregarMaquinaAlFormulario} className="w-full px-3 py-2 rounded text-sm font-bold" style={{ background: '#5cb85c', color: 'white' }}>Agregar Máquina</button>
 
                     {/* LISTA DE MÁQUINAS AGREGADAS */}
