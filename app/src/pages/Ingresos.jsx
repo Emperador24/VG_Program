@@ -7,6 +7,7 @@ export default function Ingresos() {
   const [clientes, setClientes] = useState([])
   const [contratosPorCliente, setContratosPorCliente] = useState([])
   const [maquinas, setMaquinas] = useState([])
+  const [maquinasDelContrato, setMaquinasDelContrato] = useState([])
   const [ingresos, setIngresos] = useState([])
   const [loading, setLoading] = useState(true)
   const [showForm, setShowForm] = useState(false)
@@ -104,14 +105,14 @@ export default function Ingresos() {
 
         if (Array.isArray(data) && data.length > 0) {
           console.log(`✅ Máquinas del contrato ${contrato_id}: ${data.length}`)
-          setMaquinas(data)
+          setMaquinasDelContrato(data)
         } else {
           console.log(`⚠️ No hay máquinas asignadas al contrato ${contrato_id}`)
-          setMaquinas([])
+          setMaquinasDelContrato([])
         }
       } catch (err) {
         console.error('Error al obtener máquinas:', err)
-        setMaquinas([])
+        setMaquinasDelContrato([])
       }
     }
   }
