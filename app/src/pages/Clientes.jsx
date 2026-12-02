@@ -276,41 +276,34 @@ export default function Clientes() {
     e.preventDefault()
 
     // Validación según tipo de pago
-    if (!formMaquinaContrato.tipo_maquina || !formMaquinaContrato.tipo_pago) {
+    if (!formMaquinaContrato.tipo || !formMaquinaContrato.tipo_pago) {
       alert('Selecciona tipo de máquina y tipo de pago')
       return
     }
 
-    // Validar subtipo si es chuto o camión
-    if ((formMaquinaContrato.tipo_maquina === 'chuto' || formMaquinaContrato.tipo_maquina === 'camion') && !formMaquinaContrato.subtipo) {
-      alert('Selecciona la opción específica')
-      return
-    }
-
-    if (formMaquinaContrato.tipo_pago === 'hora') {
-      if (!formMaquinaContrato.monto_hora_dia || !formMaquinaContrato.monto_hora_noche) {
-        alert('Completa precio hora día y hora noche')
+    if (formMaquinaContrato.tipo_pago === 'horario') {
+      if (!formMaquinaContrato.tarifa_dia || !formMaquinaContrato.tarifa_noche) {
+        alert('Completa tarifa día y tarifa noche')
         return
       }
     } else {
-      if (!formMaquinaContrato.monto_dia) {
-        alert('Completa precio por día')
+      if (!formMaquinaContrato.tarifa) {
+        alert('Completa tarifa diaria')
         return
       }
     }
 
     const nuevoTipo = {
-      tipo_maquina: formMaquinaContrato.tipo_maquina,
-      ...(formMaquinaContrato.subtipo && { subtipo: formMaquinaContrato.subtipo }),
+      tipo: formMaquinaContrato.tipo,
       tipo_pago: formMaquinaContrato.tipo_pago,
-      ...(formMaquinaContrato.tipo_pago === 'hora'
-        ? { monto_hora_dia: parseFloat(formMaquinaContrato.monto_hora_dia), monto_hora_noche: parseFloat(formMaquinaContrato.monto_hora_noche) }
-        : { monto_dia: parseFloat(formMaquinaContrato.monto_dia) }
+      ...(formMaquinaContrato.tipo_pago === 'horario'
+        ? { tarifa_hora_dia: parseFloat(formMaquinaContrato.tarifa_dia), tarifa_hora_noche: parseFloat(formMaquinaContrato.tarifa_noche) }
+        : { tarifa_diaria: parseFloat(formMaquinaContrato.tarifa) }
       )
     }
 
     setTiposAgregados([...tiposAgregados, nuevoTipo])
-    setFormMaquinaContrato({ tipo_maquina: '', subtipo: '', tipo_pago: 'hora', monto_hora_dia: '', monto_hora_noche: '', monto_dia: '' })
+    setFormMaquinaContrato({ tipo: '', tipo_pago: 'diario', tarifa: '', tarifa_dia: '', tarifa_noche: '' })
   }
 
   const handleGuardarContratoConTipos = async () => {
