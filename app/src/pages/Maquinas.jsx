@@ -11,7 +11,7 @@ export default function Maquinas() {
   const [showForm, setShowForm] = useState(false)
   const [editingEstado, setEditingEstado] = useState(null)
   const [editingMaquina, setEditingMaquina] = useState(null)
-  const [form, setForm] = useState({ codigo: '', tipo: 'vacuum', marca: '', modelo: '', anio: new Date().getFullYear(), estado: 'activo', chuto_maquina_id: '', camion_tipo: '' })
+  const [form, setForm] = useState({ codigo: '', tipo: 'vacuum', marca: '', modelo: '', anio: new Date().getFullYear(), estado: 'activo' })
   const [guardando, setGuardando] = useState(false)
   const [filtroEstado, setFiltroEstado] = useState([])
   const [filtroTipo, setFiltroTipo] = useState([])
@@ -77,7 +77,7 @@ export default function Maquinas() {
   const handleCancelar = () => {
     setEditingMaquina(null)
     setShowForm(false)
-    setForm({ codigo: '', tipo: 'vacuum', marca: '', modelo: '', anio: new Date().getFullYear(), estado: 'activo', chuto_maquina_id: '', camion_tipo: '' })
+    setForm({ codigo: '', tipo: 'vacuum', marca: '', modelo: '', anio: new Date().getFullYear(), estado: 'activo' })
   }
 
   const handleGuardar = async (e) => {
@@ -102,7 +102,7 @@ export default function Maquinas() {
       const data = await res.json()
 
       if (res.ok) {
-        setForm({ codigo: '', tipo: 'vacuum', marca: '', modelo: '', anio: new Date().getFullYear(), estado: 'activo', chuto_maquina_id: '', camion_tipo: '' })
+        setForm({ codigo: '', tipo: 'vacuum', marca: '', modelo: '', anio: new Date().getFullYear(), estado: 'activo' })
         setEditingMaquina(null)
         setShowForm(false)
         fetchMaquinas()
@@ -220,7 +220,7 @@ export default function Maquinas() {
           </div>
           <div className="grid grid-cols-2 md:grid-cols-5 gap-3">
             <input type="text" placeholder="Código/Placa *" value={form.codigo} onChange={(e) => setForm({ ...form, codigo: e.target.value })} className="p-2 rounded text-sm" style={{ background: '#08090a', color: '#f4f1ea', border: '1px solid #2e3238' }} />
-            <select value={form.tipo} onChange={(e) => setForm({ ...form, tipo: e.target.value, chuto_tipo: '', camion_tipo: '' })} className="p-2 rounded text-sm" style={{ background: '#08090a', color: '#f4f1ea', border: '1px solid #2e3238' }}>
+            <select value={form.tipo} onChange={(e) => setForm({ ...form, tipo: e.target.value })} className="p-2 rounded text-sm" style={{ background: '#08090a', color: '#f4f1ea', border: '1px solid #2e3238' }}>
               <option value="">Tipo *</option>
               <option value="vacuum">Vacuum</option>
               <option value="batea">Batea</option>
@@ -228,32 +228,8 @@ export default function Maquinas() {
               <option value="camion">Camión</option>
               <option value="transporte">Transporte</option>
               <option value="chuto">Chuto</option>
+              <option value="soldador">Soldador</option>
             </select>
-            {form.tipo === 'camion' && (
-              <select value={form.camion_tipo} onChange={(e) => setForm({ ...form, camion_tipo: e.target.value })} className="p-2 rounded text-sm" style={{ background: '#08090a', color: '#f4f1ea', border: '1px solid #d4a03a' }}>
-                <option value="">Camión es... *</option>
-                <option value="diario">Diario</option>
-                <option value="soldador">Soldador</option>
-              </select>
-            )}
-            {form.tipo === 'chuto' && (
-              <select value={form.chuto_maquina_id} onChange={(e) => setForm({ ...form, chuto_maquina_id: e.target.value })} className="p-2 rounded text-sm" style={{ background: '#08090a', color: '#f4f1ea', border: '1px solid #d4a03a' }}>
-                <option value="">Selecciona máquina... *</option>
-                {maquinas.filter(m => {
-                  // Solo mostrar máquinas de tipo batea, vacuum, lowboy
-                  if (!['batea', 'vacuum', 'lowboy'].includes(m.tipo)) return false
-                  // Excluir máquinas que ya están en OTRO chuto
-                  const estaEnOtroChuto = maquinas.some(chuto =>
-                    chuto.tipo === 'chuto' &&
-                    chuto.chuto_maquina_id === m.id &&
-                    chuto.id !== editingMaquina
-                  )
-                  return !estaEnOtroChuto
-                }).map(m => (
-                  <option key={m.id} value={m.id}>{m.codigo} ({capitalize(m.tipo)})</option>
-                ))}
-              </select>
-            )}
             <input type="text" placeholder="Marca *" value={form.marca} onChange={(e) => setForm({ ...form, marca: e.target.value })} className="p-2 rounded text-sm" style={{ background: '#08090a', color: '#f4f1ea', border: '1px solid #2e3238' }} />
             <input type="text" placeholder="Modelo" value={form.modelo} onChange={(e) => setForm({ ...form, modelo: e.target.value })} className="p-2 rounded text-sm" style={{ background: '#08090a', color: '#f4f1ea', border: '1px solid #2e3238' }} />
             <input type="number" placeholder="Año" value={form.anio} onChange={(e) => setForm({ ...form, anio: e.target.value })} className="p-2 rounded text-sm" style={{ background: '#08090a', color: '#f4f1ea', border: '1px solid #2e3238' }} />
