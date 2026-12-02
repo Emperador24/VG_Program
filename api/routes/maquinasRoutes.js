@@ -228,6 +228,16 @@ router.delete('/:id', requireAdmin, async (req, res) => {
       return res.status(400).json({ error: 'No se puede eliminar: máquina tiene asignación vigente' })
     }
 
+    // Verificar si tiene ingresos registrados
+    const ingresos = await pool.query(
+      'SELECT id FROM ingresos WHERE contrato_id IN (SELECT id FROM clientes_contratos WHERE id IN (SELECT contrato_id FROM asignaciones WHERE maquina_id = $1)) LIMIT 1',
+      [id]
+    )
+
+    if (ingresos.rows.length > 0) {
+      return res.status(400).json({ error: 'No se puede eliminar: máquina tiene ingresos registrados' })
+    }
+
     // Eliminar máquina (cascada elimina asignaciones y otros registros)
     await pool.query('DELETE FROM maquinas WHERE id = $1', [id])
 
