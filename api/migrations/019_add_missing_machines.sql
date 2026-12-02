@@ -1,9 +1,4 @@
--- Add missing machine types if they don't exist
+-- Add Soldador as separate machine type
 INSERT INTO maquinas (codigo, tipo, estado)
-VALUES
-  ('cam-001', 'camión', 'parada'),
-  ('sol-001', 'soldador', 'parada'),
-  ('bat-001', 'batea', 'parada'),
-  ('low-001', 'lowboy', 'parada'),
-  ('chu-001', 'chuto', 'parada')
+VALUES ('sol-001', 'Soldador', 'parada')
 ON CONFLICT (codigo) DO NOTHING;
