@@ -240,7 +240,7 @@ export default function Asignaciones() {
             <select value={form.maquina_id} onChange={(e) => setForm({ ...form, maquina_id: e.target.value })} className="p-2 rounded text-sm" style={{ background: '#08090a', color: '#f4f1ea', border: '1px solid #2e3238' }}>
               <option value="">Máquina *</option>
               {maquinasDisponibles.map(m => (
-                <option key={m.id} value={m.id}>{m.codigo} ({m.tipo})</option>
+                <option key={m.id} value={m.id}>{m.codigo.toUpperCase()} ({m.tipo})</option>
               ))}
             </select>
             <select value={form.operario_id} onChange={(e) => setForm({ ...form, operario_id: e.target.value })} className="p-2 rounded text-sm" style={{ background: '#08090a', color: '#f4f1ea', border: '1px solid #2e3238' }}>

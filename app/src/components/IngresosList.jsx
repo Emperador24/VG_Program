@@ -55,7 +55,7 @@ export default function IngresosList({ onEdit, refresh }) {
               <tr key={ing.id} className="border-t hover:bg-gray-50">
                 <td className="px-3 py-2">{new Date(ing.fecha).toLocaleDateString()}</td>
                 <td className="px-3 py-2 font-semibold">{ing.cliente_nombre}</td>
-                <td className="px-3 py-2">{ing.maquina_codigo || '-'}</td>
+                <td className="px-3 py-2">{ing.maquina_codigo ? ing.maquina_codigo.toUpperCase() : "-" || '-'}</td>
                 <td className="px-3 py-2 font-semibold">${ing.monto_usd}</td>
                 <td className="px-3 py-2 text-gray-600 text-xs">{ing.descripcion || '-'}</td>
                 <td className="px-3 py-2"><span className={`px-2 py-1 rounded text-xs ${ing.estado === 'registrado' ? 'bg-blue-100 text-blue-800' : 'bg-gray-100'}`}>{ing.estado}</span></td>

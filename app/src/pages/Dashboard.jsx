@@ -81,7 +81,7 @@ export default function Dashboard() {
             ) : flotaFiltrada.length > 0 ? (
               flotaFiltrada.map(maquina => (
                 <div key={maquina.id} className="flex justify-between text-sm p-2 rounded" style={{ background: '#0e0f1140' }}>
-                  <span className="text-gray-200">{maquina.codigo || 'N/A'}</span>
+                  <span className="text-gray-200">{maquina.codigo.toUpperCase() || 'N/A'}</span>
                   <span style={{ color: estadosColor[maquina.estado] || '#a3aab3' }}>
                     {maquina.estado || 'Sin asignar'}
                   </span>

@@ -53,7 +53,7 @@ export default function MaquinasList({ onEdit, refresh }) {
         <tbody>
           {maquinas.map((m) => (
             <tr key={m.id} className="border-t hover:bg-gray-50">
-              <td className="px-4 py-3 font-semibold">{m.codigo}</td>
+              <td className="px-4 py-3 font-semibold">{m.codigo.toUpperCase()}</td>
               <td className="px-4 py-3">{m.tipo}</td>
               <td className="px-4 py-3 text-gray-600">{m.placa_serial}</td>
               <td className="px-4 py-3">{m.marca} {m.modelo}</td>

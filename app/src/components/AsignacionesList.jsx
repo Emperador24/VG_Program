@@ -50,7 +50,7 @@ export default function AsignacionesList({ onEdit, onFinalizar, refresh }) {
           <tbody>
             {asignaciones.map((a) => (
               <tr key={a.id} className="border-t hover:bg-gray-50">
-                <td className="px-3 py-2 font-semibold">{a.maquina_codigo}</td>
+                <td className="px-3 py-2 font-semibold">{a.maquina_codigo.toUpperCase()}</td>
                 <td className="px-3 py-2">{a.operario_nombre}</td>
                 <td className="px-3 py-2 text-sm">{a.ayudante_nombre || '-'}</td>
                 <td className="px-3 py-2 text-sm">{a.cliente_nombre || '-'}</td>

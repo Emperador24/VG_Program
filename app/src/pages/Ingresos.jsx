@@ -353,7 +353,7 @@ export default function Ingresos() {
                     return (
                       <div key={maq.maquina_id} className="p-3 rounded" style={{ background: '#0e0f11', border: '1px solid #2e3238' }}>
                         <div className="text-xs text-gray-400 mb-2">
-                          {maq.codigo} ({maq.tipo}) - Tarifa: ${parseFloat(maq.tarifa_diaria || 0).toFixed(2)}/día
+                          {maq.codigo.toUpperCase()} ({maq.tipo}) - Tarifa: ${parseFloat(maq.tarifa_diaria || 0).toFixed(2)}/día
                         </div>
                         <div className="flex justify-between items-center gap-2">
                           <input
