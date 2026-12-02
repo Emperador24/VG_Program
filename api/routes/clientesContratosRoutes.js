@@ -178,19 +178,38 @@ router.get('/:contrato_id/maquinas-tarifas', async (req, res) => {
 router.post('/:contrato_id/maquinas-tarifas', requireAdmin, async (req, res) => {
   try {
     const { contrato_id } = req.params
-    const { maquina_id, tarifa_diaria } = req.body
+    const { maquina_id, tipo, tarifa_diaria } = req.body
 
-    if (!maquina_id || tarifa_diaria === undefined) {
-      return res.status(400).json({ error: 'maquina_id y tarifa_diaria requeridos' })
+    if (tarifa_diaria === undefined) {
+      return res.status(400).json({ error: 'tarifa_diaria requerida' })
+    }
+
+    let finalMaquinaId = maquina_id
+
+    // Si viene tipo en lugar de maquina_id, buscar la máquina
+    if (tipo && !maquina_id) {
+      const resM = await pool.query(
+        'SELECT id FROM maquinas WHERE tipo = $1 LIMIT 1',
+        [tipo]
+      )
+      if (resM.rows.length > 0) {
+        finalMaquinaId = resM.rows[0].id
+      } else {
+        return res.status(400).json({ error: `No existe máquina de tipo: ${tipo}` })
+      }
+    }
+
+    if (!finalMaquinaId) {
+      return res.status(400).json({ error: 'maquina_id o tipo requerido' })
     }
 
     const resultado = await contratoMaquinasService.agregarMaquinaAlContrato(
       parseInt(contrato_id),
-      parseInt(maquina_id),
+      parseInt(finalMaquinaId),
       parseFloat(tarifa_diaria)
     )
 
-    console.log(`✅ Máquina ${maquina_id} agregada al contrato ${contrato_id} con tarifa $${tarifa_diaria}`)
+    console.log(`✅ Máquina ${finalMaquinaId} agregada al contrato ${contrato_id} con tarifa $${tarifa_diaria}`)
     res.status(201).json(resultado)
   } catch (error) {
     console.error('❌ Error POST maquinas-tarifas:', error.message)
