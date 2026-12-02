@@ -118,7 +118,7 @@ export default function Clientes() {
     }
     setFormContrato({
       ...formContrato,
-      maquinas: [...formContrato.maquinas, { ...formMaquinaContrato }]
+      maquinas: [...(formContrato.maquinas || []), { ...formMaquinaContrato }]
     })
     setFormMaquinaContrato({ tipo: '', tarifa: '' })
   }
