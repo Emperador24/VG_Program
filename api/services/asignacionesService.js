@@ -60,30 +60,27 @@ export const asignacionesService = {
     }
   },
 
-  async create(maquina_id, operario_id, ayudante_id, ubicacion_id, fecha_inicio, fecha_fin, contrato_id) {
+  async create(maquina_id, operario_id, ayudante_id, ubicacion_id, fecha_inicio, fecha_fin, contrato_id, chuto_maquina_id) {
     try {
       if (!maquina_id || !operario_id || !ubicacion_id || !fecha_inicio) {
         throw new Error('Máquina, operario, ubicación y fecha requeridos');
       }
 
       const result = await pool.query(
-        `INSERT INTO asignaciones (maquina_id, operario_id, ayudante_id, ubicacion_id, fecha_inicio, fecha_fin, contrato_id)
-         VALUES ($1, $2, $3, $4, $5, $6, $7)
+        `INSERT INTO asignaciones (maquina_id, operario_id, ayudante_id, ubicacion_id, fecha_inicio, fecha_fin, contrato_id, chuto_maquina_id)
+         VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
          RETURNING *`,
-        [maquina_id, operario_id, ayudante_id || null, ubicacion_id, fecha_inicio, fecha_fin, contrato_id || null]
+        [maquina_id, operario_id, ayudante_id || null, ubicacion_id, fecha_inicio, fecha_fin, contrato_id || null, chuto_maquina_id || null]
       );
 
-      // Obtener info de la máquina
-      const maquinaInfo = await pool.query(
-        'SELECT tipo, chuto_maquina_id FROM maquinas WHERE id = $1',
-        [maquina_id]
-      );
+      // Actualizar estado de ambas máquinas a "activo"
+      const maquinas = [maquina_id];
+      if (chuto_maquina_id) maquinas.push(chuto_maquina_id);
 
-      // Actualizar estado de máquina a "activo"
-      console.log(`🔄 Actualizando máquina ${maquina_id} a estado: activo`)
-      const updateResult = await pool.query(
-        'UPDATE maquinas SET estado = $1, actualizado_en = NOW() WHERE id = $2 RETURNING *',
-        ['activo', maquina_id]
+      console.log(`🔄 Actualizando máquinas ${maquinas.join(', ')} a estado: activo`)
+      await pool.query(
+        `UPDATE maquinas SET estado = $1, actualizado_en = NOW() WHERE id = ANY($2)`,
+        ['activo', maquinas]
       );
       console.log(`✅ Máquina actualizada:`, updateResult.rows[0]);
 
