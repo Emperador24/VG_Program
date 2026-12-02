@@ -570,7 +570,7 @@ export default function Clientes() {
                     <div className="grid grid-cols-3 gap-2">
                       <select value={formMaquinaContrato.tipo} onChange={(e) => setFormMaquinaContrato({ ...formMaquinaContrato, tipo: e.target.value })} className="col-span-2 p-2 rounded text-sm" style={{ background: '#08090a', color: '#f4f1ea', border: '1px solid #2e3238' }}>
                         <option value="">Tipo</option>
-                        {['Vacuum', 'Chuto', 'Lowboy', 'Batea', 'Solador', 'Camión'].map(t => <option key={t} value={t}>{t}</option>)}
+                        {['Vacuum', 'Chuto', 'Lowboy', 'Batea', 'Soldador', 'Camión'].map(t => <option key={t} value={t}>{t}</option>)}
                       </select>
                       <input type="number" placeholder="Tarifa" value={formMaquinaContrato.tarifa} onChange={(e) => setFormMaquinaContrato({ ...formMaquinaContrato, tarifa: e.target.value })} className="p-2 rounded text-sm" style={{ background: '#08090a', color: '#f4f1ea', border: '1px solid #2e3238' }} step="0.01" />
                     </div>
