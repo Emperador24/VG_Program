@@ -93,7 +93,9 @@ export default function Maquinas() {
         setMaquinas(maquinas.filter(m => m.id !== maquina.id))
         alert('✅ Máquina eliminada')
       } else {
-        alert('❌ Error al eliminar máquina')
+        const errorData = await res.json()
+        console.error('❌ Error:', errorData)
+        alert(`❌ ${errorData.error || 'Error al eliminar máquina'}`)
       }
     } catch (err) {
       alert('❌ Error: ' + err.message)
