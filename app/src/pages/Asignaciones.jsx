@@ -373,6 +373,7 @@ export default function Asignaciones() {
                   <th className="text-left p-2" style={{ color: '#d4a03a' }}>Operario</th>
                   <th className="text-left p-2" style={{ color: '#d4a03a' }}>Ayudante</th>
                   <th className="text-left p-2" style={{ color: '#d4a03a' }}>Ubicación</th>
+                  <th className="text-left p-2" style={{ color: '#d4a03a' }}>Empresa</th>
                   <th className="text-left p-2" style={{ color: '#d4a03a' }}>Desde</th>
                   <th className="text-left p-2" style={{ color: '#d4a03a' }}>Hasta</th>
                   <th className="text-center p-2" style={{ color: '#d4a03a' }}>Acción</th>
@@ -384,18 +385,21 @@ export default function Asignaciones() {
                   const oper = operarios.find(o => o.id === a.operario_id)
                   const ayud = operarios.find(o => o.id === a.ayudante_id)
                   const ubic = ubicaciones.find(u => u.id === a.ubicacion_id)
-                  const maqAsociada = maq?.chuto_maquina_id ? maquinas.find(m => m.id === maq.chuto_maquina_id) : null
+                  const contrato = contratosPorEmpresa.find(c => c.id === a.contrato_id)
+                  const cliente = clientes.find(cl => cl.id === contrato?.cliente_id) || { nombre: '-' }
+                  const maqAsociada = a.chuto_maquina_id ? maquinas.find(m => m.id === a.chuto_maquina_id) : null
                   return (
                     <tr key={a.id} style={{ borderBottom: '1px solid #2e3238' }}>
                       <td className="p-2 font-bold" style={{ color: '#a3aab3' }}>
-                        {maq?.codigo} ({maq?.tipo})
-                        {maqAsociada && <div style={{ color: '#6c757d', fontSize: '0.8rem' }}>+ {maqAsociada?.codigo} ({maqAsociada?.tipo})</div>}
+                        {maq?.codigo.toUpperCase()} ({maq?.tipo})
+                        {maqAsociada && <div style={{ color: '#6c757d', fontSize: '0.8rem' }}>+ {maqAsociada?.codigo.toUpperCase()}</div>}
                       </td>
                       <td className="p-2 text-gray-300">{oper?.nombre}</td>
                       <td className="p-2 text-gray-300">{ayud?.nombre || '-'}</td>
                       <td className="p-2 text-gray-300">{ubic?.nombre}</td>
+                      <td className="p-2 text-gray-300">{cliente?.nombre}</td>
                       <td className="p-2 text-gray-300">{formatearFecha(a.fecha_inicio)}</td>
-                      <td className="p-2 text-gray-300">{formatearFecha(a.fecha_fin)}</td>
+                      <td className="p-2 text-gray-300">{a.fecha_fin ? formatearFecha(a.fecha_fin) : '-'}</td>
                       <td className="p-2 text-center">
                         <button
                           onClick={() => handleEliminarAsignacion(a.id)}
