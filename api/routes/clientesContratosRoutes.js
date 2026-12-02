@@ -178,7 +178,7 @@ router.get('/:contrato_id/maquinas-tarifas', async (req, res) => {
 router.post('/:contrato_id/maquinas-tarifas', requireAdmin, async (req, res) => {
   try {
     const { contrato_id } = req.params
-    const { maquina_id, tipo, tarifa_diaria } = req.body
+    const { maquina_id, tipo, tarifa_diaria, tipo_pago, tarifa_hora_dia, tarifa_hora_noche } = req.body
 
     if (tarifa_diaria === undefined) {
       return res.status(400).json({ error: 'tarifa_diaria requerida' })
