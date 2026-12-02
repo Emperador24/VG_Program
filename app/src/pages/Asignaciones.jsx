@@ -12,7 +12,7 @@ export default function Asignaciones() {
   const [contratosPorEmpresa, setContratosPorEmpresa] = useState([])
   const [loading, setLoading] = useState(true)
   const [showForm, setShowForm] = useState(false)
-  const [form, setForm] = useState({ maquina_id: '', operario_id: '', ayudante_id: '', empresa_id: '', contrato_id: '', ubicacion_id: '', fecha_inicio: '', fecha_fin: '' })
+  const [form, setForm] = useState({ maquina_id: '', chuto_maquina_id: '', operario_id: '', ayudante_id: '', empresa_id: '', contrato_id: '', ubicacion_id: '', fecha_inicio: '', fecha_fin: '' })
   const [guardando, setGuardando] = useState(false)
   const token = localStorage.getItem('token')
 
@@ -122,6 +122,7 @@ export default function Asignaciones() {
         headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
         body: JSON.stringify({
           maquina_id: parseInt(form.maquina_id),
+          chuto_maquina_id: form.chuto_maquina_id ? parseInt(form.chuto_maquina_id) : null,
           operario_id: parseInt(form.operario_id),
           ayudante_id: form.ayudante_id ? parseInt(form.ayudante_id) : null,
           ubicacion_id: parseInt(form.ubicacion_id),
@@ -134,7 +135,7 @@ export default function Asignaciones() {
       const data = await res.json()
 
       if (res.ok) {
-        setForm({ maquina_id: '', operario_id: '', ayudante_id: '', empresa_id: '', contrato_id: '', ubicacion_id: '', fecha_inicio: '', fecha_fin: '' })
+        setForm({ maquina_id: '', chuto_maquina_id: '', operario_id: '', ayudante_id: '', empresa_id: '', contrato_id: '', ubicacion_id: '', fecha_inicio: '', fecha_fin: '' })
         setShowForm(false)
         fetchAsignaciones()
         fetchMaquinas()
@@ -243,6 +244,14 @@ export default function Asignaciones() {
                 <option key={m.id} value={m.id}>{m.codigo.toUpperCase()} ({m.tipo})</option>
               ))}
             </select>
+            {form.maquina_id && ['vacuum', 'lowboy', 'batea'].includes(maquinas.find(m => m.id == form.maquina_id)?.tipo) && (
+              <select value={form.chuto_maquina_id} onChange={(e) => setForm({ ...form, chuto_maquina_id: e.target.value })} className="p-2 rounded text-sm" style={{ background: '#08090a', color: '#f4f1ea', border: '1px solid #2e3238' }} required>
+                <option value="">Chuto *</option>
+                {maquinas.filter(m => m.tipo === 'chuto' && !isMaquinaAsignada(m.id)).map(m => (
+                  <option key={m.id} value={m.id}>{m.codigo.toUpperCase()}</option>
+                ))}
+              </select>
+            )}
             <select value={form.operario_id} onChange={(e) => setForm({ ...form, operario_id: e.target.value })} className="p-2 rounded text-sm" style={{ background: '#08090a', color: '#f4f1ea', border: '1px solid #2e3238' }}>
               <option value="">Operario *</option>
               {operariosDisponibles.map(o => (
