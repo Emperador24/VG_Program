@@ -139,7 +139,7 @@ export default function Clientes() {
       return
     }
 
-    if (formContrato.maquinas.length === 0) {
+    if (!formContrato.maquinas || formContrato.maquinas.length === 0) {
       alert('Agrega al menos una máquina con tarifa')
       return
     }
@@ -577,7 +577,7 @@ export default function Clientes() {
                     <button type="button" onClick={agregarMaquinaAlFormulario} className="w-full px-3 py-2 rounded text-sm font-bold" style={{ background: '#5cb85c', color: 'white' }}>Agregar Máquina</button>
 
                     {/* LISTA DE MÁQUINAS AGREGADAS */}
-                    {formContrato.maquinas.length > 0 && (
+                    {formContrato.maquinas && formContrato.maquinas.length > 0 && (
                       <div className="p-2 rounded space-y-1" style={{ background: '#0e0f11', border: '1px solid #2e3238' }}>
                         {formContrato.maquinas.map((m, idx) => (
                           <div key={idx} className="flex justify-between items-center p-2 rounded" style={{ background: '#1a1d21' }}>
