@@ -18,7 +18,7 @@ export default function Clientes() {
 
   const [formCliente, setFormCliente] = useState({ nombre: '', rif: '', contacto: '' })
   const [formContrato, setFormContrato] = useState({ ubicacion_id: '', fecha_inicio: new Date().toISOString().split('T')[0], fecha_fin: '', maquinas: [] })
-  const [formMaquinaContrato, setFormMaquinaContrato] = useState({ tipo: '', tarifa: '' })
+  const [formMaquinaContrato, setFormMaquinaContrato] = useState({ tipo: '', tipo_pago: 'diario', tarifa: '', tarifa_dia: '', tarifa_noche: '' })
   const [formHoras, setFormHoras] = useState({ fecha: new Date().toISOString().split('T')[0], horas: '', es_noche: false })
   const [tiposAgregados, setTiposAgregados] = useState([])
   const [accionEmpresa, setAccionEmpresa] = useState(null) // 'editar' | 'crear-contrato' | null
