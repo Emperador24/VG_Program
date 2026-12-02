@@ -105,14 +105,14 @@ export default function AsignacionForm({ asignacion, clientes, contratos, operar
         {/* 3. MAQUINARIA DEL CONTRATO */}
         <select name="maquina_id" value={form.maquina_id} onChange={handleChange} className="px-3 py-2 border rounded-lg" required disabled={!form.contrato_id}>
           <option value="">3️⃣ Maquinaria</option>
-          {maquinasDelContrato?.map((m) => <option key={m.maquina_id} value={m.maquina_id}>{m.codigo.toUpperCase()} ({m.tipo})</option>)}
+          {maquinasDelContrato?.map((m) => <option key={m.id} value={m.maquina_id}>{m.codigo.toUpperCase()} ({m.tipo})</option>)}
         </select>
 
         {/* 3B. CHUTO (si se selecciona Vacuum/Lowboy/Batea) */}
-        {['vacuum', 'lowboy', 'batea'].includes(maquinasDelContrato?.find(m => m.maquina_id === parseInt(form.maquina_id))?.tipo) && (
+        {form.maquina_id && ['vacuum', 'lowboy', 'batea'].includes(maquinasDelContrato?.find(m => m.maquina_id == form.maquina_id)?.tipo) && (
           <select name="chuto_maquina_id" value={form.chuto_maquina_id} onChange={handleChange} className="px-3 py-2 border rounded-lg" required>
             <option value="">3️⃣B Chuto (Obligatorio)</option>
-            {maquinasDelContrato?.filter(m => m.tipo === 'chuto').map((m) => <option key={m.maquina_id} value={m.maquina_id}>{m.codigo.toUpperCase()}</option>)}
+            {maquinasDelContrato?.filter(m => m.tipo === 'chuto').map((m) => <option key={m.id} value={m.maquina_id}>{m.codigo.toUpperCase()}</option>)}
           </select>
         )}
 
