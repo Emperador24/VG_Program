@@ -80,6 +80,26 @@ export default function Maquinas() {
     setForm({ codigo: '', tipo: 'vacuum', marca: '', modelo: '', anio: new Date().getFullYear(), estado: 'activo' })
   }
 
+  const handleEliminar = async (maquina) => {
+    if (!confirm(`¿Eliminar máquina ${maquina.codigo}?`)) return
+
+    try {
+      const res = await fetch(`${API_URL}/maquinas/${maquina.id}`, {
+        method: 'DELETE',
+        headers: { Authorization: `Bearer ${token}` }
+      })
+
+      if (res.ok) {
+        setMaquinas(maquinas.filter(m => m.id !== maquina.id))
+        alert('✅ Máquina eliminada')
+      } else {
+        alert('❌ Error al eliminar máquina')
+      }
+    } catch (err) {
+      alert('❌ Error: ' + err.message)
+    }
+  }
+
   const handleGuardar = async (e) => {
     e.preventDefault()
     if (!form.codigo || !form.tipo || !form.marca) {
@@ -298,6 +318,13 @@ export default function Maquinas() {
                           title="Editar máquina"
                         >
                           ✏️
+                        </button>
+                        <button
+                          onClick={() => handleEliminar(m)}
+                          className="text-gray-400 hover:text-red-500"
+                          title="Eliminar máquina"
+                        >
+                          🗑️
                         </button>
                       </div>
                     )}
