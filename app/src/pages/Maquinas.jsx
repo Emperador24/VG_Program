@@ -283,7 +283,7 @@ export default function Maquinas() {
                     {capitalize(m.codigo)}
                   </td>
                   <td className="p-2 text-gray-300">
-                    {m.tipo === 'camion' ? `Camión (${capitalize(m.camion_tipo)})` : m.tipo === 'chuto' ? `Chuto (${m.chuto_maquina_id ? maquinas.find(x => x.id === m.chuto_maquina_id)?.codigo || 'N/A' : 'vacío'})` : capitalize(m.tipo)}
+                    {capitalize(m.tipo)}
                   </td>
                   <td className="p-2 text-gray-300">{capitalize(m.marca)}</td>
                   <td className="p-2 text-gray-300">{m.modelo ? capitalize(m.modelo) : '-'}</td>
