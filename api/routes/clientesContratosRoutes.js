@@ -180,16 +180,20 @@ router.post('/:contrato_id/maquinas-tarifas', requireAdmin, async (req, res) => 
     const { contrato_id } = req.params
     const { maquina_id, tipo, tarifa_diaria, tipo_pago, tarifa_hora_dia, tarifa_hora_noche } = req.body
 
-    if (tarifa_diaria === undefined) {
-      return res.status(400).json({ error: 'tarifa_diaria requerida' })
+    // Validar según tipo_pago
+    if (tipo_pago === 'diario' && tarifa_diaria === undefined) {
+      return res.status(400).json({ error: 'tarifa_diaria requerida para pago diario' })
+    }
+    if (tipo_pago === 'horario' && (tarifa_hora_dia === undefined || tarifa_hora_noche === undefined)) {
+      return res.status(400).json({ error: 'tarifa_hora_dia y tarifa_hora_noche requeridas para pago horario' })
     }
 
     let finalMaquinaId = maquina_id
 
-    // Si viene tipo en lugar de maquina_id, buscar la máquina
+    // Si viene tipo en lugar de maquina_id, buscar la máquina (case-insensitive)
     if (tipo && !maquina_id) {
       const resM = await pool.query(
-        'SELECT id FROM maquinas WHERE tipo = $1 LIMIT 1',
+        'SELECT id FROM maquinas WHERE LOWER(tipo) = LOWER($1) LIMIT 1',
         [tipo]
       )
       if (resM.rows.length > 0) {

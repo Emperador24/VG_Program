@@ -112,8 +112,19 @@ export default function Clientes() {
   }
 
   const agregarMaquinaAlFormulario = () => {
-    if (!formMaquinaContrato.tipo || !formMaquinaContrato.tarifa) {
-      alert('Completa tipo y tarifa')
+    if (!formMaquinaContrato.tipo) {
+      alert('Selecciona tipo de máquina')
+      return
+    }
+
+    console.log('🔍 DEBUG formMaquinaContrato:', formMaquinaContrato)
+
+    if (formMaquinaContrato.tipo_pago === 'diario' && !formMaquinaContrato.tarifa) {
+      alert('Completa tarifa diaria')
+      return
+    }
+    if (formMaquinaContrato.tipo_pago === 'horario' && (!formMaquinaContrato.tarifa_dia || !formMaquinaContrato.tarifa_noche)) {
+      alert('Completa tarifas de día y noche')
       return
     }
     setFormContrato({
