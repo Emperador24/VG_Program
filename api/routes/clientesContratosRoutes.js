@@ -71,10 +71,10 @@ router.get('/:contrato_id/maquinas', async (req, res) => {
       ORDER BY m.codigo
     `, [parseInt(contrato_id)])
 
-    console.log(`📊 Contrato ${contrato_id}: ${result.rows.length} máquinas disponibles`)
+    console.log(`✅ Contrato ${contrato_id}: ${result.rows.length} máquinas disponibles - ${result.rows.map(r => `${r.codigo}(${r.tipo})`).join(', ')}`)
     res.json(result.rows)
   } catch (error) {
-    console.error('❌ GET maquinas error:', error.message)
+    console.error('❌ GET maquinas error:', error.message, error.stack)
     res.json([])
   }
 })
