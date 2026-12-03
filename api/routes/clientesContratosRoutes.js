@@ -63,7 +63,7 @@ router.get('/:contrato_id/maquinas', async (req, res) => {
     }
 
     // Obtener máquinas y tarifas del contrato desde contrato_maquinas
-    // Ahora se une por tipo, permitiendo múltiples máquinas del mismo tipo
+    // Devuelve todas las máquinas coincidentes por tipo para Ingresos
     const result = await pool.query(`
       SELECT
         cm.id as asignacion_id,
