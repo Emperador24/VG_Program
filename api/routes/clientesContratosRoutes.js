@@ -44,10 +44,10 @@ router.get('/:contrato_id/maquinas', async (req, res) => {
       return res.json([])
     }
 
-    // Obtener máquinas disponibles para este contrato
-    // Devuelve máquinas de los tipos registrados en el contrato que NO están ya asignadas activamente
+    // Obtener TODAS las máquinas de los tipos registrados en el contrato
+    // Filtra por los tipos de máquinas en contrato_maquinas y devuelve todas las máquinas matching
     const result = await pool.query(`
-      SELECT
+      SELECT DISTINCT
         m.id as maquina_id,
         m.codigo,
         m.tipo,
@@ -61,13 +61,6 @@ router.get('/:contrato_id/maquinas', async (req, res) => {
       FROM contrato_maquinas cm
       JOIN maquinas m ON LOWER(m.tipo) = LOWER(cm.tipo)
       WHERE cm.contrato_id = $1
-        AND m.estado = 'activo'
-        AND NOT EXISTS (
-          SELECT 1 FROM asignaciones a
-          WHERE a.maquina_id = m.id
-            AND a.contrato_id = $1
-            AND a.fecha_fin IS NULL
-        )
       ORDER BY m.codigo
     `, [parseInt(contrato_id)])
 
