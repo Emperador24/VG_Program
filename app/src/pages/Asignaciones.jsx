@@ -10,6 +10,7 @@ export default function Asignaciones() {
   const [ubicaciones, setUbicaciones] = useState([])
   const [clientes, setClientes] = useState([])
   const [contratosPorEmpresa, setContratosPorEmpresa] = useState([])
+  const [maquinasDelContrato, setMaquinasDelContrato] = useState([])
   const [loading, setLoading] = useState(true)
   const [showForm, setShowForm] = useState(false)
   const [form, setForm] = useState({ maquina_id: '', chuto_maquina_id: '', operario_id: '', ayudante_id: '', empresa_id: '', contrato_id: '', ubicacion_id: '', fecha_inicio: '', fecha_fin: '' })
@@ -88,6 +89,17 @@ export default function Asignaciones() {
       setContratosPorEmpresa(Array.isArray(data) ? data : [])
     } catch (err) {
       console.error(err)
+    }
+  }
+
+  const fetchMaquinasDelContrato = async (contratoId) => {
+    try {
+      const res = await fetch(`${API_URL}/clientes-contratos/${contratoId}/maquinas`, { headers: { Authorization: `Bearer ${token}` } })
+      const data = await res.json()
+      setMaquinasDelContrato(Array.isArray(data) ? data : [])
+    } catch (err) {
+      console.error(err)
+      setMaquinasDelContrato([])
     }
   }
 
@@ -238,62 +250,76 @@ export default function Asignaciones() {
       {showForm && (
         <form onSubmit={handleGuardar} className="p-4 rounded space-y-3" style={{ background: '#181a1e', border: '1px solid #2e3238' }}>
           <div className="grid grid-cols-2 md:grid-cols-6 gap-3">
-            <select value={form.maquina_id} onChange={(e) => setForm({ ...form, maquina_id: e.target.value })} className="p-2 rounded text-sm" style={{ background: '#08090a', color: '#f4f1ea', border: '1px solid #2e3238' }}>
-              <option value="">Máquina *</option>
-              {maquinasDisponibles.map(m => (
-                <option key={m.id} value={m.id}>{m.codigo.toUpperCase()} ({m.tipo})</option>
-              ))}
-            </select>
-            {form.maquina_id && ['vacuum', 'lowboy', 'batea'].includes(maquinas.find(m => m.id == form.maquina_id)?.tipo) && (
-              <select value={form.chuto_maquina_id} onChange={(e) => setForm({ ...form, chuto_maquina_id: e.target.value })} className="p-2 rounded text-sm" style={{ background: '#08090a', color: '#f4f1ea', border: '1px solid #2e3238' }} required>
-                <option value="">Chuto *</option>
-                {maquinas.filter(m => m.tipo === 'chuto' && !isMaquinaAsignada(m.id)).map(m => (
-                  <option key={m.id} value={m.id}>{m.codigo.toUpperCase()}</option>
-                ))}
-              </select>
-            )}
-            <select value={form.operario_id} onChange={(e) => setForm({ ...form, operario_id: e.target.value })} className="p-2 rounded text-sm" style={{ background: '#08090a', color: '#f4f1ea', border: '1px solid #2e3238' }}>
-              <option value="">Operario *</option>
-              {operariosDisponibles.map(o => (
-                <option key={o.id} value={o.id}>{o.nombre}</option>
-              ))}
-            </select>
-            <select value={form.ayudante_id} onChange={(e) => setForm({ ...form, ayudante_id: e.target.value })} className="p-2 rounded text-sm" style={{ background: '#08090a', color: '#f4f1ea', border: '1px solid #2e3238' }}>
-              <option value="">Ayudante</option>
-              {ayudantesDisponibles.map(a => (
-                <option key={a.id} value={a.id}>{a.nombre}</option>
-              ))}
-            </select>
+            {/* 1. EMPRESA */}
             <select value={form.empresa_id} onChange={(e) => {
               const empresaId = e.target.value
-              setForm({ ...form, empresa_id: empresaId, contrato_id: '' })
+              setForm({ ...form, empresa_id: empresaId, contrato_id: '', maquina_id: '', chuto_maquina_id: '' })
               if (empresaId) {
                 fetchContratosPorEmpresa(parseInt(empresaId))
               } else {
                 setContratosPorEmpresa([])
+                setMaquinasDelContrato([])
               }
             }} className="p-2 rounded text-sm" style={{ background: '#08090a', color: '#f4f1ea', border: '1px solid #2e3238' }}>
-              <option value="">Empresa *</option>
+              <option value="">1️⃣ Empresa *</option>
               {clientes.map(c => (
                 <option key={c.id} value={c.id}>{c.nombre}</option>
               ))}
             </select>
+
+            {/* 2. CONTRATO */}
             <select value={form.contrato_id} onChange={(e) => {
               const contratoId = e.target.value
               const contratoSeleccionado = contratosPorEmpresa.find(c => c.id === parseInt(contratoId))
-              if (contratoSeleccionado) {
-                setForm({ ...form, contrato_id: contratoId, ubicacion_id: contratoSeleccionado.ubicacion_id?.toString() || '', fecha_inicio: contratoSeleccionado.fecha_inicio || '', fecha_fin: '' })
+              setForm({ ...form, contrato_id: contratoId, maquina_id: '', chuto_maquina_id: '', ubicacion_id: contratoSeleccionado?.ubicacion_id?.toString() || '', fecha_inicio: contratoSeleccionado?.fecha_inicio || '', fecha_fin: '' })
+              if (contratoId) {
+                fetchMaquinasDelContrato(parseInt(contratoId))
               } else {
-                setForm({ ...form, contrato_id: contratoId })
+                setMaquinasDelContrato([])
               }
-            }} className="p-2 rounded text-sm" style={{ background: '#08090a', color: '#f4f1ea', border: '1px solid #2e3238' }}>
-              <option value="">Contrato *</option>
+            }} disabled={!form.empresa_id} className="p-2 rounded text-sm" style={{ background: '#08090a', color: '#f4f1ea', border: '1px solid #2e3238' }}>
+              <option value="">2️⃣ Contrato *</option>
               {contratosPorEmpresa.map(c => {
                 const fechaInicio = new Date(c.fecha_inicio).toLocaleDateString('es-ES', { day: '2-digit', month: '2-digit', year: 'numeric' });
                 const fechaFin = c.fecha_fin ? new Date(c.fecha_fin).toLocaleDateString('es-ES', { day: '2-digit', month: '2-digit', year: 'numeric' }) : 'Vigente';
                 return <option key={c.id} value={c.id}>{fechaInicio} - {fechaFin}</option>;
               })}
             </select>
+
+            {/* 3. MAQUINARIA DEL CONTRATO */}
+            <select value={form.maquina_id} onChange={(e) => setForm({ ...form, maquina_id: e.target.value, chuto_maquina_id: '' })} disabled={!form.contrato_id} className="p-2 rounded text-sm" style={{ background: '#08090a', color: '#f4f1ea', border: '1px solid #2e3238' }}>
+              <option value="">3️⃣ Maquinaria *</option>
+              {maquinasDelContrato.map(m => (
+                <option key={m.maquina_id} value={m.maquina_id}>{m.codigo?.toUpperCase()} ({m.tipo})</option>
+              ))}
+            </select>
+
+            {/* 3B. CHUTO */}
+            {form.maquina_id && ['vacuum', 'lowboy', 'batea'].includes(maquinasDelContrato.find(m => m.maquina_id == form.maquina_id)?.tipo) && (
+              <select value={form.chuto_maquina_id} onChange={(e) => setForm({ ...form, chuto_maquina_id: e.target.value })} className="p-2 rounded text-sm" style={{ background: '#08090a', color: '#f4f1ea', border: '1px solid #2e3238' }} required>
+                <option value="">3️⃣B Chuto *</option>
+                {maquinasDelContrato.filter(m => m.tipo === 'chuto').map(m => (
+                  <option key={m.maquina_id} value={m.maquina_id}>{m.codigo?.toUpperCase()}</option>
+                ))}
+              </select>
+            )}
+
+            {/* 4. OPERARIO */}
+            <select value={form.operario_id} onChange={(e) => setForm({ ...form, operario_id: e.target.value })} className="p-2 rounded text-sm" style={{ background: '#08090a', color: '#f4f1ea', border: '1px solid #2e3238' }}>
+              <option value="">4️⃣ Operario *</option>
+              {operariosDisponibles.map(o => (
+                <option key={o.id} value={o.id}>{o.nombre}</option>
+              ))}
+            </select>
+
+            {/* 5. AYUDANTE */}
+            <select value={form.ayudante_id} onChange={(e) => setForm({ ...form, ayudante_id: e.target.value })} className="p-2 rounded text-sm" style={{ background: '#08090a', color: '#f4f1ea', border: '1px solid #2e3238' }}>
+              <option value="">5️⃣ Ayudante</option>
+              {ayudantesDisponibles.map(a => (
+                <option key={a.id} value={a.id}>{a.nombre}</option>
+              ))}
+            </select>
+
             <button type="submit" disabled={guardando} className="col-span-2 md:col-span-1 px-4 py-2 rounded font-bold text-white" style={{ background: '#4cb07a' }}>
               {guardando ? 'Guardando...' : 'Guardar'}
             </button>
