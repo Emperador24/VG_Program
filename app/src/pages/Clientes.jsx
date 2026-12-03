@@ -648,17 +648,22 @@ export default function Clientes() {
             )}
 
             {/* AGREGAR MÁQUINAS AL CONTRATO - Se muestra si hay contratos O si se acaba de crear O si hay máquinas agregadas */}
-            {(contratos.length > 0 || mostrarFormMaquinas || tiposAgregados.length > 0) && (
+            {(contratos.length > 0 || tiposAgregados.length > 0) && (
               <>
-                <div className="flex justify-between items-center mb-3">
-                  <h2 className="text-lg font-bold" style={{ color: '#d4a03a' }}>Tipos de Máquinas</h2>
-                  <button onClick={() => setMostrarFormMaquinas(!mostrarFormMaquinas)} className="text-sm px-3 py-1 rounded" style={{ background: '#d4a03a', color: '#0e0f11' }}>
-                    {mostrarFormMaquinas ? '✕ Cerrar' : '+ Agregar Tipo'}
-                  </button>
+                <div className="mb-3">
+                  {!mostrarFormMaquinas && (
+                    <button onClick={() => setMostrarFormMaquinas(true)} className="px-4 py-2 rounded font-bold text-sm text-white" style={{ background: '#d4a03a', color: '#0e0f11' }}>
+                      + Agregar Maquina
+                    </button>
+                  )}
                 </div>
 
                 {mostrarFormMaquinas && (
-                  <form onSubmit={handleAgregarMaquinaSubmit} className="mb-4 p-4 rounded space-y-3" style={{ background: '#0e0f1140' }}>
+                  <>
+                    <button onClick={() => setMostrarFormMaquinas(false)} className="mb-2 px-4 py-2 rounded text-sm text-white" style={{ background: '#666' }}>
+                      ✕ Cerrar
+                    </button>
+                    <form onSubmit={handleAgregarMaquinaSubmit} className="mb-4 p-4 rounded space-y-3" style={{ background: '#0e0f1140' }}>
                     <div className="space-y-2">
                       <label style={{ color: '#a3aab3', fontSize: '0.85rem' }}>Tipo de Máquina *</label>
                       <select value={formMaquinaContrato.tipo_maquina} onChange={(e) => setFormMaquinaContrato({ ...formMaquinaContrato, tipo_maquina: e.target.value, subtipo: '' })} className="w-full p-2 rounded text-sm" style={{ background: '#08090a', color: '#f4f1ea', border: '1px solid #2e3238' }}>
@@ -724,7 +729,8 @@ export default function Clientes() {
                         💾 Guardar Contrato con Tipos ({tiposAgregados.length})
                       </button>
                     )}
-                  </form>
+                    </form>
+                  </>
                 )}
 
                 {/* LISTA DE TIPOS AGREGADOS */}
