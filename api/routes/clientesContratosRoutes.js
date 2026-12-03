@@ -44,29 +44,34 @@ router.get('/:contrato_id/maquinas', async (req, res) => {
       return res.json([])
     }
 
-    // Obtener máquinas asignadas a este contrato específico
+    // Obtener máquinas disponibles para este contrato
+    // Devuelve máquinas de los tipos registrados en el contrato que NO están ya asignadas activamente
     const result = await pool.query(`
-      SELECT DISTINCT
-        a.id as asignacion_id,
-        a.maquina_id,
+      SELECT
+        m.id as maquina_id,
         m.codigo,
         m.tipo,
         m.modelo,
         m.estado,
+        cm.id as contrato_maquina_id,
         cm.tarifa_diaria,
         cm.tipo_pago,
         cm.tarifa_hora_dia,
         cm.tarifa_hora_noche
-      FROM asignaciones a
-      JOIN maquinas m ON a.maquina_id = m.id
-      JOIN contrato_maquinas cm ON LOWER(m.tipo) = LOWER(cm.tipo)
-      WHERE a.contrato_id = $1
-        AND cm.contrato_id = $1
-        AND (a.fecha_fin IS NULL OR a.fecha_fin >= CURRENT_DATE)
+      FROM contrato_maquinas cm
+      JOIN maquinas m ON LOWER(m.tipo) = LOWER(cm.tipo)
+      WHERE cm.contrato_id = $1
+        AND m.estado = 'activo'
+        AND NOT EXISTS (
+          SELECT 1 FROM asignaciones a
+          WHERE a.maquina_id = m.id
+            AND a.contrato_id = $1
+            AND a.fecha_fin IS NULL
+        )
       ORDER BY m.codigo
     `, [parseInt(contrato_id)])
 
-    console.log(`📊 Contrato ${contrato_id}: ${result.rows.length} máquinas asignadas`)
+    console.log(`📊 Contrato ${contrato_id}: ${result.rows.length} máquinas disponibles`)
     res.json(result.rows)
   } catch (error) {
     console.error('❌ GET maquinas error:', error.message)
