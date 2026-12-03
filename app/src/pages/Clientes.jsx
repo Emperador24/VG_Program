@@ -417,10 +417,10 @@ export default function Clientes() {
     }
   }
 
-  const eliminarMaquinaDelContrato = async (maquina_id) => {
+  const eliminarMaquinaDelContrato = async (tipo) => {
     if (!window.confirm('¿Eliminar esta máquina?')) return
     try {
-      await fetch(`${API_URL}/clientes-contratos/${contratoSeleccionado.id}/maquinas-tarifas/${maquina_id}`, {
+      await fetch(`${API_URL}/clientes-contratos/${contratoSeleccionado.id}/maquinas-tarifas/${encodeURIComponent(tipo)}`, {
         method: 'DELETE',
         headers: { Authorization: `Bearer ${token}` }
       })
@@ -819,7 +819,7 @@ export default function Clientes() {
                                           ✏️
                                         </button>
                                         <button
-                                          onClick={() => eliminarMaquinaDelContrato(m.maquina_id)}
+                                          onClick={() => eliminarMaquinaDelContrato(m.tipo)}
                                           className="text-xs px-2 py-1 rounded"
                                           style={{ background: '#d9534f', color: 'white' }}
                                         >

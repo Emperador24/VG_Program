@@ -63,19 +63,23 @@ router.get('/:contrato_id/maquinas', async (req, res) => {
     }
 
     // Obtener máquinas y tarifas del contrato desde contrato_maquinas
+    // Ahora se une por tipo, permitiendo múltiples máquinas del mismo tipo
     const result = await pool.query(`
       SELECT
         cm.id as asignacion_id,
         cm.contrato_id,
-        cm.maquina_id,
+        cm.tipo,
         cm.tarifa_diaria,
-        m.id,
+        cm.tipo_pago,
+        cm.tarifa_hora_dia,
+        cm.tarifa_hora_noche,
+        m.id as maquina_id,
         m.codigo,
-        m.tipo,
+        m.tipo as maquina_tipo,
         m.modelo,
         m.estado
       FROM contrato_maquinas cm
-      JOIN maquinas m ON cm.maquina_id = m.id
+      JOIN maquinas m ON LOWER(m.tipo) = LOWER(cm.tipo)
       WHERE cm.contrato_id = $1
       ORDER BY m.codigo
     `, [parseInt(contrato_id)])
@@ -175,10 +179,25 @@ router.get('/:contrato_id/maquinas-tarifas', async (req, res) => {
 })
 
 // POST: Agregar máquina con tarifa a un contrato
+// Ahora se almacena el tipo de máquina, no un maquina_id específico
+// Esto permite que todas las máquinas del tipo aparezcan en el contrato
 router.post('/:contrato_id/maquinas-tarifas', requireAdmin, async (req, res) => {
   try {
     const { contrato_id } = req.params
-    const { maquina_id, tipo, tarifa_diaria, tipo_pago, tarifa_hora_dia, tarifa_hora_noche } = req.body
+    const { tipo, tarifa_diaria, tipo_pago, tarifa_hora_dia, tarifa_hora_noche } = req.body
+
+    if (!tipo) {
+      return res.status(400).json({ error: 'tipo de máquina requerido' })
+    }
+
+    // Validar que el tipo existe en la tabla de máquinas
+    const resM = await pool.query(
+      'SELECT COUNT(*) as count FROM maquinas WHERE LOWER(tipo) = LOWER($1)',
+      [tipo]
+    )
+    if (resM.rows[0].count === 0) {
+      return res.status(400).json({ error: `No existen máquinas de tipo: ${tipo}` })
+    }
 
     // Validar según tipo_pago
     if (tipo_pago === 'diario' && tarifa_diaria === undefined) {
@@ -188,35 +207,16 @@ router.post('/:contrato_id/maquinas-tarifas', requireAdmin, async (req, res) => 
       return res.status(400).json({ error: 'tarifa_hora_dia y tarifa_hora_noche requeridas para pago horario' })
     }
 
-    let finalMaquinaId = maquina_id
-
-    // Si viene tipo en lugar de maquina_id, buscar la máquina (case-insensitive)
-    if (tipo && !maquina_id) {
-      const resM = await pool.query(
-        'SELECT id FROM maquinas WHERE LOWER(tipo) = LOWER($1) LIMIT 1',
-        [tipo]
-      )
-      if (resM.rows.length > 0) {
-        finalMaquinaId = resM.rows[0].id
-      } else {
-        return res.status(400).json({ error: `No existe máquina de tipo: ${tipo}` })
-      }
-    }
-
-    if (!finalMaquinaId) {
-      return res.status(400).json({ error: 'maquina_id o tipo requerido' })
-    }
-
     const resultado = await contratoMaquinasService.agregarMaquinaAlContrato(
       parseInt(contrato_id),
-      parseInt(finalMaquinaId),
-      parseFloat(tarifa_diaria),
+      tipo,
+      tarifa_diaria ? parseFloat(tarifa_diaria) : 0,
       tipo_pago || 'diario',
       tarifa_hora_dia ? parseFloat(tarifa_hora_dia) : null,
       tarifa_hora_noche ? parseFloat(tarifa_hora_noche) : null
     )
 
-    console.log(`✅ Máquina ${finalMaquinaId} agregada al contrato ${contrato_id} con tarifa $${tarifa_diaria}`)
+    console.log(`✅ Tipo de máquina "${tipo}" agregado al contrato ${contrato_id} con tarifa $${tarifa_diaria}`)
     res.status(201).json(resultado)
   } catch (error) {
     console.error('❌ Error POST maquinas-tarifas:', error.message)
@@ -224,15 +224,15 @@ router.post('/:contrato_id/maquinas-tarifas', requireAdmin, async (req, res) => 
   }
 })
 
-// DELETE: Eliminar máquina de un contrato
-router.delete('/:contrato_id/maquinas-tarifas/:maquina_id', requireAdmin, async (req, res) => {
+// DELETE: Eliminar máquina (tipo) de un contrato
+router.delete('/:contrato_id/maquinas-tarifas/:tipo', requireAdmin, async (req, res) => {
   try {
-    const { contrato_id, maquina_id } = req.params
+    const { contrato_id, tipo } = req.params
     const resultado = await contratoMaquinasService.eliminarMaquinaDelContrato(
       parseInt(contrato_id),
-      parseInt(maquina_id)
+      decodeURIComponent(tipo)
     )
-    console.log(`✅ Máquina ${maquina_id} eliminada del contrato ${contrato_id}`)
+    console.log(`✅ Tipo de máquina "${tipo}" eliminado del contrato ${contrato_id}`)
     res.json(resultado)
   } catch (error) {
     console.error('❌ Error DELETE maquinas-tarifas:', error.message)
