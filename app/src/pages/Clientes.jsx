@@ -180,9 +180,17 @@ export default function Clientes() {
         const contratoCreado = await resContrato.json()
         console.log('✅ Contrato creado:', contratoCreado)
 
-        // Guardar máquinas del contrato
-        console.log('📦 Guardando máquinas:', formContrato.maquinas)
-        for (const maq of formContrato.maquinas) {
+        // Guardar máquinas del contrato (deduplicar por tipo)
+        const tiposUnicos = new Map()
+        formContrato.maquinas.forEach(maq => {
+          if (!tiposUnicos.has(maq.tipo)) {
+            tiposUnicos.set(maq.tipo, maq)
+          }
+        })
+        const maquinasUnicas = Array.from(tiposUnicos.values())
+        console.log('📦 Guardando máquinas:', maquinasUnicas)
+
+        for (const maq of maquinasUnicas) {
           console.log(`📤 Enviando máquina: ${maq.tipo} - Tipo: ${maq.tipo_pago}`)
           const payload = {
             tipo: maq.tipo,
