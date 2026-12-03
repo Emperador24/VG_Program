@@ -120,7 +120,14 @@ export default function Asignaciones() {
   const handleGuardar = async (e) => {
     e.preventDefault()
     if (!form.maquina_id || !form.operario_id || !form.empresa_id || !form.contrato_id) {
-      alert('Completa todos los campos: máquina, operario, empresa, contrato')
+      alert('Completa todos los campos: empresa, contrato, máquina, operario')
+      return
+    }
+
+    // Validar que chuto sea seleccionado si es vacuum/lowboy/batea
+    const maqSeleccionada = maquinasDelContrato.find(m => m.maquina_id == form.maquina_id)
+    if (maqSeleccionada && ['vacuum', 'lowboy', 'batea'].includes(maqSeleccionada.tipo) && !form.chuto_maquina_id) {
+      alert(`Chuto es obligatorio para ${maqSeleccionada.tipo}`)
       return
     }
 
