@@ -62,29 +62,30 @@ router.get('/:contrato_id/maquinas', async (req, res) => {
       return res.json([])
     }
 
-    // Obtener máquinas y tarifas del contrato desde contrato_maquinas
-    // Devuelve todas las máquinas coincidentes por tipo para Ingresos
+    // Obtener máquinas asignadas en este contrato (de asignaciones, no todas del tipo)
+    // Solo devuelve máquinas específicas que fueron asignadas a esta ubicación
     const result = await pool.query(`
-      SELECT
-        cm.id as asignacion_id,
-        cm.contrato_id,
-        cm.tipo,
+      SELECT DISTINCT
+        a.id as asignacion_id,
+        a.maquina_id,
+        m.codigo,
+        m.tipo,
+        m.modelo,
+        m.estado,
         cm.tarifa_diaria,
         cm.tipo_pago,
         cm.tarifa_hora_dia,
-        cm.tarifa_hora_noche,
-        m.id as maquina_id,
-        m.codigo,
-        m.tipo as maquina_tipo,
-        m.modelo,
-        m.estado
-      FROM contrato_maquinas cm
-      JOIN maquinas m ON LOWER(m.tipo) = LOWER(cm.tipo)
+        cm.tarifa_hora_noche
+      FROM asignaciones a
+      JOIN maquinas m ON a.maquina_id = m.id
+      JOIN contrato_maquinas cm ON LOWER(m.tipo) = LOWER(cm.tipo)
       WHERE cm.contrato_id = $1
+        AND a.ubicacion_id = $2
+        AND (a.fecha_fin IS NULL OR a.fecha_fin >= CURRENT_DATE)
       ORDER BY m.codigo
-    `, [parseInt(contrato_id)])
+    `, [parseInt(contrato_id), parseInt(ubicacion_id)])
 
-    console.log(`📊 Contrato ${contrato_id}: ${result.rows.length} máquinas con tarifas`)
+    console.log(`📊 Contrato ${contrato_id}: ${result.rows.length} máquinas asignadas con tarifas`)
     res.json(result.rows)
   } catch (error) {
     console.error('❌ GET maquinas error:', error.message)
