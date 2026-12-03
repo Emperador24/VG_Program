@@ -44,26 +44,7 @@ router.get('/:contrato_id/maquinas', async (req, res) => {
       return res.json([])
     }
 
-    // Obtener ubicacion_id del contrato
-    const contratoRes = await pool.query(
-      'SELECT ubicacion_id FROM clientes_contratos WHERE id = $1',
-      [parseInt(contrato_id)]
-    )
-
-    if (contratoRes.rows.length === 0) {
-      console.log(`⚠️ Contrato ${contrato_id}: no encontrado`)
-      return res.json([])
-    }
-
-    const ubicacion_id = contratoRes.rows[0].ubicacion_id
-
-    if (!ubicacion_id) {
-      console.log(`⚠️ Contrato ${contrato_id}: sin ubicación`)
-      return res.json([])
-    }
-
-    // Obtener máquinas asignadas en este contrato (de asignaciones, no todas del tipo)
-    // Solo devuelve máquinas específicas que fueron asignadas a esta ubicación
+    // Obtener máquinas asignadas a este contrato específico
     const result = await pool.query(`
       SELECT DISTINCT
         a.id as asignacion_id,
@@ -79,13 +60,13 @@ router.get('/:contrato_id/maquinas', async (req, res) => {
       FROM asignaciones a
       JOIN maquinas m ON a.maquina_id = m.id
       JOIN contrato_maquinas cm ON LOWER(m.tipo) = LOWER(cm.tipo)
-      WHERE cm.contrato_id = $1
-        AND a.ubicacion_id = $2
+      WHERE a.contrato_id = $1
+        AND cm.contrato_id = $1
         AND (a.fecha_fin IS NULL OR a.fecha_fin >= CURRENT_DATE)
       ORDER BY m.codigo
-    `, [parseInt(contrato_id), parseInt(ubicacion_id)])
+    `, [parseInt(contrato_id)])
 
-    console.log(`📊 Contrato ${contrato_id}: ${result.rows.length} máquinas asignadas con tarifas`)
+    console.log(`📊 Contrato ${contrato_id}: ${result.rows.length} máquinas asignadas`)
     res.json(result.rows)
   } catch (error) {
     console.error('❌ GET maquinas error:', error.message)
