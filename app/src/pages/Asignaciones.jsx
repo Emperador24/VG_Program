@@ -94,13 +94,11 @@ export default function Asignaciones() {
 
   const fetchMaquinasDelContrato = async (contratoId) => {
     try {
-      console.log(`📥 Fetching máquinas para contrato ${contratoId}`)
       const res = await fetch(`${API_URL}/clientes-contratos/${contratoId}/maquinas`, { headers: { Authorization: `Bearer ${token}` } })
       const data = await res.json()
-      console.log(`✅ Máquinas recibidas (${data.length}):`, data)
       setMaquinasDelContrato(Array.isArray(data) ? data : [])
     } catch (err) {
-      console.error(`❌ Error fetching máquinas:`, err)
+      console.error('Error fetching máquinas:', err)
       setMaquinasDelContrato([])
     }
   }

@@ -24,6 +24,7 @@ export default function Clientes() {
   const [tiposAgregados, setTiposAgregados] = useState([])
   const [accionEmpresa, setAccionEmpresa] = useState(null) // 'editar' | 'crear-contrato' | null
   const [mostrarFormMaquinas, setMostrarFormMaquinas] = useState(false)
+  const [mostrarFormMaquinasPorContrato, setMostrarFormMaquinasPorContrato] = useState({})
   const [contratoActualId, setContratoActualId] = useState(null)
   const [contratoSeleccionado, setContratoSeleccionado] = useState(null)
   const [maquinasContrato, setMaquinasContrato] = useState([])
@@ -123,8 +124,6 @@ export default function Clientes() {
       alert('Selecciona tipo de máquina')
       return
     }
-
-    console.log('🔍 DEBUG formMaquinaContrato:', formMaquinaContrato)
 
     if (formMaquinaContrato.tipo_pago === 'diario' && !formMaquinaContrato.tarifa) {
       alert('Completa tarifa diaria')

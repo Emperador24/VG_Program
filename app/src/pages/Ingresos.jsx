@@ -84,6 +84,7 @@ export default function Ingresos() {
 
   const handleClienteChange = (cliente_id) => {
     setForm({ ...form, cliente_id, contrato_id: '', maquinas_trabajo: {} })
+    setMaquinasDelContrato([])
     setContratoSeleccionado(null)
     if (cliente_id) {
       fetchContratosPorCliente(cliente_id)
@@ -94,6 +95,7 @@ export default function Ingresos() {
     const contrato = contratosPorCliente.find(c => c.id === parseInt(contrato_id))
     setContratoSeleccionado(contrato)
     setForm({ ...form, contrato_id, maquinas_trabajo: {} })
+    setMaquinasDelContrato([])
 
     // Obtener SOLO máquinas asignadas a este contrato
     if (contrato_id) {
@@ -183,28 +185,12 @@ export default function Ingresos() {
 
       const totalDias = Object.values(form.maquinas_trabajo).reduce((sum, dias) => sum + (parseFloat(dias) || 0), 0)
 
-      console.log('🔍 DEBUG GUARDAR:', {
-        cliente_id: form.cliente_id,
-        contrato_id: form.contrato_id,
-        tasa_bcv: form.tasa_bcv,
-        maquinas_trabajo: form.maquinas_trabajo,
-        totalDias,
-        contratoSeleccionado: contratoSeleccionado,
-        tarifa: contratoSeleccionado?.monto_hora_dia,
-        calcularTotalUSD: calcularTotalUSD()
-      })
-
       if (totalDias === 0) {
         alert('Debes registrar al menos 1 día de trabajo')
         return
       }
 
       setGuardando(true)
-
-      console.log('📅 FECHAS EN FRONTEND:', {
-        input_inicio: form.fecha_inicio,
-        input_fin: form.fecha_fin
-      })
 
       const payload = {
         cliente_id: parseInt(form.cliente_id),
@@ -217,8 +203,6 @@ export default function Ingresos() {
         maquinas_trabajo: form.maquinas_trabajo,
         estado: 'cobrado'
       }
-
-      console.log('📤 PAYLOAD SERIALIZADO:', JSON.stringify(payload))
 
       const res = await fetch(`${API_URL}/ingresos`, {
         method: 'POST',
