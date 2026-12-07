@@ -1,27 +1,22 @@
 import pool from '../config/database.js'
 
 export const contratoMaquinasService = {
-  // Obtener máquinas y tarifas de un contrato (ahora por tipo, no por maquina_id específica)
+  // Obtener tipos de máquinas y tarifas de un contrato (sin duplicar por máquina física)
   async obtenerMaquinasPorContrato(contrato_id) {
     try {
       const result = await pool.query(`
         SELECT
-          cm.id as asignacion_id,
+          cm.id,
           cm.contrato_id,
           cm.tipo,
           cm.tarifa_diaria,
           cm.tipo_pago,
           cm.tarifa_hora_dia,
           cm.tarifa_hora_noche,
-          m.id as maquina_id,
-          m.codigo,
-          m.tipo as maquina_tipo,
-          m.modelo,
-          m.estado
+          cm.created_at
         FROM contrato_maquinas cm
-        JOIN maquinas m ON LOWER(m.tipo) = LOWER(cm.tipo)
         WHERE cm.contrato_id = $1
-        ORDER BY m.codigo
+        ORDER BY cm.tipo
       `, [contrato_id])
       return result.rows
     } catch (error) {

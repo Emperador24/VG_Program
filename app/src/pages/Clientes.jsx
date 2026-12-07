@@ -633,7 +633,7 @@ export default function Clientes() {
                       <div className="p-2 rounded space-y-1" style={{ background: '#0e0f11', border: '1px solid #2e3238' }}>
                         {formContrato.maquinas.map((m, idx) => (
                           <div key={idx} className="flex justify-between items-center p-2 rounded" style={{ background: '#1a1d21' }}>
-                            <span style={{ color: '#f4f1ea', fontSize: '0.9rem' }}>{m.tipo} - ${m.tarifa}/día</span>
+                            <span style={{ color: '#f4f1ea', fontSize: '0.9rem' }}>{m.tipo} - ${m.tarifa_diaria}/día</span>
                             <button type="button" onClick={() => eliminarMaquinaDelFormulario(idx)} className="text-xs px-2 py-1 rounded" style={{ background: '#d9534f', color: 'white' }}>🗑️</button>
                           </div>
                         ))}
