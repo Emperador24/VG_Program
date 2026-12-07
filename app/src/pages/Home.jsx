@@ -11,6 +11,14 @@ export default function Home() {
   const [error, setError] = useState('')
   const [currentIndex, setCurrentIndex] = useState(0)
 
+  // Verificar si hay token y redirigir a dashboard
+  useEffect(() => {
+    const token = localStorage.getItem('token')
+    if (token) {
+      navigate('/dashboard', { replace: true })
+    }
+  }, [navigate])
+
   const carousel = [
     { type: 'image', src: '/images/1.jpeg', duration: 3 },
     { type: 'image', src: '/images/2.jpeg', duration: 3 },

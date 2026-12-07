@@ -22,7 +22,7 @@ export default function Layout() {
   const handleLogout = () => {
     localStorage.removeItem('token')
     localStorage.removeItem('usuario')
-    navigate('/login')
+    navigate('/', { replace: true })
   }
 
   const menuItems = [
