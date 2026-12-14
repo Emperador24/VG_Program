@@ -124,6 +124,24 @@ const pool = new Pool({
 
 ---
 
+### **7. Update Chuto Machine Status with Assignment (Commit: 715de01)**
+
+**Problema:** Cuando se asignaba un chuto, su estado en la pestaña Máquinas no se actualizaba  
+**Solución:** Cambiar estado automáticamente cuando se crea/finaliza asignación
+
+**Archivo modificado:**
+- `api/routes/asignacionesRoutes.js` - Agregar UPDATE de máquinas
+
+**Cambios:**
+1. POST `/` (crear): Si hay chuto_maquina_id → `UPDATE maquinas SET estado = 'activo'`
+2. POST `/:id/finalizar`: Si asignación tenía chuto → `UPDATE maquinas SET estado = 'parada'`
+
+**Resultado:**
+- Máquinas chuto muestran "activo" cuando están asignadas
+- Máquinas chuto vuelven a "parada" cuando finaliza asignación
+
+---
+
 ## 📊 **ARQUITECTURA FINAL**
 
 ```
