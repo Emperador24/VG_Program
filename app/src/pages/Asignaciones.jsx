@@ -305,8 +305,8 @@ export default function Asignaciones() {
             {form.maquina_id && ['vacuum', 'lowboy', 'batea'].includes(maquinasDelContrato.find(m => m.maquina_id == form.maquina_id)?.tipo) && (
               <select value={form.chuto_maquina_id} onChange={(e) => setForm({ ...form, chuto_maquina_id: e.target.value })} className="p-2 rounded text-sm" style={{ background: '#08090a', color: '#f4f1ea', border: '1px solid #2e3238' }} required>
                 <option value="">3️⃣B Chuto *</option>
-                {maquinasDelContrato.filter(m => m.tipo === 'chuto').map(m => (
-                  <option key={m.maquina_id} value={m.maquina_id}>{m.codigo?.toUpperCase()}</option>
+                {maquinas.filter(m => m.tipo === 'chuto').map(m => (
+                  <option key={m.id} value={m.id}>{m.codigo?.toUpperCase()}</option>
                 ))}
               </select>
             )}
