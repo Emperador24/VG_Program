@@ -106,6 +106,24 @@ const pool = new Pool({
 
 ---
 
+### **6. Show Contract End Date in Assignments Table (Commit: 838e0de)**
+
+**Problema:** Tabla de asignaciones mostraba "-" en fecha fin cuando asignación estaba activa  
+**Solución:** Mostrar fecha fin del contrato asociado cuando la asignación no tiene fecha fin
+
+**Archivo modificado:**
+- `app/src/pages/Asignaciones.jsx` - Cambiar lógica de fecha fin
+
+```javascript
+// Antes: a.fecha_fin ? formatearFecha(a.fecha_fin) : '-'
+// Después: a.fecha_fin ? formatearFecha(a.fecha_fin) : (contrato?.fecha_fin ? formatearFecha(contrato.fecha_fin) : '-')
+```
+
+**Cambio:**
+- Línea 375: si no hay fecha_fin de asignación, mostrar fecha_fin del contrato
+
+---
+
 ## 📊 **ARQUITECTURA FINAL**
 
 ```
