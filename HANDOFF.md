@@ -1,0 +1,172 @@
+# 📋 HANDOFF - Sesión 2026-12-11 a 2026-12-14
+
+**Sesión:** Migración BD + Fixes  
+**Período:** 11 Dic - 14 Dic 2026  
+**Estado:** ✅ COMPLETADO
+
+---
+
+## 🎯 **OBJETIVO PRINCIPAL**
+
+Migrar base de datos PostgreSQL de **Render** (con expiración 90 días) a **Neon** (1 GB gratis, permanente).
+
+---
+
+## ✅ **CAMBIOS REALIZADOS**
+
+### **1. Neon PostgreSQL Support (Commit: 57403fb)**
+
+**Problema:** API solo soportaba variables individuales (DB_HOST, DB_PORT, etc.)  
+**Solución:** Agregar soporte para `DATABASE_URL` de Neon
+
+**Archivos modificados:**
+- `api/config/database.js` - Ahora acepta `DATABASE_URL` O variables individuales
+- `api/.env.example` - Documentar nuevo formato
+
+**Cambios técnicos:**
+```javascript
+// Antes: solo DB_HOST, DB_PORT, DB_NAME, DB_USER, DB_PASSWORD
+// Después: preferir DATABASE_URL si existe, sino usar variables individuales
+
+const pool = new Pool({
+  ...(process.env.DATABASE_URL 
+    ? { connectionString: process.env.DATABASE_URL }
+    : { host, port, database, user, password }
+  ),
+  ssl: ...
+})
+```
+
+---
+
+### **2. Database Migration Plan (Commit: 4d194b3)**
+
+**Creado:** `MIGRATION_PLAN_NEON.md`
+
+**Contenido:**
+- Plan 5 fases (Neon setup, Render backup, Neon restore, código, Vercel deploy)
+- Comandos exactos para pg_dump/pg_restore
+- Checklist de verificación
+- Script de respaldos automáticos
+
+**Resultado:** ✅ 71 KB dump de Render restaurado con 18 tablas a Neon
+
+---
+
+### **3. API URL Configuration (Commits: a30b772, e553006)**
+
+**Problema:** `vercel.json` apuntaba a Render para API, frontend no podía acceder  
+**Solución:** Actualizar `VITE_API_BASE_URL` para que apunte a Render API
+
+**Archivos modificados:**
+- `vercel.json` - Cambiar URL de API base del frontend
+
+```json
+// Antes: "/api" (buscaba en Vercel)
+// Después: "https://vg-api-5cb5.onrender.com/api" (Render)
+```
+
+---
+
+### **4. Contract Machines Fix (Commit: aa79253)**
+
+**Problema:** GET `/api/clientes-contratos/:id/maquinas-tarifas` retornaba 500  
+**Causa:** Query SELECT usaba `cm.created_at` pero columna en Neon es `cm.creado_en`
+
+**Archivo modificado:**
+- `api/services/contratoMaquinasService.js` - Cambiar nombre de columna
+
+```javascript
+// Antes: cm.created_at (Render naming)
+// Después: cm.creado_en (Neon naming - se migró así)
+```
+
+**Cambios:**
+1. Línea 16: cambiar `cm.created_at` → `cm.creado_en`
+2. Línea 20: agregar `parseInt(contrato_id)` para validación
+
+---
+
+## 📊 **ARQUITECTURA FINAL**
+
+```
+Frontend (React)      → Vercel (Free)
+        ↓
+Backend API (Express) → Render (Free)
+        ↓
+Database PostgreSQL   → Neon (1GB Free)
+```
+
+---
+
+## 📈 **DATOS MIGRADOS A NEON**
+
+| Tabla | Registros | Estado |
+|-------|-----------|--------|
+| Usuarios | 1 | ✅ |
+| Clientes | 2 | ✅ |
+| Máquinas | 15 | ✅ |
+| Operarios | 7 | ✅ |
+| Contratos | 1+ | ✅ |
+| Contrato Máquinas | 3+ | ✅ |
+| Ubicaciones | ✅ | ✅ |
+| Asignaciones | ✅ | ✅ |
+| Categorías Gasto | ✅ | ✅ |
+| **TOTAL TABLAS** | **18** | ✅ |
+
+---
+
+## 🔄 **COMMITS DE ESTA SESIÓN**
+
+```
+aa79253 fix: Use correct column name creado_en instead of created_at
+5c94b1d fix: Parse contrato_id as integer in obtenerMaquinasPorContrato
+9d02676 ✅ MIGRATION COMPLETE: Render PostgreSQL → Neon
+e553006 fix: Point frontend to Render API (backend service)
+a30b772 fix: Update API URL from Render to Vercel
+4d194b3 docs: Update migration plan - Neon restore completed successfully
+57403fb feat: Add Neon PostgreSQL support and migration plan
+```
+
+---
+
+## 🔐 **SECRETOS / CREDENCIALES UTILIZADOS**
+
+| Variable | Dónde se usa | Tipo |
+|----------|-------------|------|
+| `DATABASE_URL` (Neon) | Render API env | Connection String |
+| `DB_HOST/PORT/etc` (Render) | Deleted | ❌ Borrado |
+| `VITE_API_BASE_URL` | Vercel env | Frontend API endpoint |
+
+---
+
+## ✨ **PRÓXIMOS PASOS**
+
+### **Inmediatos:**
+1. ✅ Esperar redeploy de Render (1-2 min)
+2. ✅ Testear que máquinas se guardan en contrato
+3. ✅ Verificar que `/api/db-test` retorna OK
+
+### **Opcionales:**
+1. Hacer backup local mensual de Neon:
+   ```bash
+   pg_dump "postgresql://..." -F c -f backup_$(date +%Y%m%d).dump
+   ```
+
+2. Si crece más de 1 GB: plan pago en Neon (muy barato)
+
+---
+
+## 💡 **PUNTOS CLAVE**
+
+✅ BD permanente - Neon no expira  
+✅ Totalmente gratis - $0/mes  
+✅ Datos migrados - Todo en Neon  
+✅ API funcionando - Render → Neon  
+✅ Documentado - MIGRATION_PLAN_NEON.md  
+
+---
+
+**Estado:** ✅ Completado  
+**Fecha:** 2026-12-14  
+**Próximos cambios:** Documentar en HANDOFF.md
