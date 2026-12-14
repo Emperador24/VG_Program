@@ -124,21 +124,28 @@ const pool = new Pool({
 
 ---
 
-### **7. Update Chuto Machine Status with Assignment (Commit: 715de01)**
+### **7. Update Machine Status with Assignment (Commits: 715de01, fdf4cac)**
 
-**Problema:** Cuando se asignaba un chuto, su estado en la pestaña Máquinas no se actualizaba  
-**Solución:** Cambiar estado automáticamente cuando se crea/finaliza asignación
+**Problema:** Cuando se asignaba una máquina (vacuum, lowboy, batea), su estado en la pestaña Máquinas no se actualizaba  
+**Solución:** Cambiar estado automáticamente de AMBAS máquinas (principal + chuto si existe)
 
 **Archivo modificado:**
 - `api/routes/asignacionesRoutes.js` - Agregar UPDATE de máquinas
 
-**Cambios:**
-1. POST `/` (crear): Si hay chuto_maquina_id → `UPDATE maquinas SET estado = 'activo'`
-2. POST `/:id/finalizar`: Si asignación tenía chuto → `UPDATE maquinas SET estado = 'parada'`
+**Cambios (Commit fdf4cac - fix completo):**
+1. POST `/` (crear asignación):
+   - `UPDATE maquinas SET estado = 'activo' WHERE id = maquina_id`
+   - Si hay chuto: `UPDATE maquinas SET estado = 'activo' WHERE id = chuto_maquina_id`
+
+2. POST `/:id/finalizar` (finalizar asignación):
+   - `UPDATE maquinas SET estado = 'parada' WHERE id = maquina_id`
+   - Si asignación tenía chuto: `UPDATE maquinas SET estado = 'parada' WHERE id = chuto_maquina_id`
 
 **Resultado:**
-- Máquinas chuto muestran "activo" cuando están asignadas
-- Máquinas chuto vuelven a "parada" cuando finaliza asignación
+- Vacuum, lowboy, batea muestran "activo" cuando están asignados
+- Chutos muestran "activo" cuando están asignados
+- Ambos vuelven a "parada" cuando finaliza asignación
+- Estado sincronizado entre pestaña Asignaciones y pestaña Máquinas
 
 ---
 
