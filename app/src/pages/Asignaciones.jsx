@@ -372,7 +372,7 @@ export default function Asignaciones() {
                       <td className="p-2 text-gray-300">{ubic?.nombre}</td>
                       <td className="p-2 text-gray-300">{cliente?.nombre}</td>
                       <td className="p-2 text-gray-300">{formatearFecha(a.fecha_inicio)}</td>
-                      <td className="p-2 text-gray-300">{a.fecha_fin ? formatearFecha(a.fecha_fin) : '-'}</td>
+                      <td className="p-2 text-gray-300">{a.fecha_fin ? formatearFecha(a.fecha_fin) : (contrato?.fecha_fin ? formatearFecha(contrato.fecha_fin) : '-')}</td>
                       <td className="p-2 text-center">
                         <button
                           onClick={() => handleFinalizarAsignacion(a.id)}
