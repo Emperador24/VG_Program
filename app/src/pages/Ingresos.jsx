@@ -8,6 +8,7 @@ export default function Ingresos() {
   const [contratosPorCliente, setContratosPorCliente] = useState([])
   const [maquinas, setMaquinas] = useState([])
   const [maquinasDelContrato, setMaquinasDelContrato] = useState([])
+  const [asignaciones, setAsignaciones] = useState([])
   const [ingresos, setIngresos] = useState([])
   const [loading, setLoading] = useState(true)
   const [showForm, setShowForm] = useState(false)
@@ -28,6 +29,7 @@ export default function Ingresos() {
   useEffect(() => {
     fetchClientes()
     fetchMaquinas()
+    fetchAsignaciones()
     fetchIngresos()
   }, [])
 
@@ -37,6 +39,16 @@ export default function Ingresos() {
       setMaquinas(await res.json())
     } catch (err) {
       console.error('Error fetching maquinas:', err)
+    }
+  }
+
+  const fetchAsignaciones = async () => {
+    try {
+      const res = await fetch(`${API_URL}/asignaciones`, { headers: { Authorization: `Bearer ${token}` } })
+      const data = await res.json()
+      setAsignaciones(Array.isArray(data) ? data : [])
+    } catch (err) {
+      console.error('Error fetching asignaciones:', err)
     }
   }
 
@@ -332,7 +344,7 @@ export default function Ingresos() {
                 {maquinas.length === 0 ? (
                   <div className="text-xs text-gray-400">Cargando máquinas...</div>
                 ) : (
-                  maquinasDelContrato.map(maq => {
+                  maquinasDelContrato.filter(maq => asignaciones.some(a => a.maquina_id === maq.maquina_id && !a.fecha_fin)).map(maq => {
                     const dias = parseFloat(form.maquinas_trabajo[maq.maquina_id]) || 0
                     const subtotal = dias * (maq.tarifa_diaria || 0)
                     return (
