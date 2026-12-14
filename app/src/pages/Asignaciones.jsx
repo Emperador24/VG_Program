@@ -156,8 +156,7 @@ export default function Asignaciones() {
       if (res.ok) {
         setForm({ maquina_id: '', chuto_maquina_id: '', operario_id: '', ayudante_id: '', empresa_id: '', contrato_id: '', ubicacion_id: '', fecha_inicio: '', fecha_fin: '' })
         setShowForm(false)
-        fetchAsignaciones()
-        fetchMaquinas()
+        await Promise.all([fetchAsignaciones(), fetchMaquinas()])
         alert('Asignación creada correctamente')
       } else {
         alert('Error al crear asignación: ' + (data.error || 'Error desconocido'))
@@ -181,8 +180,7 @@ export default function Asignaciones() {
       })
 
       if (res.ok) {
-        fetchAsignaciones()
-        fetchMaquinas()
+        await Promise.all([fetchAsignaciones(), fetchMaquinas()])
         alert('Asignación finalizada')
       } else {
         alert('Error al finalizar')
@@ -226,8 +224,7 @@ export default function Asignaciones() {
       const data = await res.json()
 
       if (res.ok) {
-        fetchAsignaciones()
-        fetchMaquinas()
+        await Promise.all([fetchAsignaciones(), fetchMaquinas()])
         alert('Asignación eliminada')
       } else {
         alert('Error al eliminar: ' + (data.error || 'Error desconocido'))
