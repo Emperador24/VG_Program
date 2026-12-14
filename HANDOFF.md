@@ -229,6 +229,24 @@ a30b772 fix: Update API URL from Render to Vercel
 
 ---
 
+### **8. Always Show Login Page (Commit: 1c07956)**
+
+**Problema:** Al abrir la página se abría directo al dashboard sin pedir login (si había token guardado)  
+**Solución:** Comentar el useEffect que redirige automáticamente al dashboard
+
+**Archivo modificado:**
+- `app/src/pages/Home.jsx` - Comentar auto-redirect en líneas 15-20
+
+**Cambio:**
+- Comentar useEffect que verificaba token y hacía navigate('/dashboard')
+- Ahora SIEMPRE muestra la pantalla de login
+
+**Resultado:**
+- Login obligatorio cada vez que se abre la página
+- Token sigue siendo validado en rutas protegidas (PrivateRoute)
+
+---
+
 **Estado:** ✅ Completado  
 **Fecha:** 2026-12-14  
-**Próximos cambios:** Documentar en HANDOFF.md
+**Total cambios:** 8 fixes documentados en HANDOFF.md
