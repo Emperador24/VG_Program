@@ -54,7 +54,10 @@ router.post('/', requireAdmin, async (req, res) => {
     }
     const asignacion = await asignacionesService.create(maquina_id, operario_id, ayudante_id, ubicacion_id, fecha_inicio, fecha_fin || null, contrato_id, chuto_maquina_id || null);
 
-    // Si se asignó un chuto, cambiar su estado a "activo"
+    // Cambiar estado de la máquina principal a "activo"
+    await pool.query('UPDATE maquinas SET estado = $1 WHERE id = $2', ['activo', maquina_id]);
+
+    // Si se asignó un chuto, cambiar su estado a "activo" también
     if (chuto_maquina_id) {
       await pool.query('UPDATE maquinas SET estado = $1 WHERE id = $2', ['activo', chuto_maquina_id]);
     }
@@ -84,7 +87,10 @@ router.post('/:id/finalizar', requireAdmin, async (req, res) => {
 
     const asignacion = await asignacionesService.finalizar(req.params.id, fecha_fin);
 
-    // Si la asignación tenía un chuto, cambiar su estado a "parada"
+    // Cambiar estado de la máquina principal a "parada"
+    await pool.query('UPDATE maquinas SET estado = $1 WHERE id = $2', ['parada', asignacionActual.maquina_id]);
+
+    // Si la asignación tenía un chuto, cambiar su estado a "parada" también
     if (asignacionActual?.chuto_maquina_id) {
       await pool.query('UPDATE maquinas SET estado = $1 WHERE id = $2', ['parada', asignacionActual.chuto_maquina_id]);
     }
