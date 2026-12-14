@@ -13,7 +13,7 @@ export const contratoMaquinasService = {
           cm.tipo_pago,
           cm.tarifa_hora_dia,
           cm.tarifa_hora_noche,
-          cm.created_at
+          cm.creado_en
         FROM contrato_maquinas cm
         WHERE cm.contrato_id = $1
         ORDER BY cm.tipo
