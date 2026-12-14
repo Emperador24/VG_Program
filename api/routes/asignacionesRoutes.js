@@ -53,6 +53,12 @@ router.post('/', requireAdmin, async (req, res) => {
       return res.status(400).json({ error: 'Campos requeridos: maquina_id, operario_id, ubicacion_id, fecha_inicio' });
     }
     const asignacion = await asignacionesService.create(maquina_id, operario_id, ayudante_id, ubicacion_id, fecha_inicio, fecha_fin || null, contrato_id, chuto_maquina_id || null);
+
+    // Si se asignó un chuto, cambiar su estado a "activo"
+    if (chuto_maquina_id) {
+      await pool.query('UPDATE maquinas SET estado = $1 WHERE id = $2', ['activo', chuto_maquina_id]);
+    }
+
     res.status(201).json(asignacion);
   } catch (error) {
     res.status(400).json({ error: error.message });
@@ -72,7 +78,17 @@ router.put('/:id', requireAdmin, async (req, res) => {
 router.post('/:id/finalizar', requireAdmin, async (req, res) => {
   try {
     const { fecha_fin } = req.body;
+
+    // Obtener asignación actual para saber si tiene chuto
+    const asignacionActual = await asignacionesService.getById(req.params.id);
+
     const asignacion = await asignacionesService.finalizar(req.params.id, fecha_fin);
+
+    // Si la asignación tenía un chuto, cambiar su estado a "parada"
+    if (asignacionActual?.chuto_maquina_id) {
+      await pool.query('UPDATE maquinas SET estado = $1 WHERE id = $2', ['parada', asignacionActual.chuto_maquina_id]);
+    }
+
     res.json({ mensaje: 'Asignación finalizada', asignacion });
   } catch (error) {
     res.status(400).json({ error: error.message });
