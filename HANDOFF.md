@@ -87,6 +87,25 @@ const pool = new Pool({
 
 ---
 
+### **5. Chuto Availability in Assignments (Commit: 95e98f9)**
+
+**Problema:** No aparecían chutos disponibles al crear asignación con vacuum  
+**Causa:** Filtro buscaba chutos en `maquinasDelContrato` (máquinas del contrato) pero chutos son máquinas del SISTEMA
+
+**Archivo modificado:**
+- `app/src/pages/Asignaciones.jsx` - Cambiar filtro de chutos
+
+```javascript
+// Antes: maquinasDelContrato.filter(m => m.tipo === 'chuto')
+// Después: maquinas.filter(m => m.tipo === 'chuto')
+```
+
+**Cambios:**
+1. Línea 308: cambiar `maquinasDelContrato` → `maquinas`
+2. Línea 309: cambiar `m.maquina_id` → `m.id` (key correcta)
+
+---
+
 ## 📊 **ARQUITECTURA FINAL**
 
 ```
