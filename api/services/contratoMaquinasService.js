@@ -17,7 +17,7 @@ export const contratoMaquinasService = {
         FROM contrato_maquinas cm
         WHERE cm.contrato_id = $1
         ORDER BY cm.tipo
-      `, [contrato_id])
+      `, [parseInt(contrato_id)])
       return result.rows
     } catch (error) {
       throw new Error(`Error obteniendo máquinas del contrato: ${error.message}`)
