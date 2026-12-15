@@ -49,7 +49,7 @@ router.get('/:id', async (req, res) => {
 router.post('/', async (req, res) => {
   try {
     const { maquina_id, operario_id, categoria_id, monto_usd, fecha, descripcion, estado } = req.body;
-    const creado_por = req.user.id || 1;
+    const creado_por = req.usuario?.id || 1;
     
     const gasto = await gastosService.create(maquina_id, operario_id, categoria_id, monto_usd, fecha, descripcion, estado, creado_por);
     res.json(gasto);
