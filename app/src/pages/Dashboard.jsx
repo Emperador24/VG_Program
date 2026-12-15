@@ -43,7 +43,7 @@ export default function Dashboard() {
       headers: { Authorization: `Bearer ${token}` }
     })
       .then(res => res.json())
-      .then(data => setAlertas(data || []))
+      .then(data => setAlertas(Array.isArray(data) ? data : []))
       .catch(err => console.error('Alertas Error:', err))
   }, [])
 
@@ -111,7 +111,7 @@ export default function Dashboard() {
             {alertas.length > 0 ? (
               alertas.map((alerta, idx) => (
                 <div key={idx} className="p-2 rounded text-sm" style={{ background: '#f07a3520', color: '#f07a35' }}>
-                  ⚠️ {alerta}
+                  ⚠️ {alerta.mensaje || alerta}
                 </div>
               ))
             ) : (
@@ -129,7 +129,7 @@ export default function Dashboard() {
           </h2>
           <ResponsiveContainer width="100%" height={300}>
             <PieChart>
-              <Pie data={gastosPorCategoria} dataKey="value" label nameKey="nombre">
+              <Pie data={gastosPorCategoria} dataKey="total" label nameKey="nombre">
                 {gastosPorCategoria.map((entry, index) => (
                   <Cell key={`cell-${index}`} fill={['#d4a03a', '#5fa3b5', '#4cb07a', '#f07a35', '#ef6b5e'][index % 5]} />
                 ))}
