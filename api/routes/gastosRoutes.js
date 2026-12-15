@@ -38,8 +38,8 @@ router.get('/:id', async (req, res) => {
 
 router.post('/', async (req, res) => {
   try {
-    const { maquina_id, operario_id, categoria_id, monto_usd, monto_bolivares, tasa, fecha, descripcion, evidencia_url } = req.body;
-    const gasto = await gastosService.create(maquina_id, operario_id, categoria_id, monto_usd, monto_bolivares, tasa, fecha, descripcion, evidencia_url);
+    const { maquina_id, operario_id, categoria_id, monto_usd, monto_bolivares, tasa, fecha, descripcion, evidencia_url, estado } = req.body;
+    const gasto = await gastosService.create(maquina_id, operario_id, categoria_id, monto_usd, monto_bolivares, tasa, fecha, descripcion, evidencia_url, estado);
     res.status(201).json(gasto);
   } catch (error) {
     res.status(400).json({ error: error.message });

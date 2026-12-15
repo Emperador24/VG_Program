@@ -67,12 +67,12 @@ export const dashboardService = {
 
   async getAlertas() {
     const alertas = [];
-    const maq = await pool.query(`SELECT COUNT(*) as total FROM maquinas m LEFT JOIN asignaciones a ON m.id = a.maquina_id AND a.estado = 'activa' WHERE m.estado = 'activo' AND a.id IS NULL`);
+    const maq = await pool.query(`SELECT COUNT(*) as total FROM maquinas m LEFT JOIN asignaciones a ON m.id = a.maquina_id AND a.fecha_fin IS NULL WHERE m.estado = 'activo' AND a.id IS NULL`);
     if (maq.rows[0].total > 0) alertas.push({ tipo: 'warning', mensaje: `${maq.rows[0].total} máquinas sin asignar` });
-    
+
     const gast = await pool.query(`SELECT COUNT(*) as total FROM gastos WHERE estado = 'pendiente'`);
     if (gast.rows[0].total > 0) alertas.push({ tipo: 'info', mensaje: `${gast.rows[0].total} gastos pendientes` });
-    
+
     return alertas;
   },
 };
