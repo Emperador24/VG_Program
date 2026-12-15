@@ -137,7 +137,6 @@ export default function Gastos() {
           monto_usd: parseFloat(formData.monto_usd),
           fecha: formData.fecha,
           descripcion: formData.descripcion || `${formData.subcategoria} - ${CATEGORIAS_CONFIG[formData.categoria_tipo]?.label} (Tasa BCV: ${formData.tasa_bcv})`,
-          evidencia_url: null,
           estado: 'pendiente'
         })
       })
