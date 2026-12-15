@@ -250,3 +250,46 @@ a30b772 fix: Update API URL from Render to Vercel
 **Estado:** ✅ Completado  
 **Fecha:** 2026-12-14  
 **Total cambios:** 8 fixes documentados en HANDOFF.md
+
+---
+
+## 🆕 **SESIÓN 15 DIC 2026 - UI/UX + Gastos Redesign**
+
+**Estado:** 🔄 EN PROGRESO
+
+### ✅ **CAMBIOS REALIZADOS**
+
+#### **1. Machine State Sync Fix (Commit: 14401a4)**
+- **Problema:** Chuto no cambiaba estado a "activo" cuando se creaba asignación
+- **Causa:** Race condition - fetchAsignaciones y fetchMaquinas no esperaban completar
+- **Solución:** Ahora usan `await Promise.all()` en Asignaciones.jsx
+
+#### **2. Ingresos - Machine Filter + Card Redesign**
+- **Commit 4720a68:** Filtradas máquinas para mostrar solo con asignaciones activas
+- **Commit dfe0636:** Rediseño de tarjetas con placa en LETRA GRANDE
+
+#### **3. Complete Gastos Redesign (Commit: fc838f6)**
+- ✅ **Categorías Jerárquicas:**
+  - Maquinaria → Combustible, Aceites y Lubricantes, Repuestos y Mantenimiento
+  - Operario → Comidas, Hospedaje
+  - Personal → P2P, Alquiler, Préstamo, Gastos Diarios, Pagos Créditos
+- ✅ **Selectores Dinámicos:** Muestra máquinas/operarios según categoría
+- ✅ **Flow Incremental:** Campos aparecen conforme se completa el formulario
+
+#### **4. UI Improvements - Field Labels (Commits: 84089e0, f7eac8e, 5678676)**
+- Asignaciones: De emojis a labels profesionales
+- Maquinas: Títulos en MAYÚSCULAS sobre inputs
+- Operarios: Labels claros y layout responsivo
+- Ubicaciones: Mismo estilo
+
+#### **5. Database Schema Fixes (8 commits)**
+- Removida columna `monto_bolivares` (no existe)
+- Removida columna `tasa` (no existe)
+- Removida columna `evidencia_url` (no existe)
+- Tabla gastos solo usa: `maquina_id, operario_id, categoria_id, monto_usd, fecha, descripcion, estado`
+
+### 📊 **RESUMEN**
+- **Total Commits:** 14
+- **Páginas Mejoradas:** 6 (Gastos, Ingresos, Asignaciones, Maquinas, Operarios, Ubicaciones)
+- **Bugs Arreglados:** Machine state sync, race conditions, DB schema mismatches
+- **UX Improvements:** Titles, responsive layouts, hierarchical forms
