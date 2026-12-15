@@ -240,22 +240,42 @@ export default function Maquinas() {
               Cancelar
             </button>
           </div>
-          <div className="grid grid-cols-2 md:grid-cols-5 gap-3">
-            <input type="text" placeholder="Código/Placa *" value={form.codigo} onChange={(e) => setForm({ ...form, codigo: e.target.value })} className="p-2 rounded text-sm" style={{ background: '#08090a', color: '#f4f1ea', border: '1px solid #2e3238' }} />
-            <select value={form.tipo} onChange={(e) => setForm({ ...form, tipo: e.target.value })} className="p-2 rounded text-sm" style={{ background: '#08090a', color: '#f4f1ea', border: '1px solid #2e3238' }}>
-              <option value="">Tipo *</option>
-              <option value="vacuum">Vacuum</option>
-              <option value="batea">Batea</option>
-              <option value="lowboy">Lowboy</option>
-              <option value="camion">Camión</option>
-              <option value="transporte">Transporte</option>
-              <option value="chuto">Chuto</option>
-              <option value="soldador">Soldador</option>
-            </select>
-            <input type="text" placeholder="Marca *" value={form.marca} onChange={(e) => setForm({ ...form, marca: e.target.value })} className="p-2 rounded text-sm" style={{ background: '#08090a', color: '#f4f1ea', border: '1px solid #2e3238' }} />
-            <input type="text" placeholder="Modelo" value={form.modelo} onChange={(e) => setForm({ ...form, modelo: e.target.value })} className="p-2 rounded text-sm" style={{ background: '#08090a', color: '#f4f1ea', border: '1px solid #2e3238' }} />
-            <input type="number" placeholder="Año" value={form.anio} onChange={(e) => setForm({ ...form, anio: e.target.value })} className="p-2 rounded text-sm" style={{ background: '#08090a', color: '#f4f1ea', border: '1px solid #2e3238' }} />
-            <button type="submit" disabled={guardando} className="col-span-2 md:col-span-1 px-4 py-2 rounded font-bold text-white" style={{ background: '#4cb07a', color: '#fff' }}>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div>
+              <label className="block text-xs font-bold mb-2" style={{ color: '#d4a03a' }}>CÓDIGO/PLACA *</label>
+              <input type="text" value={form.codigo} onChange={(e) => setForm({ ...form, codigo: e.target.value })} className="w-full p-2 rounded text-sm" style={{ background: '#08090a', color: '#f4f1ea', border: '1px solid #2e3238' }} />
+            </div>
+
+            <div>
+              <label className="block text-xs font-bold mb-2" style={{ color: '#d4a03a' }}>TIPO *</label>
+              <select value={form.tipo} onChange={(e) => setForm({ ...form, tipo: e.target.value })} className="w-full p-2 rounded text-sm" style={{ background: '#08090a', color: '#f4f1ea', border: '1px solid #2e3238' }}>
+                <option value="">Selecciona tipo...</option>
+                <option value="vacuum">Vacuum</option>
+                <option value="batea">Batea</option>
+                <option value="lowboy">Lowboy</option>
+                <option value="camion">Camión</option>
+                <option value="transporte">Transporte</option>
+                <option value="chuto">Chuto</option>
+                <option value="soldador">Soldador</option>
+              </select>
+            </div>
+
+            <div>
+              <label className="block text-xs font-bold mb-2" style={{ color: '#d4a03a' }}>MARCA *</label>
+              <input type="text" value={form.marca} onChange={(e) => setForm({ ...form, marca: e.target.value })} className="w-full p-2 rounded text-sm" style={{ background: '#08090a', color: '#f4f1ea', border: '1px solid #2e3238' }} />
+            </div>
+
+            <div>
+              <label className="block text-xs font-bold mb-2" style={{ color: '#d4a03a' }}>MODELO</label>
+              <input type="text" value={form.modelo} onChange={(e) => setForm({ ...form, modelo: e.target.value })} className="w-full p-2 rounded text-sm" style={{ background: '#08090a', color: '#f4f1ea', border: '1px solid #2e3238' }} />
+            </div>
+
+            <div>
+              <label className="block text-xs font-bold mb-2" style={{ color: '#d4a03a' }}>AÑO</label>
+              <input type="number" value={form.anio} onChange={(e) => setForm({ ...form, anio: e.target.value })} className="w-full p-2 rounded text-sm" style={{ background: '#08090a', color: '#f4f1ea', border: '1px solid #2e3238' }} />
+            </div>
+
+            <button type="submit" disabled={guardando} className="w-full px-4 py-2 rounded font-bold text-white" style={{ background: '#4cb07a', color: '#fff' }}>
               {guardando ? 'Guardando...' : editingMaquina ? 'Actualizar' : 'Guardar'}
             </button>
           </div>
