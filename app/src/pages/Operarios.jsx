@@ -140,16 +140,36 @@ export default function Operarios() {
               Cancelar
             </button>
           </div>
-          <div className="grid grid-cols-2 md:grid-cols-5 gap-3">
-            <input type="text" placeholder="Nombre *" value={form.nombre} onChange={(e) => setForm({ ...form, nombre: e.target.value })} className="p-2 rounded text-sm" style={{ background: '#08090a', color: '#f4f1ea', border: '1px solid #2e3238' }} />
-            <input type="text" placeholder="Cédula *" value={form.cedula} onChange={(e) => setForm({ ...form, cedula: e.target.value })} className="p-2 rounded text-sm" style={{ background: '#08090a', color: '#f4f1ea', border: '1px solid #2e3238' }} />
-            <input type="text" placeholder="Cargo" value={form.cargo} onChange={(e) => setForm({ ...form, cargo: e.target.value })} className="p-2 rounded text-sm" style={{ background: '#08090a', color: '#f4f1ea', border: '1px solid #2e3238' }} />
-            <select value={form.rol} onChange={(e) => setForm({ ...form, rol: e.target.value })} className="p-2 rounded text-sm" style={{ background: '#08090a', color: '#f4f1ea', border: '1px solid #2e3238' }}>
-              <option value="operario_principal">👷 Principal</option>
-              <option value="ayudante">🤝 Ayudante</option>
-            </select>
-            <input type="number" placeholder="Salario Diario *" step="0.01" value={form.monto_pago} onChange={(e) => setForm({ ...form, monto_pago: e.target.value })} className="p-2 rounded text-sm" style={{ background: '#08090a', color: '#f4f1ea', border: '1px solid #2e3238' }} />
-            <button type="submit" disabled={guardando} className="col-span-2 md:col-span-1 px-4 py-2 rounded font-bold text-white" style={{ background: '#4cb07a', color: '#fff' }}>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div>
+              <label className="block text-xs font-bold mb-2" style={{ color: '#d4a03a' }}>NOMBRE *</label>
+              <input type="text" value={form.nombre} onChange={(e) => setForm({ ...form, nombre: e.target.value })} className="w-full p-2 rounded text-sm" style={{ background: '#08090a', color: '#f4f1ea', border: '1px solid #2e3238' }} />
+            </div>
+
+            <div>
+              <label className="block text-xs font-bold mb-2" style={{ color: '#d4a03a' }}>CÉDULA *</label>
+              <input type="text" value={form.cedula} onChange={(e) => setForm({ ...form, cedula: e.target.value })} className="w-full p-2 rounded text-sm" style={{ background: '#08090a', color: '#f4f1ea', border: '1px solid #2e3238' }} />
+            </div>
+
+            <div>
+              <label className="block text-xs font-bold mb-2" style={{ color: '#d4a03a' }}>CARGO</label>
+              <input type="text" value={form.cargo} onChange={(e) => setForm({ ...form, cargo: e.target.value })} className="w-full p-2 rounded text-sm" style={{ background: '#08090a', color: '#f4f1ea', border: '1px solid #2e3238' }} />
+            </div>
+
+            <div>
+              <label className="block text-xs font-bold mb-2" style={{ color: '#d4a03a' }}>ROL *</label>
+              <select value={form.rol} onChange={(e) => setForm({ ...form, rol: e.target.value })} className="w-full p-2 rounded text-sm" style={{ background: '#08090a', color: '#f4f1ea', border: '1px solid #2e3238' }}>
+                <option value="operario_principal">Principal</option>
+                <option value="ayudante">Ayudante</option>
+              </select>
+            </div>
+
+            <div>
+              <label className="block text-xs font-bold mb-2" style={{ color: '#d4a03a' }}>SALARIO DIARIO *</label>
+              <input type="number" step="0.01" value={form.monto_pago} onChange={(e) => setForm({ ...form, monto_pago: e.target.value })} className="w-full p-2 rounded text-sm" style={{ background: '#08090a', color: '#f4f1ea', border: '1px solid #2e3238' }} />
+            </div>
+
+            <button type="submit" disabled={guardando} className="w-full px-4 py-2 rounded font-bold text-white" style={{ background: '#4cb07a', color: '#fff' }}>
               {guardando ? 'Guardando...' : editingId ? 'Actualizar' : 'Guardar'}
             </button>
           </div>
