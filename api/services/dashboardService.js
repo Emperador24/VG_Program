@@ -15,7 +15,7 @@ export const dashboardService = {
         pool.query(`SELECT COALESCE(SUM(monto_usd), 0) as total FROM ingresos WHERE fecha >= $1 AND estado = 'registrado'`, [inicioSemana]),
         pool.query(`SELECT COALESCE(SUM(monto_usd), 0) as total FROM ingresos WHERE fecha >= $1 AND estado = 'registrado'`, [inicioMes]),
         pool.query(`SELECT COUNT(*) as total FROM maquinas WHERE estado = 'activo'`),
-        pool.query(`SELECT COUNT(DISTINCT maquina_id) as total FROM asignaciones WHERE estado = 'activa'`),
+        pool.query(`SELECT COUNT(DISTINCT maquina_id) as total FROM asignaciones WHERE fecha_fin IS NULL`),
         pool.query(`SELECT COUNT(*) as total FROM operarios WHERE estado = 'activo'`),
         pool.query(`SELECT COUNT(*) as total FROM operarios WHERE estado = 'licencia'`),
       ]);
