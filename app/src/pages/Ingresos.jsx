@@ -195,7 +195,7 @@ export default function Ingresos() {
         return
       }
 
-      const totalDias = Object.values(form.maquinas_trabajo).reduce((sum, dias) => sum + (parseFloat(dias) || 0), 0)
+      const totalDias = Object.values(form.maquinas_trabajo).reduce((sum, trabajo) => sum + (parseFloat(trabajo?.dias) || 0), 0)
 
       if (totalDias === 0) {
         alert('Debes registrar al menos 1 día de trabajo')
