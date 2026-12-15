@@ -1,7 +1,20 @@
 import { useState, useEffect } from 'react'
-import { Trash2, Check, X, Plus } from 'lucide-react'
+import { Check, X, Plus } from 'lucide-react'
 
 const API_URL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:3000/api'
+
+const SUBCATEGORIAS_MAP = {
+  1: { nombre: 'Combustible', categoria: 'Maquinaria' },
+  2: { nombre: 'Aceites y Lubricantes', categoria: 'Maquinaria' },
+  3: { nombre: 'Repuestos y Mantenimiento', categoria: 'Maquinaria' },
+  4: { nombre: 'Comidas', categoria: 'Operario' },
+  5: { nombre: 'Hospedaje', categoria: 'Operario' },
+  6: { nombre: 'P2P', categoria: 'Personal' },
+  7: { nombre: 'Alquiler', categoria: 'Personal' },
+  8: { nombre: 'Préstamo', categoria: 'Personal' },
+  9: { nombre: 'Gastos Diarios', categoria: 'Personal' },
+  10: { nombre: 'Pagos Créditos', categoria: 'Personal' }
+}
 
 const CATEGORIAS_CONFIG = {
   maquinaria: {
@@ -39,19 +52,11 @@ const formatFecha = (fechaIso) => {
 }
 
 const getSubcategoriaLabel = (categoriaId) => {
-  for (const tipo of Object.values(CATEGORIAS_CONFIG)) {
-    const sub = tipo.subcategorias.find(s => s.categoria_id === categoriaId)
-    if (sub) return sub.label
-  }
-  return '-'
+  return SUBCATEGORIAS_MAP[categoriaId]?.nombre || '-'
 }
 
 const getCategoriaTipo = (categoriaId) => {
-  for (const [tipo, config] of Object.entries(CATEGORIAS_CONFIG)) {
-    const found = config.subcategorias.find(s => s.categoria_id === categoriaId)
-    if (found) return config.label
-  }
-  return '-'
+  return SUBCATEGORIAS_MAP[categoriaId]?.categoria || '-'
 }
 
 const extractTasaBCV = (descripcion) => {
@@ -63,12 +68,10 @@ export default function Gastos() {
   const [gastos, setGastos] = useState([])
   const [maquinas, setMaquinas] = useState([])
   const [operarios, setOperarios] = useState([])
-  const [categorias, setCategorias] = useState([])
   const [loading, setLoading] = useState(true)
   const [showForm, setShowForm] = useState(false)
   const [filterEstado, setFilterEstado] = useState('todos')
   const token = localStorage.getItem('token')
-  const usuario = JSON.parse(localStorage.getItem('usuario') || '{}')
 
   const [formData, setFormData] = useState({
     fecha: new Date().toISOString().split('T')[0],
@@ -91,8 +94,7 @@ export default function Gastos() {
       await Promise.all([
         fetchGastos(),
         fetchMaquinas(),
-        fetchOperarios(),
-        fetchCategorias()
+        fetchOperarios()
       ])
     } finally {
       setLoading(false)
@@ -108,7 +110,7 @@ export default function Gastos() {
       const data = await res.json()
       setGastos(Array.isArray(data) ? data : [])
     } catch (err) {
-      console.error('Error:', err)
+      console.error('Error fetchGastos:', err)
     }
   }
 
@@ -117,7 +119,7 @@ export default function Gastos() {
       const res = await fetch(`${API_URL}/maquinas`, { headers: { Authorization: `Bearer ${token}` } })
       setMaquinas(await res.json())
     } catch (err) {
-      console.error('Error:', err)
+      console.error('Error fetchMaquinas:', err)
     }
   }
 
@@ -126,16 +128,7 @@ export default function Gastos() {
       const res = await fetch(`${API_URL}/operarios`, { headers: { Authorization: `Bearer ${token}` } })
       setOperarios(await res.json())
     } catch (err) {
-      console.error('Error:', err)
-    }
-  }
-
-  const fetchCategorias = async () => {
-    try {
-      const res = await fetch(`${API_URL}/gastos/categorias/list`, { headers: { Authorization: `Bearer ${token}` } })
-      setCategorias(await res.json())
-    } catch (err) {
-      console.error('Error:', err)
+      console.error('Error fetchOperarios:', err)
     }
   }
 
@@ -155,19 +148,13 @@ export default function Gastos() {
       const subcatId = parseInt(formData.subcategoria)
       const subcatConfig = CATEGORIAS_CONFIG[formData.categoria_tipo]?.subcategorias.find(s => s.id === subcatId)
       const categoria_id = subcatConfig?.categoria_id
-      
-      console.log('📝 Registrando gasto:', {
-        categoria_tipo: formData.categoria_tipo,
-        subcatId,
-        subcatConfig,
-        categoria_id,
-        formDataSubcategoria: formData.subcategoria
-      })
 
       if (!categoria_id) {
         alert('Error: No se encontró la subcategoría seleccionada')
         return
       }
+
+      console.log('📝 Enviando gasto:', { categoria_tipo: formData.categoria_tipo, subcategoria: formData.subcategoria, categoria_id, label: subcatConfig?.label })
 
       const res = await fetch(`${API_URL}/gastos`, {
         method: 'POST',
@@ -187,6 +174,8 @@ export default function Gastos() {
       })
 
       if (res.ok) {
+        const result = await res.json()
+        console.log('✅ Gasto guardado con categoria_id:', result.categoria_id)
         setFormData({
           fecha: new Date().toISOString().split('T')[0],
           categoria_tipo: '',
@@ -271,7 +260,6 @@ export default function Gastos() {
         <form onSubmit={handleRegistrar} className="p-4 rounded space-y-4" style={{ background: '#181a1e', border: '1px solid #2e3238' }}>
           <h2 className="text-lg font-bold" style={{ color: '#d4a03a' }}>Registrar Gasto</h2>
 
-          {/* FECHA */}
           <div>
             <label className="block text-xs font-bold mb-2" style={{ color: '#d4a03a' }}>FECHA *</label>
             <input
@@ -283,7 +271,6 @@ export default function Gastos() {
             />
           </div>
 
-          {/* CATEGORÍA TIPO */}
           <div>
             <label className="block text-xs font-bold mb-2" style={{ color: '#d4a03a' }}>TIPO DE GASTO *</label>
             <div className="grid grid-cols-3 gap-2">
@@ -305,16 +292,12 @@ export default function Gastos() {
             </div>
           </div>
 
-          {/* SUBCATEGORÍA */}
           {formData.categoria_tipo && (
             <div>
               <label className="block text-xs font-bold mb-2" style={{ color: '#d4a03a' }}>SUBCATEGORÍA *</label>
               <select
                 value={formData.subcategoria}
-                onChange={(e) => {
-                  console.log('Subcategoría seleccionada:', e.target.value)
-                  setFormData({ ...formData, subcategoria: e.target.value })
-                }}
+                onChange={(e) => setFormData({ ...formData, subcategoria: e.target.value })}
                 className="w-full p-2 rounded text-sm"
                 style={{ background: '#08090a', color: '#f4f1ea', border: '1px solid #2e3238' }}
               >
@@ -326,7 +309,6 @@ export default function Gastos() {
             </div>
           )}
 
-          {/* MÁQUINA (si es maquinaria) */}
           {formData.categoria_tipo === 'maquinaria' && formData.subcategoria && (
             <div>
               <label className="block text-xs font-bold mb-2" style={{ color: '#d4a03a' }}>MÁQUINA *</label>
@@ -344,7 +326,6 @@ export default function Gastos() {
             </div>
           )}
 
-          {/* OPERARIO (si es operario) */}
           {formData.categoria_tipo === 'operario' && formData.subcategoria && (
             <div>
               <label className="block text-xs font-bold mb-2" style={{ color: '#d4a03a' }}>OPERARIO *</label>
@@ -362,7 +343,6 @@ export default function Gastos() {
             </div>
           )}
 
-          {/* MONTO USD */}
           {formData.subcategoria && (
             <div>
               <label className="block text-xs font-bold mb-2" style={{ color: '#d4a03a' }}>MONTO USD *</label>
@@ -379,7 +359,6 @@ export default function Gastos() {
             </div>
           )}
 
-          {/* TASA BCV */}
           {formData.monto_usd && (
             <div>
               <label className="block text-xs font-bold mb-2" style={{ color: '#d4a03a' }}>TASA BCV *</label>
@@ -396,7 +375,6 @@ export default function Gastos() {
             </div>
           )}
 
-          {/* DESCRIPCIÓN */}
           {formData.tasa_bcv && (
             <div>
               <label className="block text-xs font-bold mb-2" style={{ color: '#d4a03a' }}>DESCRIPCIÓN</label>
@@ -411,7 +389,6 @@ export default function Gastos() {
             </div>
           )}
 
-          {/* BOTÓN */}
           {formData.tasa_bcv && (
             <button type="submit" className="w-full px-4 py-2 rounded font-bold text-white" style={{ background: '#4cb07a' }}>
               Guardar Gasto
