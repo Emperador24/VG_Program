@@ -135,9 +135,8 @@ export default function Gastos() {
           operario_id: formData.operario_id ? parseInt(formData.operario_id) : null,
           categoria_id: 1, // placeholder - usar subcategoria
           monto_usd: parseFloat(formData.monto_usd),
-          tasa: parseFloat(formData.tasa_bcv),
           fecha: formData.fecha,
-          descripcion: formData.descripcion || `${formData.subcategoria} - ${CATEGORIAS_CONFIG[formData.categoria_tipo]?.label}`,
+          descripcion: formData.descripcion || `${formData.subcategoria} - ${CATEGORIAS_CONFIG[formData.categoria_tipo]?.label} (Tasa BCV: ${formData.tasa_bcv})`,
           evidencia_url: null,
           estado: 'pendiente'
         })

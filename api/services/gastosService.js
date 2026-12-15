@@ -54,17 +54,17 @@ export const gastosService = {
     }
   },
 
-  async create(maquina_id, operario_id, categoria_id, monto_usd, tasa, fecha, descripcion, evidencia_url, estado) {
+  async create(maquina_id, operario_id, categoria_id, monto_usd, fecha, descripcion, evidencia_url, estado) {
     try {
       if (!categoria_id || !monto_usd) {
         throw new Error('Categoría y monto requeridos');
       }
 
       const result = await pool.query(
-        `INSERT INTO gastos (maquina_id, operario_id, categoria_id, monto_usd, tasa, fecha, descripcion, evidencia_url, estado)
-         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)
+        `INSERT INTO gastos (maquina_id, operario_id, categoria_id, monto_usd, fecha, descripcion, evidencia_url, estado)
+         VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
          RETURNING *`,
-        [maquina_id, operario_id, categoria_id, monto_usd, tasa, fecha, descripcion, evidencia_url, estado || 'pendiente']
+        [maquina_id, operario_id, categoria_id, monto_usd, fecha, descripcion, evidencia_url, estado || 'pendiente']
       );
 
       return result.rows[0];

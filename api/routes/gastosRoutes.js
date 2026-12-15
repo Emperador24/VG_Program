@@ -38,9 +38,9 @@ router.get('/:id', async (req, res) => {
 
 router.post('/', async (req, res) => {
   try {
-    const { maquina_id, operario_id, categoria_id, monto_usd, tasa, fecha, descripcion, evidencia_url, estado } = req.body;
-    console.log('📝 Crear gasto:', { maquina_id, operario_id, categoria_id, monto_usd, tasa, fecha, descripcion, evidencia_url, estado });
-    const gasto = await gastosService.create(maquina_id, operario_id, categoria_id, monto_usd, tasa, fecha, descripcion, evidencia_url, estado);
+    const { maquina_id, operario_id, categoria_id, monto_usd, fecha, descripcion, evidencia_url, estado } = req.body;
+    console.log('📝 Crear gasto:', { maquina_id, operario_id, categoria_id, monto_usd, fecha, descripcion, evidencia_url, estado });
+    const gasto = await gastosService.create(maquina_id, operario_id, categoria_id, monto_usd, fecha, descripcion, evidencia_url, estado);
     res.status(201).json(gasto);
   } catch (error) {
     console.error('❌ Error crear gasto:', error);
