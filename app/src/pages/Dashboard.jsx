@@ -17,15 +17,24 @@ export default function Dashboard() {
     fetch(`${API_URL}/dashboard/kpis`, {
       headers: { Authorization: `Bearer ${token}` }
     })
-      .then(res => res.json())
+      .then(async res => {
+        const data = await res.json()
+        if (!res.ok) {
+          console.error('KPI Error response:', data)
+          return null
+        }
+        return data
+      })
       .then(data => {
-        setKpis({
-          gastoHoy: data.gastoHoy || 0,
-          gastoSemana: data.gastoSemana || 0,
-          gastoMes: data.gastoMes || 0,
-          ingresosMes: data.ingresosMes || 0,
-          ganancia: (data.ingresosMes || 0) - (data.gastoMes || 0),
-        })
+        if (data) {
+          setKpis({
+            gastoHoy: data.gastoHoy || 0,
+            gastoSemana: data.gastoSemana || 0,
+            gastoMes: data.gastoMes || 0,
+            ingresosMes: data.ingresoMes || 0,
+            ganancia: (data.ingresoMes || 0) - (data.gastoMes || 0),
+          })
+        }
       })
       .catch(err => console.error('KPI Error:', err))
 

@@ -8,26 +8,35 @@ export const dashboardService = {
       const inicioMes = new Date(new Date().getFullYear(), new Date().getMonth(), 1).toISOString().split('T')[0];
 
       const [gHoy, gSem, gMes, iHoy, iSem, iMes, mTot, mAsig, oAct, oLic] = await Promise.all([
-        pool.query(`SELECT COALESCE(SUM(monto_usd), 0) as total FROM gastos WHERE fecha = $1 AND estado = 'aprobado'`, [hoy]),
-        pool.query(`SELECT COALESCE(SUM(monto_usd), 0) as total FROM gastos WHERE fecha >= $1 AND estado = 'aprobado'`, [inicioSemana]),
-        pool.query(`SELECT COALESCE(SUM(monto_usd), 0) as total FROM gastos WHERE fecha >= $1 AND estado = 'aprobado'`, [inicioMes]),
-        pool.query(`SELECT COALESCE(SUM(monto_usd), 0) as total FROM ingresos WHERE fecha = $1 AND estado = 'registrado'`, [hoy]),
-        pool.query(`SELECT COALESCE(SUM(monto_usd), 0) as total FROM ingresos WHERE fecha >= $1 AND estado = 'registrado'`, [inicioSemana]),
-        pool.query(`SELECT COALESCE(SUM(monto_usd), 0) as total FROM ingresos WHERE fecha >= $1 AND estado = 'registrado'`, [inicioMes]),
-        pool.query(`SELECT COUNT(*) as total FROM maquinas WHERE estado = 'activo'`),
+        pool.query(`SELECT COALESCE(SUM(monto_usd), 0) as total FROM gastos WHERE fecha = $1 AND estado = 'pendiente'`, [hoy]),
+        pool.query(`SELECT COALESCE(SUM(monto_usd), 0) as total FROM gastos WHERE fecha >= $1 AND estado = 'pendiente'`, [inicioSemana]),
+        pool.query(`SELECT COALESCE(SUM(monto_usd), 0) as total FROM gastos WHERE fecha >= $1 AND estado = 'pendiente'`, [inicioMes]),
+        pool.query(`SELECT COALESCE(SUM(monto_usd), 0) as total FROM ingresos WHERE fecha = $1`, [hoy]),
+        pool.query(`SELECT COALESCE(SUM(monto_usd), 0) as total FROM ingresos WHERE fecha >= $1`, [inicioSemana]),
+        pool.query(`SELECT COALESCE(SUM(monto_usd), 0) as total FROM ingresos WHERE fecha >= $1`, [inicioMes]),
+        pool.query(`SELECT COUNT(*) as total FROM maquinas`),
         pool.query(`SELECT COUNT(DISTINCT maquina_id) as total FROM asignaciones WHERE fecha_fin IS NULL`),
-        pool.query(`SELECT COUNT(*) as total FROM operarios WHERE estado = 'activo'`),
+        pool.query(`SELECT COUNT(*) as total FROM operarios`),
         pool.query(`SELECT COUNT(*) as total FROM operarios WHERE estado = 'licencia'`),
       ]);
 
+      console.log('✅ KPIs calculated:', { gHoy: gHoy.rows[0].total, mTot: mTot.rows[0].total });
+
       return {
-        gastos: { hoy: parseFloat(gHoy.rows[0].total), semana: parseFloat(gSem.rows[0].total), mes: parseFloat(gMes.rows[0].total) },
-        ingresos: { hoy: parseFloat(iHoy.rows[0].total), semana: parseFloat(iSem.rows[0].total), mes: parseFloat(iMes.rows[0].total) },
-        maquinas: { total: mTot.rows[0].total, asignadas: mAsig.rows[0].total, disponibles: mTot.rows[0].total - mAsig.rows[0].total },
-        operarios: { activos: oAct.rows[0].total, licencia: oLic.rows[0].total },
+        gastoHoy: parseFloat(gHoy.rows[0].total) || 0,
+        gastoSemana: parseFloat(gSem.rows[0].total) || 0,
+        gastoMes: parseFloat(gMes.rows[0].total) || 0,
+        ingresoHoy: parseFloat(iHoy.rows[0].total) || 0,
+        ingresoSemana: parseFloat(iSem.rows[0].total) || 0,
+        ingresoMes: parseFloat(iMes.rows[0].total) || 0,
+        maquinasTotal: parseInt(mTot.rows[0].total) || 0,
+        maquinasAsignadas: parseInt(mAsig.rows[0].total) || 0,
+        operariosActivos: parseInt(oAct.rows[0].total) || 0,
+        operariosLicencia: parseInt(oLic.rows[0].total) || 0,
       };
     } catch (error) {
-      throw new Error(`Error: ${error.message}`);
+      console.error('❌ Error calculating KPIs:', error);
+      throw new Error(`Error en KPIs: ${error.message}`);
     }
   },
 
