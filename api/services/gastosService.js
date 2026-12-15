@@ -73,7 +73,7 @@ export const gastosService = {
     }
   },
 
-  async update(id, maquina_id, operario_id, categoria_id, monto_usd, monto_bolivares, tasa, fecha, descripcion, evidencia_url, estado) {
+  async update(id, maquina_id, operario_id, categoria_id, monto_usd, fecha, descripcion, estado) {
     try {
       const result = await pool.query(
         `UPDATE gastos
@@ -81,16 +81,13 @@ export const gastosService = {
              operario_id = COALESCE($2, operario_id),
              categoria_id = COALESCE($3, categoria_id),
              monto_usd = COALESCE($4, monto_usd),
-             monto_bolivares = COALESCE($5, monto_bolivares),
-             tasa = COALESCE($6, tasa),
-             fecha = COALESCE($7, fecha),
-             descripcion = COALESCE($8, descripcion),
-             evidencia_url = COALESCE($9, evidencia_url),
-             estado = COALESCE($10, estado),
+             fecha = COALESCE($5, fecha),
+             descripcion = COALESCE($6, descripcion),
+             estado = COALESCE($7, estado),
              actualizado_en = NOW()
-         WHERE id = $11
+         WHERE id = $8
          RETURNING *`,
-        [maquina_id, operario_id, categoria_id, monto_usd, monto_bolivares, tasa, fecha, descripcion, evidencia_url, estado, id]
+        [maquina_id, operario_id, categoria_id, monto_usd, fecha, descripcion, estado, id]
       );
 
       if (result.rows.length === 0) {
@@ -149,32 +146,6 @@ export const gastosService = {
       }
 
       return result.rows[0];
-    } catch (error) {
-      throw new Error(`Error: ${error.message}`);
-    }
-  },
-
-  async getCategorias() {
-    try {
-      const result = await pool.query('SELECT * FROM categorias_gasto ORDER BY nombre');
-      return result.rows;
-    } catch (error) {
-      throw new Error(`Error: ${error.message}`);
-    }
-  },
-
-  async getTotalPorCategoria(fechaInicio, fechaFin) {
-    try {
-      const result = await pool.query(
-        `SELECT c.nombre, COUNT(g.id) as cantidad, SUM(g.monto_usd) as total_usd
-         FROM gastos g
-         JOIN categorias_gasto c ON g.categoria_id = c.id
-         WHERE g.fecha >= $1 AND g.fecha <= $2 AND g.estado = 'aprobado'
-         GROUP BY c.id, c.nombre
-         ORDER BY total_usd DESC`,
-        [fechaInicio, fechaFin]
-      );
-      return result.rows;
     } catch (error) {
       throw new Error(`Error: ${error.message}`);
     }

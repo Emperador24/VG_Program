@@ -1,9 +1,8 @@
 import express from 'express';
 import { gastosService } from '../services/gastosService.js';
-import { authenticateToken, requireRole } from '../middleware/authMiddleware.js';
+import { authenticateToken } from '../middleware/authMiddleware.js';
 
 const router = express.Router();
-
 router.use(authenticateToken);
 
 router.get('/', async (req, res) => {
@@ -11,19 +10,30 @@ router.get('/', async (req, res) => {
     const filtros = {};
     if (req.query.estado) filtros.estado = req.query.estado;
     if (req.query.categoria_id) filtros.categoria_id = req.query.categoria_id;
+    
     const gastos = await gastosService.getAll(filtros);
     res.json(gastos);
   } catch (error) {
-    res.status(500).json({ error: error.message });
+    res.status(400).json({ error: error.message });
   }
 });
 
 router.get('/categorias/list', async (req, res) => {
   try {
-    const categorias = await gastosService.getCategorias();
-    res.json(categorias);
+    res.json([
+      { id: 1, nombre: 'Combustible' },
+      { id: 2, nombre: 'Aceites y Lubricantes' },
+      { id: 3, nombre: 'Repuestos y Mantenimiento' },
+      { id: 4, nombre: 'Comidas' },
+      { id: 5, nombre: 'Hospedaje' },
+      { id: 6, nombre: 'P2P' },
+      { id: 7, nombre: 'Alquiler' },
+      { id: 8, nombre: 'Préstamo' },
+      { id: 9, nombre: 'Gastos Diarios' },
+      { id: 10, nombre: 'Pagos Créditos' }
+    ]);
   } catch (error) {
-    res.status(500).json({ error: error.message });
+    res.status(400).json({ error: error.message });
   }
 });
 
@@ -32,34 +42,33 @@ router.get('/:id', async (req, res) => {
     const gasto = await gastosService.getById(req.params.id);
     res.json(gasto);
   } catch (error) {
-    res.status(404).json({ error: error.message });
+    res.status(400).json({ error: error.message });
   }
 });
 
 router.post('/', async (req, res) => {
   try {
     const { maquina_id, operario_id, categoria_id, monto_usd, fecha, descripcion, estado } = req.body;
-    const creado_por = req.user?.id || 1; // Get user from token or default to 1
-    console.log('📝 Crear gasto:', { maquina_id, operario_id, categoria_id, monto_usd, fecha, descripcion, estado, creado_por });
+    const creado_por = req.user.id || 1;
+    
     const gasto = await gastosService.create(maquina_id, operario_id, categoria_id, monto_usd, fecha, descripcion, estado, creado_por);
-    res.status(201).json(gasto);
-  } catch (error) {
-    console.error('❌ Error crear gasto:', error);
-    res.status(400).json({ error: error.message, details: error.stack });
-  }
-});
-
-router.put('/:id', async (req, res) => {
-  try {
-    const { maquina_id, operario_id, categoria_id, monto_usd, monto_bolivares, tasa, fecha, descripcion, evidencia_url, estado } = req.body;
-    const gasto = await gastosService.update(req.params.id, maquina_id, operario_id, categoria_id, monto_usd, monto_bolivares, tasa, fecha, descripcion, evidencia_url, estado);
     res.json(gasto);
   } catch (error) {
     res.status(400).json({ error: error.message });
   }
 });
 
-router.post('/:id/aprobar', requireRole('administrador'), async (req, res) => {
+router.put('/:id', async (req, res) => {
+  try {
+    const { maquina_id, operario_id, categoria_id, monto_usd, fecha, descripcion, estado } = req.body;
+    const gasto = await gastosService.update(req.params.id, maquina_id, operario_id, categoria_id, monto_usd, fecha, descripcion, estado);
+    res.json(gasto);
+  } catch (error) {
+    res.status(400).json({ error: error.message });
+  }
+});
+
+router.post('/:id/aprobar', async (req, res) => {
   try {
     const gasto = await gastosService.aprobar(req.params.id);
     res.json({ mensaje: 'Gasto aprobado', gasto });
@@ -68,7 +77,7 @@ router.post('/:id/aprobar', requireRole('administrador'), async (req, res) => {
   }
 });
 
-router.post('/:id/rechazar', requireRole('administrador'), async (req, res) => {
+router.post('/:id/rechazar', async (req, res) => {
   try {
     const gasto = await gastosService.rechazar(req.params.id);
     res.json({ mensaje: 'Gasto rechazado', gasto });

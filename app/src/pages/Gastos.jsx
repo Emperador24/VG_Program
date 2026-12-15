@@ -31,6 +31,17 @@ const CATEGORIAS_CONFIG = {
   }
 }
 
+const formatFecha = (fechaIso) => {
+  const fecha = new Date(fechaIso + 'T00:00:00')
+  const opciones = { day: 'numeric', month: 'long', year: 'numeric' }
+  return fecha.toLocaleDateString('es-ES', opciones)
+}
+
+const extractTasaBCV = (descripcion) => {
+  const match = descripcion?.match(/\[Tasa BCV: ([\d.]+)\]/)
+  return match ? parseFloat(match[1]).toFixed(2) : '-'
+}
+
 export default function Gastos() {
   const [gastos, setGastos] = useState([])
   const [maquinas, setMaquinas] = useState([])
@@ -169,18 +180,20 @@ export default function Gastos() {
 
   const handleAprobar = async (id) => {
     try {
-      const res = await fetch(`${API_URL}/gastos/${id}`, {
-        method: 'PUT',
+      const res = await fetch(`${API_URL}/gastos/${id}/aprobar`, {
+        method: 'POST',
         headers: {
           'Content-Type': 'application/json',
           Authorization: `Bearer ${token}`
-        },
-        body: JSON.stringify({ estado: 'aprobado' })
+        }
       })
 
       if (res.ok) {
         await fetchGastos()
         alert('Gasto aprobado')
+      } else {
+        const error = await res.json()
+        alert(`Error: ${error.error || 'Error desconocido'}`)
       }
     } catch (err) {
       alert('Error: ' + err.message)
@@ -189,18 +202,20 @@ export default function Gastos() {
 
   const handleRechazar = async (id) => {
     try {
-      const res = await fetch(`${API_URL}/gastos/${id}`, {
-        method: 'PUT',
+      const res = await fetch(`${API_URL}/gastos/${id}/rechazar`, {
+        method: 'POST',
         headers: {
           'Content-Type': 'application/json',
           Authorization: `Bearer ${token}`
-        },
-        body: JSON.stringify({ estado: 'anulado' })
+        }
       })
 
       if (res.ok) {
         await fetchGastos()
         alert('Gasto rechazado')
+      } else {
+        const error = await res.json()
+        alert(`Error: ${error.error || 'Error desconocido'}`)
       }
     } catch (err) {
       alert('Error: ' + err.message)
@@ -382,7 +397,7 @@ export default function Gastos() {
                   <th className="text-left p-2" style={{ color: '#d4a03a' }}>Fecha</th>
                   <th className="text-left p-2" style={{ color: '#d4a03a' }}>Categoría</th>
                   <th className="text-left p-2" style={{ color: '#d4a03a' }}>Monto USD</th>
-                  <th className="text-left p-2" style={{ color: '#d4a03a' }}>Tasa</th>
+                  <th className="text-left p-2" style={{ color: '#d4a03a' }}>Tasa BCV</th>
                   <th className="text-left p-2" style={{ color: '#d4a03a' }}>Estado</th>
                   <th className="text-left p-2" style={{ color: '#d4a03a' }}>Acciones</th>
                 </tr>
@@ -390,10 +405,10 @@ export default function Gastos() {
               <tbody>
                 {gastos.map(g => (
                   <tr key={g.id} style={{ borderBottom: '1px solid #2e3238' }}>
-                    <td className="p-2">{g.fecha}</td>
+                    <td className="p-2">{formatFecha(g.fecha)}</td>
                     <td className="p-2">{g.categoria_nombre || '-'}</td>
                     <td className="p-2">${parseFloat(g.monto_usd).toFixed(2)}</td>
-                    <td className="p-2">{parseFloat(g.tasa).toFixed(2)}</td>
+                    <td className="p-2">{extractTasaBCV(g.descripcion)}</td>
                     <td className="p-2" style={{ color: g.estado === 'aprobado' ? '#4cb07a' : g.estado === 'pendiente' ? '#f07a35' : '#ef6b5e' }}>
                       {g.estado}
                     </td>
