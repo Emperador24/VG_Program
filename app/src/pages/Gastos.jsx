@@ -152,8 +152,22 @@ export default function Gastos() {
     }
 
     try {
-      const subcatConfig = CATEGORIAS_CONFIG[formData.categoria_tipo]?.subcategorias.find(s => s.id === parseInt(formData.subcategoria))
-      const categoria_id = subcatConfig?.categoria_id || 1
+      const subcatId = parseInt(formData.subcategoria)
+      const subcatConfig = CATEGORIAS_CONFIG[formData.categoria_tipo]?.subcategorias.find(s => s.id === subcatId)
+      const categoria_id = subcatConfig?.categoria_id
+      
+      console.log('📝 Registrando gasto:', {
+        categoria_tipo: formData.categoria_tipo,
+        subcatId,
+        subcatConfig,
+        categoria_id,
+        formDataSubcategoria: formData.subcategoria
+      })
+
+      if (!categoria_id) {
+        alert('Error: No se encontró la subcategoría seleccionada')
+        return
+      }
 
       const res = await fetch(`${API_URL}/gastos`, {
         method: 'POST',
@@ -297,7 +311,10 @@ export default function Gastos() {
               <label className="block text-xs font-bold mb-2" style={{ color: '#d4a03a' }}>SUBCATEGORÍA *</label>
               <select
                 value={formData.subcategoria}
-                onChange={(e) => setFormData({ ...formData, subcategoria: e.target.value })}
+                onChange={(e) => {
+                  console.log('Subcategoría seleccionada:', e.target.value)
+                  setFormData({ ...formData, subcategoria: e.target.value })
+                }}
                 className="w-full p-2 rounded text-sm"
                 style={{ background: '#08090a', color: '#f4f1ea', border: '1px solid #2e3238' }}
               >
