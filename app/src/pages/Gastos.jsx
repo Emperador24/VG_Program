@@ -66,15 +66,15 @@ export default function Gastos() {
           Authorization: `Bearer ${token}`
         },
         body: JSON.stringify({
-          ...formData,
-          monto_usd: montoUSD,
-          tasa_diaria: parseFloat(formData.tasa_bcv),
-          estado: 'pendiente',
-          creado_por: usuario.id,
           maquina_id: formData.maquina_id ? parseInt(formData.maquina_id) : null,
           operario_id: formData.operario_id ? parseInt(formData.operario_id) : null,
-          ubicacion_id: formData.ubicacion_id ? parseInt(formData.ubicacion_id) : null,
-          categoria_id: parseInt(formData.categoria_id)
+          categoria_id: parseInt(formData.categoria_id),
+          monto_usd: montoUSD,
+          monto_bolivares: formData.moneda === 'BS' ? parseFloat(formData.monto) : montoUSD * parseFloat(formData.tasa_bcv),
+          tasa: parseFloat(formData.tasa_bcv),
+          fecha: formData.fecha,
+          descripcion: formData.descripcion || null,
+          evidencia_url: null
         })
       })
 
