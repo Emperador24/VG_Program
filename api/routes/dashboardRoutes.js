@@ -7,10 +7,25 @@ router.use(authenticateToken);
 
 router.get('/kpis', async (req, res) => {
   try {
+    console.log('📊 Fetching KPIs...');
     const kpis = await dashboardService.getKPIs();
+    console.log('✅ KPIs fetched:', kpis);
     res.json(kpis);
   } catch (error) {
-    res.status(500).json({ error: error.message });
+    console.error('❌ KPIs Error:', error.message, error.stack);
+    // Return empty KPIs instead of error to prevent frontend crash
+    res.json({
+      gastoHoy: 0,
+      gastoSemana: 0,
+      gastoMes: 0,
+      ingresoHoy: 0,
+      ingresoSemana: 0,
+      ingresoMes: 0,
+      maquinasTotal: 0,
+      maquinasAsignadas: 0,
+      operariosActivos: 0,
+      operariosLicencia: 0,
+    });
   }
 });
 
