@@ -72,10 +72,18 @@ export default function Ubicaciones() {
 
       {showForm && (
         <form onSubmit={handleGuardar} className="p-4 rounded space-y-4" style={{ background: '#181a1e', border: '1px solid #2e3238' }}>
-          <div className="grid grid-cols-2 gap-3">
-            <input type="text" placeholder="Nombre *" value={form.nombre} onChange={(e) => setForm({ ...form, nombre: e.target.value })} className="p-2 rounded text-sm" style={{ background: '#08090a', color: '#f4f1ea', border: '1px solid #2e3238' }} />
-            <input type="text" placeholder="Municipio" value={form.estado_municipio} onChange={(e) => setForm({ ...form, estado_municipio: e.target.value })} className="p-2 rounded text-sm" style={{ background: '#08090a', color: '#f4f1ea', border: '1px solid #2e3238' }} />
-            <button type="submit" disabled={guardando} className="col-span-2 px-4 py-2 rounded font-bold text-white" style={{ background: '#4cb07a', color: '#fff' }}>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div>
+              <label className="block text-xs font-bold mb-2" style={{ color: '#d4a03a' }}>NOMBRE *</label>
+              <input type="text" value={form.nombre} onChange={(e) => setForm({ ...form, nombre: e.target.value })} className="w-full p-2 rounded text-sm" style={{ background: '#08090a', color: '#f4f1ea', border: '1px solid #2e3238' }} />
+            </div>
+
+            <div>
+              <label className="block text-xs font-bold mb-2" style={{ color: '#d4a03a' }}>MUNICIPIO</label>
+              <input type="text" value={form.estado_municipio} onChange={(e) => setForm({ ...form, estado_municipio: e.target.value })} className="w-full p-2 rounded text-sm" style={{ background: '#08090a', color: '#f4f1ea', border: '1px solid #2e3238' }} />
+            </div>
+
+            <button type="submit" disabled={guardando} className="w-full px-4 py-2 rounded font-bold text-white" style={{ background: '#4cb07a', color: '#fff' }}>
               {guardando ? 'Guardando...' : 'Guardar'}
             </button>
           </div>
