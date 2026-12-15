@@ -7,26 +7,26 @@ const CATEGORIAS_CONFIG = {
   maquinaria: {
     label: 'Maquinaria',
     subcategorias: [
-      { id: 'combustible', label: 'Combustible' },
-      { id: 'aceites', label: 'Aceites y Lubricantes' },
-      { id: 'repuestos', label: 'Repuestos y Mantenimiento' }
+      { id: 1, label: 'Combustible', categoria_id: 1 },
+      { id: 2, label: 'Aceites y Lubricantes', categoria_id: 2 },
+      { id: 3, label: 'Repuestos y Mantenimiento', categoria_id: 3 }
     ]
   },
   operario: {
     label: 'Operario',
     subcategorias: [
-      { id: 'comidas', label: 'Comidas' },
-      { id: 'hospedaje', label: 'Hospedaje' }
+      { id: 4, label: 'Comidas', categoria_id: 4 },
+      { id: 5, label: 'Hospedaje', categoria_id: 5 }
     ]
   },
   personal: {
     label: 'Personal',
     subcategorias: [
-      { id: 'p2p', label: 'P2P' },
-      { id: 'alquiler', label: 'Alquiler' },
-      { id: 'prestamo', label: 'Préstamo' },
-      { id: 'gastos_diarios', label: 'Gastos Diarios' },
-      { id: 'pagos_creditos', label: 'Pagos Créditos' }
+      { id: 6, label: 'P2P', categoria_id: 6 },
+      { id: 7, label: 'Alquiler', categoria_id: 7 },
+      { id: 8, label: 'Préstamo', categoria_id: 8 },
+      { id: 9, label: 'Gastos Diarios', categoria_id: 9 },
+      { id: 10, label: 'Pagos Créditos', categoria_id: 10 }
     ]
   }
 }
@@ -124,6 +124,9 @@ export default function Gastos() {
     }
 
     try {
+      const subcatConfig = CATEGORIAS_CONFIG[formData.categoria_tipo]?.subcategorias.find(s => s.id === parseInt(formData.subcategoria))
+      const categoria_id = subcatConfig?.categoria_id || 1
+
       const res = await fetch(`${API_URL}/gastos`, {
         method: 'POST',
         headers: {
@@ -133,10 +136,10 @@ export default function Gastos() {
         body: JSON.stringify({
           maquina_id: formData.maquina_id ? parseInt(formData.maquina_id) : null,
           operario_id: formData.operario_id ? parseInt(formData.operario_id) : null,
-          categoria_id: 1, // placeholder - usar subcategoria
+          categoria_id: categoria_id,
           monto_usd: parseFloat(formData.monto_usd),
           fecha: formData.fecha,
-          descripcion: formData.descripcion || `${formData.subcategoria} - ${CATEGORIAS_CONFIG[formData.categoria_tipo]?.label} (Tasa BCV: ${formData.tasa_bcv})`,
+          descripcion: (formData.descripcion || '') + ` [Tasa BCV: ${formData.tasa_bcv}]`,
           estado: 'pendiente'
         })
       })
