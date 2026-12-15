@@ -32,14 +32,31 @@ const CATEGORIAS_CONFIG = {
 }
 
 const formatFecha = (fechaIso) => {
+  if (!fechaIso) return '-'
   const fecha = new Date(fechaIso + 'T00:00:00')
   const opciones = { day: 'numeric', month: 'long', year: 'numeric' }
   return fecha.toLocaleDateString('es-ES', opciones)
 }
 
+const getSubcategoriaLabel = (categoriaId) => {
+  for (const tipo of Object.values(CATEGORIAS_CONFIG)) {
+    const sub = tipo.subcategorias.find(s => s.categoria_id === categoriaId)
+    if (sub) return sub.label
+  }
+  return '-'
+}
+
+const getCategoriaTipo = (categoriaId) => {
+  for (const [tipo, config] of Object.entries(CATEGORIAS_CONFIG)) {
+    const found = config.subcategorias.find(s => s.categoria_id === categoriaId)
+    if (found) return config.label
+  }
+  return '-'
+}
+
 const extractTasaBCV = (descripcion) => {
   const match = descripcion?.match(/\[Tasa BCV: ([\d.]+)\]/)
-  return match ? parseFloat(match[1]).toFixed(2) : '-'
+  return match ? match[1] : '-'
 }
 
 export default function Gastos() {
@@ -55,7 +72,7 @@ export default function Gastos() {
 
   const [formData, setFormData] = useState({
     fecha: new Date().toISOString().split('T')[0],
-    categoria_tipo: '', // maquinaria, operario, personal
+    categoria_tipo: '',
     subcategoria: '',
     maquina_id: '',
     operario_id: '',
@@ -396,8 +413,9 @@ export default function Gastos() {
                 <tr style={{ borderBottom: '1px solid #2e3238' }}>
                   <th className="text-left p-2" style={{ color: '#d4a03a' }}>Fecha</th>
                   <th className="text-left p-2" style={{ color: '#d4a03a' }}>Categoría</th>
+                  <th className="text-left p-2" style={{ color: '#d4a03a' }}>Subcategoría</th>
                   <th className="text-left p-2" style={{ color: '#d4a03a' }}>Monto USD</th>
-                  <th className="text-left p-2" style={{ color: '#d4a03a' }}>Tasa BCV</th>
+                  <th className="text-left p-2" style={{ color: '#d4a03a' }}>Monto BCV</th>
                   <th className="text-left p-2" style={{ color: '#d4a03a' }}>Estado</th>
                   <th className="text-left p-2" style={{ color: '#d4a03a' }}>Acciones</th>
                 </tr>
@@ -406,7 +424,8 @@ export default function Gastos() {
                 {gastos.map(g => (
                   <tr key={g.id} style={{ borderBottom: '1px solid #2e3238' }}>
                     <td className="p-2">{formatFecha(g.fecha)}</td>
-                    <td className="p-2">{g.categoria_nombre || '-'}</td>
+                    <td className="p-2">{getCategoriaTipo(g.categoria_id)}</td>
+                    <td className="p-2">{getSubcategoriaLabel(g.categoria_id)}</td>
                     <td className="p-2">${parseFloat(g.monto_usd).toFixed(2)}</td>
                     <td className="p-2">{extractTasaBCV(g.descripcion)}</td>
                     <td className="p-2" style={{ color: g.estado === 'aprobado' ? '#4cb07a' : g.estado === 'pendiente' ? '#f07a35' : '#ef6b5e' }}>
