@@ -74,7 +74,8 @@ export default function Gastos() {
           tasa: parseFloat(formData.tasa_bcv),
           fecha: formData.fecha,
           descripcion: formData.descripcion || null,
-          evidencia_url: null
+          evidencia_url: null,
+          estado: 'pendiente'
         })
       })
 
