@@ -166,17 +166,17 @@ export default function Ingresos() {
 
   const calcularTotalUSD = () => {
     return Object.entries(form.maquinas_trabajo).reduce((total, [maquina_id, trabajo]) => {
-      const maquina = maquinas.find(m => m.maquina_id === parseInt(maquina_id))
+      const maquina = maquinasDelContrato.find(m => m.maquina_id === parseInt(maquina_id))
       if (!maquina) return total
 
       let monto = 0
       if (maquina.tipo_pago === 'diario') {
-        const dias = parseFloat(trabajo.dias) || 0
-        monto = dias * (maquina.tarifa_diaria || 0)
+        const dias = parseFloat(trabajo?.dias) || 0
+        monto = dias * (parseFloat(maquina.tarifa_diaria) || 0)
       } else {
-        const horas_dia = parseFloat(trabajo.horas_dia) || 0
-        const horas_noche = parseFloat(trabajo.horas_noche) || 0
-        monto = (horas_dia * (maquina.tarifa_hora_dia || 0)) + (horas_noche * (maquina.tarifa_hora_noche || 0))
+        const horas_dia = parseFloat(trabajo?.horas_dia) || 0
+        const horas_noche = parseFloat(trabajo?.horas_noche) || 0
+        monto = (horas_dia * (parseFloat(maquina.tarifa_hora_dia) || 0)) + (horas_noche * (parseFloat(maquina.tarifa_hora_noche) || 0))
       }
       return total + monto
     }, 0)
@@ -347,8 +347,8 @@ export default function Ingresos() {
                   <div className="text-xs text-gray-400">Sin asignaciones activas</div>
                 ) : (
                   maquinasDelContrato.filter(maq => asignaciones.some(a => a.maquina_id === maq.maquina_id && !a.fecha_fin)).map(maq => {
-                    const dias = parseFloat(form.maquinas_trabajo[maq.maquina_id]) || 0
-                    const subtotal = dias * (maq.tarifa_diaria || 0)
+                    const dias = parseFloat(form.maquinas_trabajo[maq.maquina_id]?.dias) || 0
+                    const subtotal = dias * (parseFloat(maq.tarifa_diaria) || 0)
                     return (
                       <div key={maq.maquina_id} className="p-3 rounded flex flex-col gap-2" style={{ background: '#0e0f11', border: '1px solid #2e3238' }}>
                         <div className="text-center">
