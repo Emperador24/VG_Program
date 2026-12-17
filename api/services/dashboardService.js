@@ -8,19 +8,19 @@ export const dashboardService = {
       const inicioMes = new Date(new Date().getFullYear(), new Date().getMonth(), 1).toISOString().split('T')[0];
 
       const [gHoy, gSem, gMes, iHoy, iSem, iMes, mTot, mAsig, oAct, oLic] = await Promise.all([
-        pool.query(`SELECT COALESCE(SUM(monto_usd), 0) as total FROM gastos WHERE fecha = $1 AND estado = 'pendiente'`, [hoy]),
-        pool.query(`SELECT COALESCE(SUM(monto_usd), 0) as total FROM gastos WHERE fecha >= $1 AND estado = 'pendiente'`, [inicioSemana]),
-        pool.query(`SELECT COALESCE(SUM(monto_usd), 0) as total FROM gastos WHERE fecha >= $1 AND estado = 'pendiente'`, [inicioMes]),
-        pool.query(`SELECT COALESCE(SUM(monto_usd), 0) as total FROM ingresos WHERE fecha = $1`, [hoy]),
-        pool.query(`SELECT COALESCE(SUM(monto_usd), 0) as total FROM ingresos WHERE fecha >= $1`, [inicioSemana]),
-        pool.query(`SELECT COALESCE(SUM(monto_usd), 0) as total FROM ingresos WHERE fecha >= $1`, [inicioMes]),
+        pool.query(`SELECT COALESCE(SUM(monto_usd), 0) as total FROM gastos WHERE fecha = $1 AND estado = 'aprobado'`, [hoy]),
+        pool.query(`SELECT COALESCE(SUM(monto_usd), 0) as total FROM gastos WHERE fecha >= $1 AND estado = 'aprobado'`, [inicioSemana]),
+        pool.query(`SELECT COALESCE(SUM(monto_usd), 0) as total FROM gastos WHERE fecha >= $1 AND estado = 'aprobado'`, [inicioMes]),
+        pool.query(`SELECT COALESCE(SUM(monto_usd), 0) as total FROM ingresos WHERE fecha = $1 AND estado = 'registrado'`, [hoy]),
+        pool.query(`SELECT COALESCE(SUM(monto_usd), 0) as total FROM ingresos WHERE fecha >= $1 AND estado = 'registrado'`, [inicioSemana]),
+        pool.query(`SELECT COALESCE(SUM(monto_usd), 0) as total FROM ingresos WHERE fecha >= $1 AND estado = 'registrado'`, [inicioMes]),
         pool.query(`SELECT COUNT(*) as total FROM maquinas`),
         pool.query(`SELECT COUNT(DISTINCT maquina_id) as total FROM asignaciones WHERE fecha_fin IS NULL`),
         pool.query(`SELECT COUNT(*) as total FROM operarios`),
         pool.query(`SELECT COUNT(*) as total FROM operarios WHERE estado = 'licencia'`),
       ]);
 
-      console.log('✅ KPIs calculated:', { gHoy: gHoy.rows[0].total, mTot: mTot.rows[0].total });
+      console.log('✅ KPIs calculated:', { gHoy: gHoy.rows[0].total, iMes: iMes.rows[0].total, mTot: mTot.rows[0].total });
 
       return {
         gastoHoy: parseFloat(gHoy.rows[0].total) || 0,
@@ -41,47 +41,72 @@ export const dashboardService = {
   },
 
   async getGastosPorCategoria(dias = 30) {
-    const fecha_inicio = new Date(Date.now() - dias * 24 * 60 * 60 * 1000).toISOString().split('T')[0];
-    const result = await pool.query(
-      `SELECT c.nombre, COUNT(g.id) as cantidad, SUM(g.monto_usd) as total FROM gastos g JOIN categorias_gasto c ON g.categoria_id = c.id WHERE g.fecha >= $1 AND g.estado = 'aprobado' GROUP BY c.id, c.nombre ORDER BY total DESC`,
-      [fecha_inicio]
-    );
-    return result.rows;
+    try {
+      const fecha_inicio = new Date(Date.now() - dias * 24 * 60 * 60 * 1000).toISOString().split('T')[0];
+      const result = await pool.query(
+        `SELECT c.nombre, COUNT(g.id) as cantidad, SUM(g.monto_usd) as total FROM gastos g JOIN categorias_gasto c ON g.categoria_id = c.id WHERE g.fecha >= $1 AND g.estado = 'aprobado' GROUP BY c.id, c.nombre ORDER BY total DESC`,
+        [fecha_inicio]
+      );
+      return result.rows;
+    } catch (error) {
+      console.error('❌ Error getGastosPorCategoria:', error);
+      return [];
+    }
   },
 
   async getIngresosPorCliente(dias = 30) {
-    const fecha_inicio = new Date(Date.now() - dias * 24 * 60 * 60 * 1000).toISOString().split('T')[0];
-    const result = await pool.query(
-      `SELECT c.nombre, COUNT(i.id) as cantidad, SUM(i.monto_usd) as total FROM ingresos i JOIN clientes c ON i.cliente_id = c.id WHERE i.fecha >= $1 AND i.estado = 'registrado' GROUP BY c.id, c.nombre ORDER BY total DESC`,
-      [fecha_inicio]
-    );
-    return result.rows;
+    try {
+      const fecha_inicio = new Date(Date.now() - dias * 24 * 60 * 60 * 1000).toISOString().split('T')[0];
+      const result = await pool.query(
+        `SELECT c.nombre, COUNT(i.id) as cantidad, SUM(i.monto_usd) as total FROM ingresos i JOIN clientes c ON i.cliente_id = c.id WHERE i.fecha >= $1 AND i.estado = 'registrado' GROUP BY c.id, c.nombre ORDER BY total DESC`,
+        [fecha_inicio]
+      );
+      return result.rows;
+    } catch (error) {
+      console.error('❌ Error getIngresosPorCliente:', error);
+      return [];
+    }
   },
 
   async getUltimosGastos(limite = 5) {
-    const result = await pool.query(
-      `SELECT g.*, c.nombre as categoria_nombre, m.codigo as maquina_codigo FROM gastos g LEFT JOIN categorias_gasto c ON g.categoria_id = c.id LEFT JOIN maquinas m ON g.maquina_id = m.id WHERE g.estado = 'aprobado' ORDER BY g.fecha DESC LIMIT $1`,
-      [limite]
-    );
-    return result.rows;
+    try {
+      const result = await pool.query(
+        `SELECT g.*, c.nombre as categoria_nombre, m.codigo as maquina_codigo FROM gastos g LEFT JOIN categorias_gasto c ON g.categoria_id = c.id LEFT JOIN maquinas m ON g.maquina_id = m.id WHERE g.estado = 'aprobado' ORDER BY g.fecha DESC LIMIT $1`,
+        [limite]
+      );
+      return result.rows;
+    } catch (error) {
+      console.error('❌ Error getUltimosGastos:', error);
+      return [];
+    }
   },
 
   async getUltimosIngresos(limite = 5) {
-    const result = await pool.query(
-      `SELECT i.*, c.nombre as cliente_nombre FROM ingresos i LEFT JOIN clientes c ON i.cliente_id = c.id WHERE i.estado = 'registrado' ORDER BY i.fecha DESC LIMIT $1`,
-      [limite]
-    );
-    return result.rows;
+    try {
+      const result = await pool.query(
+        `SELECT i.*, c.nombre as cliente_nombre FROM ingresos i LEFT JOIN clientes c ON i.cliente_id = c.id WHERE i.estado = 'registrado' ORDER BY i.fecha DESC LIMIT $1`,
+        [limite]
+      );
+      return result.rows;
+    } catch (error) {
+      console.error('❌ Error getUltimosIngresos:', error);
+      return [];
+    }
   },
 
   async getAlertas() {
-    const alertas = [];
-    const maq = await pool.query(`SELECT COUNT(*) as total FROM maquinas m LEFT JOIN asignaciones a ON m.id = a.maquina_id AND a.fecha_fin IS NULL WHERE m.estado = 'activo' AND a.id IS NULL`);
-    if (maq.rows[0].total > 0) alertas.push({ tipo: 'warning', mensaje: `${maq.rows[0].total} máquinas sin asignar` });
+    try {
+      const alertas = [];
+      const maq = await pool.query(`SELECT COUNT(*) as total FROM maquinas m LEFT JOIN asignaciones a ON m.id = a.maquina_id AND a.fecha_fin IS NULL WHERE m.estado = 'activo' AND a.id IS NULL`);
+      if (maq.rows[0].total > 0) alertas.push({ tipo: 'warning', mensaje: `${maq.rows[0].total} máquinas sin asignar` });
 
-    const gast = await pool.query(`SELECT COUNT(*) as total FROM gastos WHERE estado = 'pendiente'`);
-    if (gast.rows[0].total > 0) alertas.push({ tipo: 'info', mensaje: `${gast.rows[0].total} gastos pendientes` });
+      const gast = await pool.query(`SELECT COUNT(*) as total FROM gastos WHERE estado = 'pendiente'`);
+      if (gast.rows[0].total > 0) alertas.push({ tipo: 'info', mensaje: `${gast.rows[0].total} gastos pendientes de aprobación` });
 
-    return alertas;
+      return alertas;
+    } catch (error) {
+      console.error('❌ Error getAlertas:', error);
+      return [];
+    }
   },
 };
