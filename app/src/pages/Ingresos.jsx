@@ -213,7 +213,7 @@ export default function Ingresos() {
         tasa_bcv: parseFloat(form.tasa_bcv),
         monto_bolivares: calcularTotalBCV(),
         maquinas_trabajo: form.maquinas_trabajo,
-        estado: 'cobrado'
+        estado: 'registrado'
       }
 
       const res = await fetch(`${API_URL}/ingresos`, {
