@@ -4,23 +4,31 @@ import { useApi } from '../hooks/useApi'
 
 const API_URL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:3000/api'
 
+const formatFecha = (fechaIso) => {
+  if (!fechaIso) return '-'
+  const fecha = new Date(fechaIso + 'T00:00:00')
+  const opciones = { day: '2-digit', month: '2-digit', year: 'numeric' }
+  return fecha.toLocaleDateString('es-ES', opciones)
+}
+
 export default function Dashboard() {
   const [kpis, setKpis] = useState({ gastoHoy: 0, gastoSemana: 0, gastoMes: 0, ingresosMes: 0, ganancia: 0 })
   const { data: flota, loading: flotaLoading } = useApi(`${API_URL}/maquinas`)
   const { data: gastosPorCategoria, loading: categLoading } = useApi(`${API_URL}/dashboard/gastos-categoria`)
   const [alertas, setAlertas] = useState([])
+  const [ultGastos, setUltGastos] = useState([])
+  const [ultIngresos, setUltIngresos] = useState([])
+  const token = localStorage.getItem('token')
 
   useEffect(() => {
-    const token = localStorage.getItem('token')
-
-    // Cargar KPIs (lo más importante primero)
+    // Cargar KPIs
     fetch(`${API_URL}/dashboard/kpis`, {
       headers: { Authorization: `Bearer ${token}` }
     })
       .then(async res => {
         const data = await res.json()
         if (!res.ok) {
-          console.error('KPI Error response:', data)
+          console.error('KPI Error:', data)
           return null
         }
         return data
@@ -38,14 +46,30 @@ export default function Dashboard() {
       })
       .catch(err => console.error('KPI Error:', err))
 
-    // Cargar alertas (segundo)
+    // Cargar alertas
     fetch(`${API_URL}/dashboard/alertas`, {
       headers: { Authorization: `Bearer ${token}` }
     })
       .then(res => res.json())
       .then(data => setAlertas(Array.isArray(data) ? data : []))
       .catch(err => console.error('Alertas Error:', err))
-  }, [])
+
+    // Cargar últimos gastos
+    fetch(`${API_URL}/dashboard/ultimos-gastos`, {
+      headers: { Authorization: `Bearer ${token}` }
+    })
+      .then(res => res.json())
+      .then(data => setUltGastos(Array.isArray(data) ? data : []))
+      .catch(err => console.error('Últimos gastos Error:', err))
+
+    // Cargar últimos ingresos
+    fetch(`${API_URL}/dashboard/ultimos-ingresos`, {
+      headers: { Authorization: `Bearer ${token}` }
+    })
+      .then(res => res.json())
+      .then(data => setUltIngresos(Array.isArray(data) ? data : []))
+      .catch(err => console.error('Últimos ingresos Error:', err))
+  }, [token])
 
   const flotaFiltrada = Array.isArray(flota) ? flota.slice(0, 5) : []
   const estadosColor = {
@@ -60,7 +84,7 @@ export default function Dashboard() {
         Dashboard
       </h1>
 
-      {/* KPI Cards - Siempre visibles */}
+      {/* KPI Cards */}
       <div className="grid grid-cols-2 lg:grid-cols-5 gap-4">
         {[
           { label: 'GASTO HOY', value: kpis.gastoHoy, color: '#d4a03a' },
@@ -79,18 +103,16 @@ export default function Dashboard() {
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        {/* Flota - Carga con skeleton */}
+        {/* Flota */}
         <div className="p-4 rounded" style={{ background: '#181a1e', border: '1px solid #2e3238' }}>
-          <h2 className="text-lg font-bold mb-4" style={{ color: '#d4a03a' }}>
-            Flota Hoy
-          </h2>
+          <h2 className="text-lg font-bold mb-4" style={{ color: '#d4a03a' }}>Flota Hoy</h2>
           <div className="space-y-2 max-h-64 overflow-y-auto">
             {flotaLoading ? (
               <div className="text-gray-400">Cargando...</div>
             ) : flotaFiltrada.length > 0 ? (
               flotaFiltrada.map(maquina => (
                 <div key={maquina.id} className="flex justify-between text-sm p-2 rounded" style={{ background: '#0e0f1140' }}>
-                  <span className="text-gray-200">{maquina.codigo.toUpperCase() || 'N/A'}</span>
+                  <span className="text-gray-200">{maquina.codigo.toUpperCase()}</span>
                   <span style={{ color: estadosColor[maquina.estado] || '#a3aab3' }}>
                     {maquina.estado || 'Sin asignar'}
                   </span>
@@ -104,9 +126,7 @@ export default function Dashboard() {
 
         {/* Alertas */}
         <div className="p-4 rounded" style={{ background: '#181a1e', border: '1px solid #2e3238' }}>
-          <h2 className="text-lg font-bold mb-4" style={{ color: '#d4a03a' }}>
-            Alertas
-          </h2>
+          <h2 className="text-lg font-bold mb-4" style={{ color: '#d4a03a' }}>Alertas</h2>
           <div className="space-y-2 max-h-64 overflow-y-auto">
             {alertas.length > 0 ? (
               alertas.map((alerta, idx) => (
@@ -121,12 +141,10 @@ export default function Dashboard() {
         </div>
       </div>
 
-      {/* Gráficos - Lazy load */}
+      {/* Gastos por Categoría */}
       {!categLoading && Array.isArray(gastosPorCategoria) && gastosPorCategoria.length > 0 && (
         <div className="p-4 rounded" style={{ background: '#181a1e', border: '1px solid #2e3238' }}>
-          <h2 className="text-lg font-bold mb-4" style={{ color: '#d4a03a' }}>
-            Gastos por Categoría
-          </h2>
+          <h2 className="text-lg font-bold mb-4" style={{ color: '#d4a03a' }}>Gastos por Categoría</h2>
           <ResponsiveContainer width="100%" height={300}>
             <PieChart>
               <Pie data={gastosPorCategoria} dataKey="total" label nameKey="nombre">
@@ -136,6 +154,60 @@ export default function Dashboard() {
               </Pie>
             </PieChart>
           </ResponsiveContainer>
+        </div>
+      )}
+
+      {/* Últimos Gastos */}
+      {ultGastos.length > 0 && (
+        <div className="p-4 rounded" style={{ background: '#181a1e', border: '1px solid #2e3238' }}>
+          <h2 className="text-lg font-bold mb-4" style={{ color: '#d4a03a' }}>Últimos Gastos</h2>
+          <div className="overflow-x-auto">
+            <table className="w-full text-xs">
+              <thead>
+                <tr style={{ borderBottom: '1px solid #2e3238' }}>
+                  <th className="text-left p-2" style={{ color: '#d4a03a' }}>Fecha</th>
+                  <th className="text-left p-2" style={{ color: '#d4a03a' }}>Categoría</th>
+                  <th className="text-left p-2" style={{ color: '#d4a03a' }}>Monto USD</th>
+                </tr>
+              </thead>
+              <tbody>
+                {ultGastos.map(g => (
+                  <tr key={g.id} style={{ borderBottom: '1px solid #2e3238' }}>
+                    <td className="p-2">{formatFecha(g.fecha)}</td>
+                    <td className="p-2">{g.categoria_nombre || '-'}</td>
+                    <td className="p-2 text-yellow-500">${parseFloat(g.monto_usd).toFixed(2)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      )}
+
+      {/* Últimos Ingresos */}
+      {ultIngresos.length > 0 && (
+        <div className="p-4 rounded" style={{ background: '#181a1e', border: '1px solid #2e3238' }}>
+          <h2 className="text-lg font-bold mb-4" style={{ color: '#d4a03a' }}>Últimos Ingresos</h2>
+          <div className="overflow-x-auto">
+            <table className="w-full text-xs">
+              <thead>
+                <tr style={{ borderBottom: '1px solid #2e3238' }}>
+                  <th className="text-left p-2" style={{ color: '#d4a03a' }}>Fecha</th>
+                  <th className="text-left p-2" style={{ color: '#d4a03a' }}>Cliente</th>
+                  <th className="text-left p-2" style={{ color: '#d4a03a' }}>Monto USD</th>
+                </tr>
+              </thead>
+              <tbody>
+                {ultIngresos.map(i => (
+                  <tr key={i.id} style={{ borderBottom: '1px solid #2e3238' }}>
+                    <td className="p-2">{formatFecha(i.fecha)}</td>
+                    <td className="p-2">{i.cliente_nombre || '-'}</td>
+                    <td className="p-2 text-green-500">${parseFloat(i.monto_usd).toFixed(2)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
         </div>
       )}
     </div>
