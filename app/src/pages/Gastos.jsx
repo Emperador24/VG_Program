@@ -169,7 +169,7 @@ export default function Gastos() {
           monto_usd: parseFloat(formData.monto_usd),
           fecha: formData.fecha,
           descripcion: (formData.descripcion || '') + ` [Tasa BCV: ${formData.tasa_bcv}]`,
-          estado: 'pendiente'
+          estado: 'aprobado'
         })
       })
 
