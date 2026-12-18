@@ -30,6 +30,13 @@ export const dashboardService = {
       const gastoMes = parseFloat(gMes.rows[0].total) || 0;
       const ingresoMes = parseFloat(iMes.rows[0].total) || 0;
 
+      console.log('💰 DEBUG KPIs:', {
+        gastoMes,
+        ingresoMes,
+        ganancia: ingresoMes - gastoMes,
+        iMesQuery: iMes.rows[0]
+      });
+
       const result = {
         gastoHoy: parseFloat(gHoy.rows[0].total) || 0,
         gastoSemana: parseFloat(gSem.rows[0].total) || 0,

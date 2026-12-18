@@ -17,6 +17,15 @@ const formatFecha = (fechaIso) => {
   }
 }
 
+const formatDinero = (monto) => {
+  return new Intl.NumberFormat('es-ES', {
+    style: 'currency',
+    currency: 'USD',
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2
+  }).format(monto || 0)
+}
+
 export default function Dashboard() {
   const [kpis, setKpis] = useState({ gastoHoy: 0, gastoSemana: 0, gastoMes: 0, ingresosMes: 0, ganancia: 0 })
   const { data: flota, loading: flotaLoading } = useApi(`${API_URL}/maquinas`)
@@ -103,7 +112,7 @@ export default function Dashboard() {
           <div key={idx} className="p-4 rounded" style={{ background: '#181a1e', border: '1px solid #2e3238' }}>
             <p className="text-xs text-gray-400 mb-1">{kpi.label}</p>
             <p className="text-2xl font-bold" style={{ color: kpi.color }}>
-              ${kpi.value.toFixed(2)}
+              {formatDinero(kpi.value)}
             </p>
           </div>
         ))}
@@ -113,10 +122,10 @@ export default function Dashboard() {
       <div className="p-4 rounded" style={{ background: '#181a1e', border: '1px solid #2e3238' }}>
         <p className="text-xs text-gray-400 mb-2">GANANCIA MES</p>
         <p className="text-3xl font-bold" style={{ color: kpis.ganancia >= 0 ? '#4cb07a' : '#ef6b5e' }}>
-          ${kpis.ganancia.toFixed(2)}
+          {formatDinero(kpis.ganancia)}
         </p>
         <p className="text-xs text-gray-500 mt-2">
-          Ingresos (${kpis.ingresosMes.toFixed(2)}) - Gastos (${kpis.gastoMes.toFixed(2)})
+          Ingresos {formatDinero(kpis.ingresosMes)} - Gastos {formatDinero(kpis.gastoMes)}
         </p>
       </div>
 
