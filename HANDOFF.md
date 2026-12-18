@@ -25,6 +25,28 @@ Se realizó un análisis completo y se arreglaron todos los problemas reportados
 
 ---
 
+### 6. ❌ INGRESOS NO APARECEN EN DASHBOARD
+**Problema:** Los ingresos no aparecían en el dashboard porque el código buscaba columna `estado` pero la tabla `ingresos` usa `estado_cobro`.
+
+**Raíz:** Inconsistencia de schema - tabla `ingresos` tiene `estado_cobro` (VARCHAR 20) pero el código esperaba `estado`.
+
+**Solución:**
+- `api/migrations/028_add_estado_to_ingresos.sql`: Agregar columna `estado` a tabla ingresos
+  - Mapea `estado_cobro='cobrado'` → `estado='registrado'`
+  - Mapea `estado_cobro='parcial'` → `estado='parcial'`
+  - Mapea NULL → `estado='registrado'`
+
+- `api/services/ingresosService.js`: Use COALESCE para retrocompatibilidad
+  - `COALESCE(i.estado, i.estado_cobro)` en queries
+
+- `api/services/dashboardService.js`: Fix KPI queries
+  - getKPIs: Busca `COALESCE(estado, estado_cobro) = 'registrado' OR estado_cobro = 'cobrado'`
+  - getUltimosIngresos: Selecciona COALESCE para estado alias
+
+**Status:** ✅ Arreglado - Ingresos ahora aparecerán en dashboard
+
+---
+
 ## 🔧 Bugs Anteriores Identificados y Arreglados
 
 ### 1. ❌ FECHAS GUARDADAS UN DÍA ANTES
@@ -175,7 +197,9 @@ Si después del redeploy algo sigue sin funcionar, revisar los logs en Render:
 
 | Commit | Descripción |
 |--------|-------------|
+| 1385d98 | **FIX:** Add estado column to ingresos, fix dashboard queries |
 | a8add1f | **FIX:** Ingresos numeric error (object→numeric conversion) |
+| b731c27 | docs: Add Ingresos numeric error fix to HANDOFF |
 | a38e33c | docs: Updated HANDOFF with complete fix summary |
 | e814cd8 | **COMPLETE FIX:** All gastos/ingresos/dashboard bugs resolved |
 
