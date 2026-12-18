@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react'
-import { Check, X, Plus } from 'lucide-react'
+import { Check, X, Plus, Trash2 } from 'lucide-react'
 
 const API_URL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:3000/api'
 
@@ -160,8 +160,6 @@ export default function Gastos() {
         return
       }
 
-      console.log('📝 Enviando gasto:', { categoria_tipo: formData.categoria_tipo, subcategoria: formData.subcategoria, categoria_id, label: subcatConfig?.label })
-
       const res = await fetch(`${API_URL}/gastos`, {
         method: 'POST',
         headers: {
@@ -180,8 +178,6 @@ export default function Gastos() {
       })
 
       if (res.ok) {
-        const result = await res.json()
-        console.log('✅ Gasto guardado con categoria_id:', result.categoria_id)
         setFormData({
           fecha: new Date().toISOString().split('T')[0],
           categoria_tipo: '',
@@ -239,6 +235,32 @@ export default function Gastos() {
       if (res.ok) {
         await fetchGastos()
         alert('Gasto rechazado')
+      } else {
+        const error = await res.json()
+        alert(`Error: ${error.error || 'Error desconocido'}`)
+      }
+    } catch (err) {
+      alert('Error: ' + err.message)
+    }
+  }
+
+  const handleEliminar = async (id) => {
+    if (!confirm('¿Estás seguro de que quieres eliminar este gasto?')) {
+      return
+    }
+
+    try {
+      const res = await fetch(`${API_URL}/gastos/${id}`, {
+        method: 'DELETE',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${token}`
+        }
+      })
+
+      if (res.ok) {
+        await fetchGastos()
+        alert('Gasto eliminado')
       } else {
         const error = await res.json()
         alert(`Error: ${error.error || 'Error desconocido'}`)
@@ -442,6 +464,9 @@ export default function Gastos() {
                           </button>
                         </>
                       )}
+                      <button onClick={() => handleEliminar(g.id)} className="p-1" style={{ color: '#a3aab3' }}>
+                        <Trash2 size={14} />
+                      </button>
                     </td>
                   </tr>
                 ))}
