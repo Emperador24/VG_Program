@@ -89,10 +89,11 @@ router.post('/', async (req, res) => {
         monto_usd,
         monto_bolivares,
         tasa_bcv,
-        'registrado'
+        'cobrado'
       ]
-    )
+    );
 
+    console.log('✅ Ingreso creado:', result.rows[0]);
     res.status(201).json(result.rows[0])
   } catch (error) {
     console.error('Error creando ingreso:', error)
