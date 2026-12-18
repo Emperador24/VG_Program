@@ -207,6 +207,7 @@ export default function Ingresos() {
       const payload = {
         cliente_id: parseInt(form.cliente_id),
         contrato_id: parseInt(form.contrato_id),
+        fecha_ingreso: new Date().toISOString().split('T')[0],
         fecha_inicio: form.fecha_inicio,
         fecha_fin: form.fecha_fin,
         monto_usd: calcularTotalUSD(),

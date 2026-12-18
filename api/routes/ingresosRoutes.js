@@ -43,13 +43,12 @@ router.get('/', async (req, res) => {
 
 router.post('/', async (req, res) => {
   try {
-    const { cliente_id, contrato_id, fecha_inicio, fecha_fin, monto_usd, tasa_bcv, monto_bolivares, maquinas_trabajo, estado } = req.body
+    const { cliente_id, contrato_id, fecha_ingreso, fecha_inicio, fecha_fin, monto_usd, tasa_bcv, monto_bolivares, maquinas_trabajo, estado } = req.body
 
     console.log('💾 POST /ingresos RECIBIDO:', {
+      fecha_ingreso,
       fecha_inicio,
       fecha_fin,
-      tipo_inicio: typeof fecha_inicio,
-      tipo_fin: typeof fecha_fin,
       cliente_id,
       contrato_id,
       monto_usd,
@@ -79,7 +78,7 @@ router.post('/', async (req, res) => {
       `INSERT INTO ingresos (fecha, cliente_id, contrato_id, maquina_id, ubicacion_id, concepto, cantidad, monto_usd, monto_bs, tasa_diaria, estado_cobro, creado_por)
        VALUES ($1::DATE, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, 1) RETURNING *`,
       [
-        fecha_inicio,
+        fecha_ingreso || fecha_inicio,
         cliente_id,
         contrato_id,
         parseInt(Object.keys(maquinas_trabajo)[0]) || 1,
