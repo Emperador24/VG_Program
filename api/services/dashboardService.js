@@ -7,42 +7,40 @@ export const dashboardService = {
       const inicioSemana = new Date(Date.now() - 7 * 24 * 60 * 60 * 1000).toISOString().split('T')[0];
       const inicioMes = new Date(new Date().getFullYear(), new Date().getMonth(), 1).toISOString().split('T')[0];
 
-      console.log('📅 KPIs dates:', { hoy, inicioSemana, inicioMes });
+      console.log('📅 NEW KPIs calculation:', { hoy, inicioSemana, inicioMes });
 
-      const [gHoy, gSem, gMes, iHoy, iSem, iMes, mTot, mAsig, oAct, oLic] = await Promise.all([
-        pool.query(`SELECT COALESCE(SUM(monto_usd), 0) as total FROM gastos WHERE fecha = $1 AND estado = 'aprobado'`, [hoy]),
-        pool.query(`SELECT COALESCE(SUM(monto_usd), 0) as total FROM gastos WHERE fecha >= $1 AND estado = 'aprobado'`, [inicioSemana]),
-        pool.query(`SELECT COALESCE(SUM(monto_usd), 0) as total FROM gastos WHERE fecha >= $1 AND estado = 'aprobado'`, [inicioMes]),
-        pool.query(`SELECT COALESCE(SUM(monto_usd), 0) as total FROM ingresos WHERE fecha = $1 AND (COALESCE(estado, estado_cobro) = 'registrado' OR estado_cobro = 'cobrado')`, [hoy]),
-        pool.query(`SELECT COALESCE(SUM(monto_usd), 0) as total FROM ingresos WHERE fecha >= $1 AND (COALESCE(estado, estado_cobro) = 'registrado' OR estado_cobro = 'cobrado')`, [inicioSemana]),
-        pool.query(`SELECT COALESCE(SUM(monto_usd), 0) as total FROM ingresos WHERE fecha >= $1 AND (COALESCE(estado, estado_cobro) = 'registrado' OR estado_cobro = 'cobrado')`, [inicioMes]),
+      const [gHoy, gSem, gMes, iMes, mTot, mAsig, oAct] = await Promise.all([
+        // Gastos HOY - SIN filtro de estado, suma todo
+        pool.query(`SELECT COALESCE(SUM(monto_usd), 0) as total FROM gastos WHERE fecha = $1`, [hoy]),
+        // Gastos SEMANA - SIN filtro de estado, suma todo
+        pool.query(`SELECT COALESCE(SUM(monto_usd), 0) as total FROM gastos WHERE fecha >= $1`, [inicioSemana]),
+        // Gastos MES - SIN filtro de estado, suma todo
+        pool.query(`SELECT COALESCE(SUM(monto_usd), 0) as total FROM gastos WHERE fecha >= $1`, [inicioMes]),
+        // Ingresos MES - SUM todo sin filtro de estado
+        pool.query(`SELECT COALESCE(SUM(monto_usd), 0) as total FROM ingresos WHERE fecha >= $1`, [inicioMes]),
+        // Máquinas totales
         pool.query(`SELECT COUNT(*) as total FROM maquinas`),
+        // Máquinas asignadas
         pool.query(`SELECT COUNT(DISTINCT maquina_id) as total FROM asignaciones WHERE fecha_fin IS NULL`),
-        pool.query(`SELECT COUNT(*) as total FROM operarios`),
-        pool.query(`SELECT COUNT(*) as total FROM operarios WHERE estado = 'licencia'`),
+        // Operarios activos
+        pool.query(`SELECT COUNT(*) as total FROM operarios WHERE activo = true`),
       ]);
+
+      const gastoMes = parseFloat(gMes.rows[0].total) || 0;
+      const ingresoMes = parseFloat(iMes.rows[0].total) || 0;
 
       const result = {
         gastoHoy: parseFloat(gHoy.rows[0].total) || 0,
         gastoSemana: parseFloat(gSem.rows[0].total) || 0,
-        gastoMes: parseFloat(gMes.rows[0].total) || 0,
-        ingresoHoy: parseFloat(iHoy.rows[0].total) || 0,
-        ingresoSemana: parseFloat(iSem.rows[0].total) || 0,
-        ingresoMes: parseFloat(iMes.rows[0].total) || 0,
+        gastoMes: gastoMes,
+        ingresosMes: ingresoMes,
+        ganancia: ingresoMes - gastoMes,
         maquinasTotal: parseInt(mTot.rows[0].total) || 0,
         maquinasAsignadas: parseInt(mAsig.rows[0].total) || 0,
         operariosActivos: parseInt(oAct.rows[0].total) || 0,
-        operariosLicencia: parseInt(oLic.rows[0].total) || 0,
       };
 
-      console.log('✅ KPIs calculated:', result);
-      
-      // Debug: Check total gastos/ingresos without estado filter
-      const totalGastos = await pool.query(`SELECT COUNT(*) as count, SUM(monto_usd) as total FROM gastos`);
-      const totalIngresos = await pool.query(`SELECT COUNT(*) as count, SUM(monto_usd) as total FROM ingresos`);
-      console.log('📊 Total gastos in DB:', totalGastos.rows[0]);
-      console.log('📊 Total ingresos in DB:', totalIngresos.rows[0]);
-
+      console.log('✅ NEW KPIs (sin filtro de estado):', result);
       return result;
     } catch (error) {
       console.error('❌ Error calculating KPIs:', error);
