@@ -1,14 +1,31 @@
 # HANDOFF - V&G App
 
-## Estado Actual: 18 de Diciembre de 2026 (00:12 AM GMT-4)
+## Estado Actual: 18 de Diciembre de 2026 (13:56 PM GMT-4)
 
-### ✅ TODOS LOS BUGS ARREGLADOS
+### ✅ TODOS LOS BUGS ARREGLADOS (Incluyendo Ingresos)
 
 Se realizó un análisis completo y se arreglaron todos los problemas reportados en esta sesión:
 
 ---
 
 ## 🔧 Bugs Identificados y Arreglados
+
+### 5. ❌ ERROR AL CREAR INGRESO
+**Problema:** "Error: invalid input syntax for type numeric: "0[object Object][object Object]..."
+
+**Raíz:** El payload de Ingresos.jsx envía `maquinas_trabajo` como objeto complejo: `{ maquina_id: { dias: 1, horas_dia: 2 } }`. El backend intentaba sumar estos objetos directamente en el reduce, causando concatenación de strings con objetos.
+
+**Solución:**
+- `api/routes/ingresosRoutes.js` línea 86: Cambio de `sum + dias` a `sum + (parseFloat(trabajo?.dias) || 0)`
+- Extrae correctamente la propiedad `dias` de cada objeto trabajo
+- Cambio de `TO_DATE()` a `$1::DATE` para casting explícito
+- Cambio de default estado de 'cobrado' a 'registrado'
+
+**Status:** ✅ Arreglado
+
+---
+
+## 🔧 Bugs Anteriores Identificados y Arreglados
 
 ### 1. ❌ FECHAS GUARDADAS UN DÍA ANTES
 **Problema:** Cuando se registraba un gasto en Dec 18, se guardaba como Dec 17.
@@ -158,6 +175,8 @@ Si después del redeploy algo sigue sin funcionar, revisar los logs en Render:
 
 | Commit | Descripción |
 |--------|-------------|
+| a8add1f | **FIX:** Ingresos numeric error (object→numeric conversion) |
+| a38e33c | docs: Updated HANDOFF with complete fix summary |
 | e814cd8 | **COMPLETE FIX:** All gastos/ingresos/dashboard bugs resolved |
 
 ---
