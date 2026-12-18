@@ -125,14 +125,15 @@ export const gastosService = {
   async delete(id) {
     try {
       const result = await pool.query(
-        'UPDATE gastos SET estado = $1, actualizado_en = NOW() WHERE id = $2 RETURNING *',
-        ['anulado', id]
+        'DELETE FROM gastos WHERE id = $1 RETURNING *',
+        [id]
       );
 
       if (result.rows.length === 0) {
         throw new Error('Gasto no encontrado');
       }
 
+      console.log('✅ Gasto eliminado completamente:', id);
       return result.rows[0];
     } catch (error) {
       throw new Error(`Error: ${error.message}`);

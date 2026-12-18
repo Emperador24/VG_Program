@@ -9,15 +9,16 @@ export const dashboardService = {
 
       console.log('📅 NEW KPIs calculation:', { hoy, inicioSemana, inicioMes });
 
+      console.log('📊 KPI Queries - SIN FILTROS DE ESTADO');
       const [gHoy, gSem, gMes, iMes, mTot, mAsig, oAct] = await Promise.all([
-        // Gastos HOY - SIN filtro de estado, suma todo
-        pool.query(`SELECT COALESCE(SUM(monto_usd), 0) as total FROM gastos WHERE fecha = $1`, [hoy]),
-        // Gastos SEMANA - SIN filtro de estado, suma todo
-        pool.query(`SELECT COALESCE(SUM(monto_usd), 0) as total FROM gastos WHERE fecha >= $1`, [inicioSemana]),
-        // Gastos MES - SIN filtro de estado, suma todo
-        pool.query(`SELECT COALESCE(SUM(monto_usd), 0) as total FROM gastos WHERE fecha >= $1`, [inicioMes]),
-        // Ingresos MES - SUM todo sin filtro de estado
-        pool.query(`SELECT COALESCE(SUM(monto_usd), 0) as total FROM ingresos WHERE fecha >= $1`, [inicioMes]),
+        // Gastos HOY - SUM TODO sin filtros
+        pool.query(`SELECT COALESCE(SUM(monto_usd), 0) as total FROM gastos WHERE fecha = $1::DATE`, [hoy]),
+        // Gastos SEMANA - SUM TODO sin filtros
+        pool.query(`SELECT COALESCE(SUM(monto_usd), 0) as total FROM gastos WHERE fecha >= $1::DATE`, [inicioSemana]),
+        // Gastos MES - SUM TODO sin filtros
+        pool.query(`SELECT COALESCE(SUM(monto_usd), 0) as total FROM gastos WHERE fecha >= $1::DATE`, [inicioMes]),
+        // Ingresos MES - SUM TODO sin filtros
+        pool.query(`SELECT COALESCE(SUM(monto_usd), 0) as total FROM ingresos WHERE fecha >= $1::DATE`, [inicioMes]),
         // Máquinas totales
         pool.query(`SELECT COUNT(*) as total FROM maquinas`),
         // Máquinas asignadas
@@ -55,9 +56,9 @@ export const dashboardService = {
       const result = await pool.query(
         `SELECT c.id, c.nombre, COUNT(g.id) as cantidad, COALESCE(SUM(g.monto_usd), 0) as total
          FROM categorias_gasto c
-         LEFT JOIN gastos g ON g.categoria_id = c.id AND g.fecha >= $1 AND g.estado = 'aprobado'
+         LEFT JOIN gastos g ON g.categoria_id = c.id AND g.fecha >= $1
          GROUP BY c.id, c.nombre
-         HAVING COUNT(g.id) > 0
+         HAVING COALESCE(SUM(g.monto_usd), 0) > 0
          ORDER BY total DESC`,
         [fecha_inicio]
       );
@@ -109,12 +110,11 @@ export const dashboardService = {
     try {
       console.log('📥 getUltimosIngresos - límite:', limite);
       const result = await pool.query(
-        `SELECT i.id, i.fecha, i.cliente_id, i.monto_usd, i.concepto,
-                COALESCE(i.estado, i.estado_cobro) as estado,
+        `SELECT i.id, i.fecha, i.cliente_id, i.monto_usd, i.monto_bs as monto_bolivares, i.concepto,
+                COALESCE(i.estado, i.estado_cobro, 'registrado') as estado,
                 c.nombre as cliente_nombre
          FROM ingresos i
          LEFT JOIN clientes c ON i.cliente_id = c.id
-         WHERE COALESCE(i.estado, i.estado_cobro) = 'registrado' OR i.estado_cobro = 'cobrado'
          ORDER BY i.fecha DESC
          LIMIT $1`,
         [limite]
