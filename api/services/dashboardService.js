@@ -13,9 +13,9 @@ export const dashboardService = {
         pool.query(`SELECT COALESCE(SUM(monto_usd), 0) as total FROM gastos WHERE fecha = $1 AND estado = 'aprobado'`, [hoy]),
         pool.query(`SELECT COALESCE(SUM(monto_usd), 0) as total FROM gastos WHERE fecha >= $1 AND estado = 'aprobado'`, [inicioSemana]),
         pool.query(`SELECT COALESCE(SUM(monto_usd), 0) as total FROM gastos WHERE fecha >= $1 AND estado = 'aprobado'`, [inicioMes]),
-        pool.query(`SELECT COALESCE(SUM(monto_usd), 0) as total FROM ingresos WHERE fecha = $1 AND estado = 'registrado'`, [hoy]),
-        pool.query(`SELECT COALESCE(SUM(monto_usd), 0) as total FROM ingresos WHERE fecha >= $1 AND estado = 'registrado'`, [inicioSemana]),
-        pool.query(`SELECT COALESCE(SUM(monto_usd), 0) as total FROM ingresos WHERE fecha >= $1 AND estado = 'registrado'`, [inicioMes]),
+        pool.query(`SELECT COALESCE(SUM(monto_usd), 0) as total FROM ingresos WHERE fecha = $1 AND (COALESCE(estado, estado_cobro) = 'registrado' OR estado_cobro = 'cobrado')`, [hoy]),
+        pool.query(`SELECT COALESCE(SUM(monto_usd), 0) as total FROM ingresos WHERE fecha >= $1 AND (COALESCE(estado, estado_cobro) = 'registrado' OR estado_cobro = 'cobrado')`, [inicioSemana]),
+        pool.query(`SELECT COALESCE(SUM(monto_usd), 0) as total FROM ingresos WHERE fecha >= $1 AND (COALESCE(estado, estado_cobro) = 'registrado' OR estado_cobro = 'cobrado')`, [inicioMes]),
         pool.query(`SELECT COUNT(*) as total FROM maquinas`),
         pool.query(`SELECT COUNT(DISTINCT maquina_id) as total FROM asignaciones WHERE fecha_fin IS NULL`),
         pool.query(`SELECT COUNT(*) as total FROM operarios`),
@@ -111,11 +111,12 @@ export const dashboardService = {
     try {
       console.log('📥 getUltimosIngresos - límite:', limite);
       const result = await pool.query(
-        `SELECT i.id, i.fecha, i.cliente_id, i.monto_usd, i.concepto, i.estado,
+        `SELECT i.id, i.fecha, i.cliente_id, i.monto_usd, i.concepto,
+                COALESCE(i.estado, i.estado_cobro) as estado,
                 c.nombre as cliente_nombre
          FROM ingresos i
          LEFT JOIN clientes c ON i.cliente_id = c.id
-         WHERE i.estado = 'registrado'
+         WHERE COALESCE(i.estado, i.estado_cobro) = 'registrado' OR i.estado_cobro = 'cobrado'
          ORDER BY i.fecha DESC
          LIMIT $1`,
         [limite]

@@ -15,7 +15,7 @@ export const ingresosService = {
       const params = [];
 
       if (filtros.estado) {
-        query += ` AND i.estado = $${params.length + 1}`;
+        query += ` AND COALESCE(i.estado, i.estado_cobro) = $${params.length + 1}`;
         params.push(filtros.estado);
       }
       if (filtros.cliente_id) {
