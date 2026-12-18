@@ -7,13 +7,16 @@ router.use(authenticateToken);
 
 router.get('/', async (req, res) => {
   try {
+    console.log('📥 GET /gastos - filtros:', req.query);
     const filtros = {};
     if (req.query.estado) filtros.estado = req.query.estado;
     if (req.query.categoria_id) filtros.categoria_id = req.query.categoria_id;
     
     const gastos = await gastosService.getAll(filtros);
+    console.log('✅ Gastos encontrados:', gastos.length);
     res.json(gastos);
   } catch (error) {
+    console.error('❌ Error GET /gastos:', error);
     res.status(400).json({ error: error.message });
   }
 });
@@ -51,15 +54,14 @@ router.post('/', async (req, res) => {
     const { maquina_id, operario_id, categoria_id, monto_usd, fecha, descripcion, estado } = req.body;
     const creado_por = req.usuario?.id || 1;
     
-    console.log('📝 Crear gasto recibido:', { maquina_id, operario_id, categoria_id, monto_usd, fecha, creado_por });
+    console.log('📝 POST /gastos:', { maquina_id, operario_id, categoria_id, monto_usd, fecha, estado, creado_por });
     
     const gasto = await gastosService.create(maquina_id, operario_id, categoria_id, monto_usd, fecha, descripcion, estado, creado_por);
-    
-    console.log('✅ Gasto creado en DB:', { id: gasto.id, categoria_id: gasto.categoria_id });
+    console.log('✅ Gasto creado:', gasto.id);
     
     res.json(gasto);
   } catch (error) {
-    console.error('❌ Error crear gasto:', error.message);
+    console.error('❌ Error POST /gastos:', error.message);
     res.status(400).json({ error: error.message });
   }
 });
@@ -94,9 +96,12 @@ router.post('/:id/rechazar', async (req, res) => {
 
 router.delete('/:id', async (req, res) => {
   try {
+    console.log('🗑️ DELETE /gastos/:id', req.params.id);
     const gasto = await gastosService.delete(req.params.id);
+    console.log('✅ Gasto eliminado:', req.params.id);
     res.json({ mensaje: 'Gasto anulado', gasto });
   } catch (error) {
+    console.error('❌ Error DELETE:', error.message);
     res.status(400).json({ error: error.message });
   }
 });
