@@ -7,7 +7,7 @@ export const dashboardService = {
       const inicioSemana = new Date(Date.now() - 7 * 24 * 60 * 60 * 1000).toISOString().split('T')[0];
       const inicioMes = new Date(new Date().getFullYear(), new Date().getMonth(), 1).toISOString().split('T')[0];
 
-      console.log('📅 Dates:', { hoy, inicioSemana, inicioMes });
+      console.log('📅 KPIs dates:', { hoy, inicioSemana, inicioMes });
 
       const [gHoy, gSem, gMes, iHoy, iSem, iMes, mTot, mAsig, oAct, oLic] = await Promise.all([
         pool.query(`SELECT COALESCE(SUM(monto_usd), 0) as total FROM gastos WHERE fecha = $1 AND estado = 'aprobado'`, [hoy]),
@@ -53,10 +53,17 @@ export const dashboardService = {
   async getGastosPorCategoria(dias = 30) {
     try {
       const fecha_inicio = new Date(Date.now() - dias * 24 * 60 * 60 * 1000).toISOString().split('T')[0];
+      console.log('📊 getGastosPorCategoria - fecha_inicio:', fecha_inicio);
       const result = await pool.query(
-        `SELECT c.nombre, COUNT(g.id) as cantidad, SUM(g.monto_usd) as total FROM gastos g JOIN categorias_gasto c ON g.categoria_id = c.id WHERE g.fecha >= $1 AND g.estado = 'aprobado' GROUP BY c.id, c.nombre ORDER BY total DESC`,
+        `SELECT c.id, c.nombre, COUNT(g.id) as cantidad, COALESCE(SUM(g.monto_usd), 0) as total
+         FROM categorias_gasto c
+         LEFT JOIN gastos g ON g.categoria_id = c.id AND g.fecha >= $1 AND g.estado = 'aprobado'
+         GROUP BY c.id, c.nombre
+         HAVING COUNT(g.id) > 0
+         ORDER BY total DESC`,
         [fecha_inicio]
       );
+      console.log('✅ Gastos por categoría:', result.rows);
       return result.rows;
     } catch (error) {
       console.error('❌ Error getGastosPorCategoria:', error);
@@ -80,10 +87,19 @@ export const dashboardService = {
 
   async getUltimosGastos(limite = 5) {
     try {
+      console.log('📥 getUltimosGastos - límite:', limite);
       const result = await pool.query(
-        `SELECT g.*, c.nombre as categoria_nombre, m.codigo as maquina_codigo FROM gastos g LEFT JOIN categorias_gasto c ON g.categoria_id = c.id LEFT JOIN maquinas m ON g.maquina_id = m.id WHERE g.estado = 'aprobado' ORDER BY g.fecha DESC LIMIT $1`,
+        `SELECT g.id, g.fecha, g.categoria_id, g.monto_usd, g.descripcion, g.estado,
+                c.nombre as categoria_nombre, m.codigo as maquina_codigo
+         FROM gastos g
+         LEFT JOIN categorias_gasto c ON g.categoria_id = c.id
+         LEFT JOIN maquinas m ON g.maquina_id = m.id
+         WHERE g.estado = 'aprobado'
+         ORDER BY g.fecha DESC
+         LIMIT $1`,
         [limite]
       );
+      console.log('✅ Últimos gastos:', result.rows.length, result.rows);
       return result.rows;
     } catch (error) {
       console.error('❌ Error getUltimosGastos:', error);
@@ -93,10 +109,18 @@ export const dashboardService = {
 
   async getUltimosIngresos(limite = 5) {
     try {
+      console.log('📥 getUltimosIngresos - límite:', limite);
       const result = await pool.query(
-        `SELECT i.*, c.nombre as cliente_nombre FROM ingresos i LEFT JOIN clientes c ON i.cliente_id = c.id WHERE i.estado = 'registrado' ORDER BY i.fecha DESC LIMIT $1`,
+        `SELECT i.id, i.fecha, i.cliente_id, i.monto_usd, i.concepto, i.estado,
+                c.nombre as cliente_nombre
+         FROM ingresos i
+         LEFT JOIN clientes c ON i.cliente_id = c.id
+         WHERE i.estado = 'registrado'
+         ORDER BY i.fecha DESC
+         LIMIT $1`,
         [limite]
       );
+      console.log('✅ Últimos ingresos:', result.rows.length, result.rows);
       return result.rows;
     } catch (error) {
       console.error('❌ Error getUltimosIngresos:', error);

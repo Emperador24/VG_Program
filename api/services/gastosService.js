@@ -74,9 +74,9 @@ export const gastosService = {
 
       const result = await pool.query(
         `INSERT INTO gastos (maquina_id, operario_id, categoria_id, monto_usd, fecha, descripcion, estado, creado_por)
-         VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
+         VALUES ($1, $2, $3, $4, $5::DATE, $6, $7, $8)
          RETURNING *`,
-        [maquina_id, operario_id, categoria_id, monto_usd, fecha, descripcion, estado || 'pendiente', creado_por]
+        [maquina_id, operario_id, categoria_id, monto_usd, fecha, descripcion, estado || 'aprobado', creado_por]
       );
 
       const gasto = result.rows[0];

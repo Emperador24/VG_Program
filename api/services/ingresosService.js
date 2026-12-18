@@ -60,7 +60,7 @@ export const ingresosService = {
 
       const result = await pool.query(
         `INSERT INTO ingresos (cliente_id, maquina_id, fecha, monto_usd, monto_bolivares, tasa, descripcion, estado)
-         VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
+         VALUES ($1, $2, $3::DATE, $4, $5, $6, $7, $8)
          RETURNING *`,
         [cliente_id, maquina_id, fecha, monto_usd, monto_bolivares, tasa, descripcion, estado || 'registrado']
       );
