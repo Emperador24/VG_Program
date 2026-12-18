@@ -28,6 +28,7 @@ export const gastosService = {
       query += ' ORDER BY g.fecha DESC';
 
       const result = await pool.query(query, params);
+      console.log('📥 getAll gastos:', { count: result.rows.length, filtros });
       return result.rows;
     } catch (error) {
       throw new Error(`Error: ${error.message}`);
@@ -60,6 +61,17 @@ export const gastosService = {
         throw new Error('Categoría y monto requeridos');
       }
 
+      console.log('💾 CREATE gasto con:', {
+        maquina_id,
+        operario_id,
+        categoria_id,
+        monto_usd,
+        fecha,
+        estado,
+        creado_por,
+        descripcion: descripcion?.substring(0, 50) + '...'
+      });
+
       const result = await pool.query(
         `INSERT INTO gastos (maquina_id, operario_id, categoria_id, monto_usd, fecha, descripcion, estado, creado_por)
          VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
@@ -67,8 +79,18 @@ export const gastosService = {
         [maquina_id, operario_id, categoria_id, monto_usd, fecha, descripcion, estado || 'pendiente', creado_por]
       );
 
-      return result.rows[0];
+      const gasto = result.rows[0];
+      console.log('✅ Gasto creado:', {
+        id: gasto.id,
+        fecha: gasto.fecha,
+        categoria_id: gasto.categoria_id,
+        estado: gasto.estado,
+        monto_usd: gasto.monto_usd
+      });
+
+      return gasto;
     } catch (error) {
+      console.error('❌ Error CREATE gasto:', error.message);
       throw new Error(`Error: ${error.message}`);
     }
   },
