@@ -76,19 +76,19 @@ router.post('/', async (req, res) => {
 
     const result = await pool.query(
       `INSERT INTO ingresos (fecha, cliente_id, contrato_id, maquina_id, ubicacion_id, concepto, cantidad, monto_usd, monto_bs, tasa_diaria, estado_cobro, creado_por)
-       VALUES (TO_DATE($1, 'YYYY-MM-DD'), $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, 1) RETURNING *`,
+       VALUES ($1::DATE, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, 1) RETURNING *`,
       [
         fecha_inicio,
         cliente_id,
         contrato_id,
-        Object.keys(maquinas_trabajo)[0] || 1,
+        parseInt(Object.keys(maquinas_trabajo)[0]) || 1,
         ubicacion_id,
         concepto,
-        Object.values(maquinas_trabajo).reduce((sum, dias) => sum + dias, 0),
+        Object.values(maquinas_trabajo).reduce((sum, trabajo) => sum + (parseFloat(trabajo?.dias) || 0), 0),
         monto_usd,
         monto_bolivares,
         tasa_bcv,
-        'cobrado'
+        'registrado'
       ]
     )
 
