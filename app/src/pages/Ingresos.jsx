@@ -446,6 +446,7 @@ export default function Ingresos() {
               <th className="text-left p-2" style={{ color: '#d4a03a' }}>USD</th>
               <th className="text-left p-2" style={{ color: '#d4a03a' }}>BOLÍVARES</th>
               <th className="text-left p-2" style={{ color: '#d4a03a' }}>ESTADO</th>
+              <th className="text-left p-2" style={{ color: '#d4a03a' }}>ACCIONES</th>
             </tr>
           </thead>
           <tbody>
@@ -465,10 +466,19 @@ export default function Ingresos() {
                   <td className="p-2">
                     <span
                       className="px-2 py-1 rounded text-xs font-bold text-white"
-                      style={{ background: ingreso.estado === 'cobrado' ? '#4cb07a' : '#d4a03a' }}
+                      style={{ background: ingreso.estado === 'cobrado' || ingreso.estado === 'registrado' ? '#4cb07a' : '#d4a03a' }}
                     >
-                      {ingreso.estado}
+                      {ingreso.estado || ingreso.estado_cobro}
                     </span>
+                  </td>
+                  <td className="p-2 text-center">
+                    <button
+                      title="Ver detalles"
+                      className="text-gray-400 hover:text-blue-500 transition"
+                      onClick={() => alert(`Ingreso #${ingreso.id} - ${ingreso.cliente_nombre}`)}
+                    >
+                      👁️
+                    </button>
                   </td>
                 </tr>
               ))

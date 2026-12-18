@@ -20,9 +20,10 @@ router.get('/', async (req, res) => {
         i.concepto,
         i.cantidad,
         i.monto_usd,
-        i.monto_bs,
+        i.monto_bs as monto_bolivares,
         i.tasa_diaria,
         i.estado_cobro,
+        COALESCE(i.estado, i.estado_cobro) as estado,
         c.nombre as cliente_nombre,
         cc.fecha_inicio as contrato_fecha_inicio,
         cc.fecha_fin as contrato_fecha_fin
