@@ -7,6 +7,8 @@ export const dashboardService = {
       const inicioSemana = new Date(Date.now() - 7 * 24 * 60 * 60 * 1000).toISOString().split('T')[0];
       const inicioMes = new Date(new Date().getFullYear(), new Date().getMonth(), 1).toISOString().split('T')[0];
 
+      console.log('📅 Dates:', { hoy, inicioSemana, inicioMes });
+
       const [gHoy, gSem, gMes, iHoy, iSem, iMes, mTot, mAsig, oAct, oLic] = await Promise.all([
         pool.query(`SELECT COALESCE(SUM(monto_usd), 0) as total FROM gastos WHERE fecha = $1 AND estado = 'aprobado'`, [hoy]),
         pool.query(`SELECT COALESCE(SUM(monto_usd), 0) as total FROM gastos WHERE fecha >= $1 AND estado = 'aprobado'`, [inicioSemana]),
@@ -20,9 +22,7 @@ export const dashboardService = {
         pool.query(`SELECT COUNT(*) as total FROM operarios WHERE estado = 'licencia'`),
       ]);
 
-      console.log('✅ KPIs calculated:', { gHoy: gHoy.rows[0].total, iMes: iMes.rows[0].total, mTot: mTot.rows[0].total });
-
-      return {
+      const result = {
         gastoHoy: parseFloat(gHoy.rows[0].total) || 0,
         gastoSemana: parseFloat(gSem.rows[0].total) || 0,
         gastoMes: parseFloat(gMes.rows[0].total) || 0,
@@ -34,6 +34,16 @@ export const dashboardService = {
         operariosActivos: parseInt(oAct.rows[0].total) || 0,
         operariosLicencia: parseInt(oLic.rows[0].total) || 0,
       };
+
+      console.log('✅ KPIs calculated:', result);
+      
+      // Debug: Check total gastos/ingresos without estado filter
+      const totalGastos = await pool.query(`SELECT COUNT(*) as count, SUM(monto_usd) as total FROM gastos`);
+      const totalIngresos = await pool.query(`SELECT COUNT(*) as count, SUM(monto_usd) as total FROM ingresos`);
+      console.log('📊 Total gastos in DB:', totalGastos.rows[0]);
+      console.log('📊 Total ingresos in DB:', totalIngresos.rows[0]);
+
+      return result;
     } catch (error) {
       console.error('❌ Error calculating KPIs:', error);
       throw new Error(`Error en KPIs: ${error.message}`);
