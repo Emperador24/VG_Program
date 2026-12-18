@@ -1,20 +1,16 @@
 -- Migration 029: Fix categorias_gasto to match frontend expectations
 
--- Delete old categories
-DELETE FROM categorias_gasto;
+-- Update existing categories to match Gastos.jsx SUBCATEGORIAS_MAP
+UPDATE categorias_gasto SET nombre = 'Combustible', tipo = 'operativo' WHERE id = 1;
+UPDATE categorias_gasto SET nombre = 'Aceites y Lubricantes', tipo = 'operativo' WHERE id = 2;
+UPDATE categorias_gasto SET nombre = 'Repuestos y Mantenimiento', tipo = 'mantenimiento' WHERE id = 3;
+UPDATE categorias_gasto SET nombre = 'Comidas', tipo = 'operativo' WHERE id = 4;
+UPDATE categorias_gasto SET nombre = 'Hospedaje', tipo = 'operativo' WHERE id = 5;
+UPDATE categorias_gasto SET nombre = 'P2P', tipo = 'administrativo' WHERE id = 6;
+UPDATE categorias_gasto SET nombre = 'Alquiler', tipo = 'administrativo' WHERE id = 7;
+UPDATE categorias_gasto SET nombre = 'Préstamo', tipo = 'administrativo' WHERE id = 8;
+UPDATE categorias_gasto SET nombre = 'Gastos Diarios', tipo = 'operativo' WHERE id = 9;
+UPDATE categorias_gasto SET nombre = 'Pagos Créditos', tipo = 'administrativo' WHERE id = 10;
 
--- Insert correct categories that match Gastos.jsx SUBCATEGORIAS_MAP
-INSERT INTO categorias_gasto (id, nombre, tipo) VALUES
-(1, 'Combustible', 'operativo'),
-(2, 'Aceites y Lubricantes', 'operativo'),
-(3, 'Repuestos y Mantenimiento', 'mantenimiento'),
-(4, 'Comidas', 'operativo'),
-(5, 'Hospedaje', 'operativo'),
-(6, 'P2P', 'administrativo'),
-(7, 'Alquiler', 'administrativo'),
-(8, 'Préstamo', 'administrativo'),
-(9, 'Gastos Diarios', 'operativo'),
-(10, 'Pagos Créditos', 'administrativo');
-
--- Reset sequence
-SELECT setval('categorias_gasto_id_seq', 10);
+-- Delete categories beyond 10
+DELETE FROM categorias_gasto WHERE id > 10;
