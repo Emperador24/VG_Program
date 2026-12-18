@@ -46,9 +46,15 @@ const CATEGORIAS_CONFIG = {
 
 const formatFecha = (fechaIso) => {
   if (!fechaIso) return '-'
-  const fecha = new Date(fechaIso + 'T00:00:00')
-  const opciones = { day: 'numeric', month: 'long', year: 'numeric' }
-  return fecha.toLocaleDateString('es-ES', opciones)
+  try {
+    const fechaStr = typeof fechaIso === 'string' ? fechaIso.split('T')[0] : fechaIso
+    const fecha = new Date(fechaStr)
+    if (isNaN(fecha.getTime())) return '-'
+    const opciones = { day: 'numeric', month: 'long', year: 'numeric' }
+    return fecha.toLocaleDateString('es-ES', opciones)
+  } catch (err) {
+    return '-'
+  }
 }
 
 const getSubcategoriaLabel = (categoriaId) => {
