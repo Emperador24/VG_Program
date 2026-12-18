@@ -6,9 +6,15 @@ const API_URL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:3000/api'
 
 const formatFecha = (fechaIso) => {
   if (!fechaIso) return '-'
-  const fecha = new Date(fechaIso + 'T00:00:00')
-  const opciones = { day: '2-digit', month: '2-digit', year: 'numeric' }
-  return fecha.toLocaleDateString('es-ES', opciones)
+  try {
+    const fechaStr = typeof fechaIso === 'string' ? fechaIso.split('T')[0] : fechaIso
+    const fecha = new Date(fechaStr)
+    if (isNaN(fecha.getTime())) return '-'
+    const opciones = { day: '2-digit', month: '2-digit', year: 'numeric' }
+    return fecha.toLocaleDateString('es-ES', opciones)
+  } catch (err) {
+    return '-'
+  }
 }
 
 export default function Dashboard() {
@@ -27,6 +33,7 @@ export default function Dashboard() {
     })
       .then(async res => {
         const data = await res.json()
+        console.log('📊 KPI Response:', data)
         if (!res.ok) {
           console.error('KPI Error:', data)
           return null
@@ -35,6 +42,7 @@ export default function Dashboard() {
       })
       .then(data => {
         if (data) {
+          console.log('✅ KPIs set:', data)
           setKpis({
             gastoHoy: data.gastoHoy || 0,
             gastoSemana: data.gastoSemana || 0,
